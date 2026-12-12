@@ -42,8 +42,9 @@
         "0.7.4-verified.1": {
           "source": {
             "type": "git",
-            "url": "file:///Q:/DEVIN/verified-plugins/dsh-project-memory",
-            "ref": "master"
+            "url": "https://github.com/potato77s/dsh-verified-plugins.git",
+            "ref": "main",
+            "path": "dsh-project-memory"
           },
           "changelog": "Verified fork: renamed scope to @dsh-verified, added complete English locale (154 keys), security audit clean, CN strings stripped from code, typecheck & build pass"
         }
