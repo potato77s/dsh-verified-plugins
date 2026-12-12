@@ -1,0 +1,8 @@
+node_modules/
+dist/
+lib/
+*.log
+.DS_Thumbs
+*.tsbuildinfo
+coverage/
+.nyc_output/

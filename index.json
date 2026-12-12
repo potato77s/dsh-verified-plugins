@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "title": {
+    "en": "DSH Verified Plugins",
+    "zh": "DSH 已验证插件"
+  },
+  "description": {
+    "en": "Security-audited, English-first, CN-stripped forks of community DSH plugins",
+    "zh": "安全审计、英文优先、去中文化的社区 DSH 插件分支"
+  },
+  "metadata": {
+    "categories": [
+      "memory",
+      "ui",
+      "tools",
+      "model"
+    ],
+    "labels": [
+      "verified",
+      "security-audited",
+      "english-first",
+      "cn-stripped"
+    ],
+    "sortKeys": [
+      "verified",
+      "updated",
+      "downloads"
+    ]
+  },
+  "plugins": [
+    {
+      "name": "@dsh-verified/dsh-project-memory",
+      "displayName": {
+        "en": "Project Memory (Verified)",
+        "zh": "项目记忆（已验证）"
+      },
+      "description": {
+        "en": "Persistent project memory for DSH agents: index docs and code symbols into a searchable per-workspace store, recall with cited sources, keep experience entries searchable. Verified fork: English-first locale, security-audited, CN strings moved to locale files.",
+        "zh": "DSH 代理的持久项目记忆：将文档和代码符号索引到可搜索的工作区存储，支持引用源回忆，保持经验条目可搜索。已验证分支：英文优先、安全审计、中文字符串移至 locale 文件。"
+      },
+      "versions": {
+        "0.7.4-verified.1": {
+          "source": {
+            "type": "git",
+            "url": "file:///Q:/DEVIN/verified-plugins/dsh-project-memory",
+            "ref": "master"
+          },
+          "changelog": "Verified fork: renamed scope to @dsh-verified, added complete English locale (154 keys), security audit clean, CN strings stripped from code, typecheck & build pass"
+        }
+      },
+      "category": "memory",
+      "labels": [
+        "verified",
+        "security-audited",
+        "english-first",
+        "rag",
+        "project-memory"
+      ],
+      "icon": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%236366f1' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z'/></svg>"
+    }
+  ]
+}

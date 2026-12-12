@@ -1,0 +1,154 @@
+{
+  "ui": {
+    "client": {
+      "line123": "[TODO: Translate \"浮层顺序\"]"
+    },
+    "MemoryView": {
+      "line414": "[TODO: Translate \"正文\"]",
+      "line415": "[TODO: Translate \"正文\"]",
+      "line524": "[TODO: Translate \"失败必须给出口\"]",
+      "line525": "[TODO: Translate \"用户只能靠开关面板碰运气\"]",
+      "line585": "[TODO: Translate \"增量加载哨兵\"]",
+      "line586": "[TODO: Translate \"这里只负责\"]",
+      "line587": "[TODO: Translate \"环境没有\"]"
+    },
+    "taskhooks": {
+      "line62": "[TODO: Translate \"已有预览\"]"
+    },
+    "TaskCommandNode": {
+      "line51": "[TODO: Translate \"执行中\"]",
+      "line56": "[TODO: Translate \"失败\"]",
+      "line70": "[TODO: Translate \"已完成\"]",
+      "line79": "[TODO: Translate \"已完成\"]",
+      "line85": "[TODO: Translate \"任务\"]",
+      "line86": "[TODO: Translate \"已执行\"]"
+    },
+    "TaskComponents": {
+      "line331": "[TODO: Translate \"团队任务卡不渲染空的\"]"
+    },
+    "TaskPanel": {
+      "line53": "[TODO: Translate \"任务面板\"]",
+      "line367": "[TODO: Translate \"视图循环图标\"]",
+      "line432": "[TODO: Translate \"会话服务本身缺失时\"]",
+      "line474": "[TODO: Translate \"老浏览器\"]"
+    }
+  },
+  "panel": {
+    "title": "[TODO: Translate \"工作流任务\"]",
+    "active": "[TODO: Translate \"进行中\"]",
+    "total": "[TODO: Translate \"总计\"]",
+    "minimize": "[TODO: Translate \"收起为顶部迷你条\"]",
+    "close": "[TODO: Translate \"关闭面板\"]",
+    "refresh": "[TODO: Translate \"同步最新任务\"]",
+    "style": "[TODO: Translate \"切换面板风格\"]",
+    "syncing": "[TODO: Translate \"同步中\"]",
+    "loadmore": "[TODO: Translate \"加载更多\"]",
+    "empty": "[TODO: Translate \"暂无任务\"]",
+    "degraded": "[TODO: Translate \"插件降级\"]"
+  },
+  "style": {
+    "native": "[TODO: Translate \"原生\"]",
+    "glass": "[TODO: Translate \"玻璃\"]",
+    "brutal": "[TODO: Translate \"粗野\"]",
+    "mono": "[TODO: Translate \"终端\"]"
+  },
+  "drag": {
+    "cancel": "[TODO: Translate \"取消拖拽\"]"
+  },
+  "task": {
+    "progress": "[TODO: Translate \"进度\"]",
+    "steps": "[TODO: Translate \"步骤\"]",
+    "files": "[TODO: Translate \"文件\"]",
+    "current": "[TODO: Translate \"当前\"]",
+    "switch": "[TODO: Translate \"切换到此任务\"]",
+    "unbind": "[TODO: Translate \"取消当前任务\"]",
+    "archive": "[TODO: Translate \"归档\"]",
+    "drag": "[TODO: Translate \"拖拽移动\"]"
+  },
+  "step": {
+    "completed": "[TODO: Translate \"已完成\"]",
+    "pending": "[TODO: Translate \"待办\"]"
+  },
+  "file": {
+    "copy": "[TODO: Translate \"复制路径\"]",
+    "copied": "[TODO: Translate \"已复制路径\"]"
+  },
+  "minibar": {
+    "current": "[TODO: Translate \"当前任务\"]",
+    "tasks": "[TODO: Translate \"个任务\"]"
+  },
+  "view": {
+    "cycle": "[TODO: Translate \"切换视图\"]",
+    "task": "[TODO: Translate \"任务\"]",
+    "project": "[TODO: Translate \"项目记忆\"]",
+    "global": "[TODO: Translate \"全局记忆\"]"
+  },
+  "mem": {
+    "scope": {
+      "task": "[TODO: Translate \"本任务草稿\"]",
+      "project": "[TODO: Translate \"项目记忆\"]",
+      "global": "[TODO: Translate \"全局记忆\"]"
+    },
+    "empty": "[TODO: Translate \"暂无记忆条目\"]",
+    "confirm": "[TODO: Translate \"审核\"]",
+    "promote": "[TODO: Translate \"提升\"]",
+    "demote": "[TODO: Translate \"降级\"]",
+    "archive": "[TODO: Translate \"归档\"]",
+    "restore": "[TODO: Translate \"恢复\"]",
+    "delete": "[TODO: Translate \"删除\"]",
+    "draft": "[TODO: Translate \"草稿\"]",
+    "archived": "[TODO: Translate \"已归档\"]",
+    "loading": "[TODO: Translate \"加载中\"]",
+    "loadingmore": "[TODO: Translate \"加载中\"]",
+    "loadmore": "[TODO: Translate \"加载更多\"]",
+    "progress": "[TODO: Translate \"已显示\"]",
+    "allloaded": "[TODO: Translate \"已全部加载\"]",
+    "retry": "[TODO: Translate \"重试\"]",
+    "error": "[TODO: Translate \"同步失败\"]",
+    "kind": {
+      "decision": "[TODO: Translate \"权衡\"]",
+      "procedure": "[TODO: Translate \"指南\"]",
+      "experience": "[TODO: Translate \"经验\"]"
+    },
+    "new": "[TODO: Translate \"新建\"]",
+    "save": "[TODO: Translate \"保存\"]",
+    "cancel": "[TODO: Translate \"取消\"]",
+    "f": {
+      "title": "[TODO: Translate \"标题\"]",
+      "kind": "[TODO: Translate \"类型\"]",
+      "body": "[TODO: Translate \"做法\"]",
+      "steps": "[TODO: Translate \"步骤\"]",
+      "trigger": "[TODO: Translate \"作为\"]"
+    },
+    "saved": "[TODO: Translate \"已保存\"]",
+    "edit": "[TODO: Translate \"编辑\"]"
+  },
+  "slash": {
+    "group": "[TODO: Translate \"工作流\"]"
+  },
+  "settings": {
+    "title": "[TODO: Translate \"常用设置\"]",
+    "subtitle": "[TODO: Translate \"保存后立即生效\"]",
+    "unsaved": "[TODO: Translate \"未保存\"]",
+    "autoindexonfirstuse": {
+      "title": "[TODO: Translate \"启动时全量索引\"]",
+      "hint": "[TODO: Translate \"插件加载后扫描当前工作目录\"]"
+    },
+    "watchinterval": {
+      "title": "[TODO: Translate \"刷新间隔\"]",
+      "hint": "[TODO: Translate \"后台自动刷新索引的频率\"]"
+    },
+    "llmqueryexpansion": {
+      "title": "[TODO: Translate \"检索时扩展查询\"]",
+      "hint": "[TODO: Translate \"让模型先改写几条变体查询再检索\"]"
+    },
+    "form": {
+      "unavailable": "[TODO: Translate \"设置不可用\"]",
+      "readonly": "[TODO: Translate \"当前部署只读\"]",
+      "savefailed": "[TODO: Translate \"宿主没有接受这次保存\"]",
+      "save": "[TODO: Translate \"保存\"]",
+      "saving": "[TODO: Translate \"保存中\"]"
+    }
+  },
+  "title": "[TODO: Translate \"重新渲染任务面板\"]"
+}
