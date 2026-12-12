@@ -9,23 +9,25 @@
     "zh": "安全审计、英文优先、去中文化的社区 DSH 插件分支"
   },
   "metadata": {
-    "categories": [
-      "memory",
-      "ui",
-      "tools",
-      "model"
-    ],
-    "labels": [
-      "verified",
-      "security-audited",
-      "english-first",
-      "cn-stripped"
-    ],
-    "sortKeys": [
-      "verified",
-      "updated",
-      "downloads"
-    ]
+    "categories": {
+      "memory": { "title": { "en": "Memory & RAG", "zh": "记忆与 RAG" } },
+      "tools": { "title": { "en": "Tools", "zh": "工具" } },
+      "dev": { "title": { "en": "Development", "zh": "开发" } },
+      "agents": { "title": { "en": "Agents", "zh": "智能体" } }
+    },
+    "labels": {
+      "verified": { "title": { "en": "Verified", "zh": "已验证" } },
+      "security-audited": { "title": { "en": "Security Audited", "zh": "安全审计" } },
+      "english-first": { "title": { "en": "English First", "zh": "英文优先" } },
+      "cn-stripped": { "title": { "en": "CN Stripped", "zh": "去中文化" } },
+      "rag": { "title": { "en": "RAG", "zh": "RAG" } },
+      "project-memory": { "title": { "en": "Project Memory", "zh": "项目记忆" } }
+    },
+    "sortKeys": {
+      "verified": { "title": { "en": "Verified Status", "zh": "验证状态" } },
+      "updated": { "title": { "en": "Last Updated", "zh": "最近更新" } },
+      "downloads": { "title": { "en": "Downloads", "zh": "下载量" } }
+    }
   },
   "plugins": [
     {
