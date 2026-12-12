@@ -24,9 +24,9 @@
       "project-memory": { "title": { "en": "Project Memory", "zh": "项目记忆" } }
     },
     "sortKeys": {
-      "verified": { "title": { "en": "Verified Status", "zh": "验证状态" } },
-      "updated": { "title": { "en": "Last Updated", "zh": "最近更新" } },
-      "downloads": { "title": { "en": "Downloads", "zh": "下载量" } }
+      "verified": { "title": { "en": "Verified Status", "zh": "验证状态" }, "order": "desc" },
+      "updated": { "title": { "en": "Last Updated", "zh": "最近更新" }, "order": "desc" },
+      "downloads": { "title": { "en": "Downloads", "zh": "下载量" }, "order": "desc" }
     }
   },
   "plugins": [
