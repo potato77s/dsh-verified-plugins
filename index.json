@@ -45,7 +45,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/potato77s/dsh-verified-plugins.git",
-            "ref": "main",
+            "commit": "7b4810261b4bdf5001305e86f6acc8f63bc47e79",
             "path": "dsh-project-memory"
           },
           "changelog": "Verified fork: renamed scope to @dsh-verified, added complete English locale (154 keys), security audit clean, CN strings stripped from code, typecheck & build pass"
