@@ -1,5 +1,5 @@
 {
-  "plugin_path": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory",
+  "plugin_path": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory",
   "files_scanned": 11,
   "network_calls": 0,
   "fs_operations": 0,
@@ -8,10 +8,10 @@
   "browser_automation": 0,
   "cn_wechat": 0,
   "cn_apis": 0,
-  "chinese_chars_in_code": 340,
+  "chinese_chars_in_code": 347,
   "package_info": {
     "name": "@dsh-verified/dsh-project-memory",
-    "version": "0.7.4-verified.1",
+    "version": "0.7.4-verified.3",
     "dependencies": {
       "pdfjs-dist": "^4.10.38",
       "@deepseek-ai/cordis": "^4.1.0",
@@ -41,49 +41,49 @@
     "shell": [],
     "credentials": [
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 59,
         "pattern": "token",
         "snippet": "// 只等真正用到的两项：`inputTriggers` 是注册入口，`sessions` 用来消费触发 token。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 101,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 107,
         "pattern": "token",
         "snippet": "'settings.llmQueryExpansion.hint': '让模型先改写几条变体查询再检索，命中更准，但会消耗 token。',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 203,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 216,
         "pattern": "token",
         "snippet": "'settings.llmQueryExpansion.hint': 'Ask the model for a few query variants before search: better recall, spends tokens.'"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 61,
         "pattern": "token",
         "snippet": "/** 会话服务（`sessions`）：把 sessionId 换回会话 scope，用于消费触发 token。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 98,
         "pattern": "token",
         "snippet": "* 把触发 token 从草稿里删掉（span 做 CAS：草稿被改过就拒绝，什么都不动）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 106,
         "pattern": "token",
         "snippet": "return scope.bail(scope, 'slash/input-consume-token', {"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 110,
         "pattern": "token",
         "snippet": "console.warn('[dsh-project-memory] slash token consume failed:', err)"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 116,
         "pattern": "token",
         "snippet": "* 一次菜单点击：消费掉触发 token 后**直接打开面板的对应页** —— 这三行是「打开某个视图」不是"
@@ -96,2041 +96,2083 @@
     "cn_apis": [],
     "cn_chars": [
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 4,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* dsh web (rc.1) 的 client 插件契约为 cordis client plugin："
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 5,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*   export const inject = [<client 服务名>...]"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 8,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 本插件**不用顶层 `inject` 声明必需服务**（见 services.ts）：它是装配期门控，缺一项宿主"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 9,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 就根本不调用 apply()，表现是\"插件出问题、界面上却静默消失\"。服务改由 `service()` 现场探测，"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 10,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 缺了照常挂载、面板上显示原因、日志里打一条点名缺失项的告警。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 12,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 面板注册进 `shell.overlay`（Frame 级浮动层，additive 列表槽）："
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 13,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 该槽由 ui-layout 的 AppFrame 声明渲染（scope root，独立于滚动容器），"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 14,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 默认 click-through，条目自身需开启 pointer-events。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 16,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 只依赖宿主 seed 提供的模块（react / dsh-client-ui-primitives），"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 17,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 数据经 remote.commands.execute 执行 /tasks 命令获取 JSON 快照。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 19,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 另有一个可选增强：自建的 `/` 菜单源（slash.ts），把三条命令收进一个带图标和"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 20,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 小节标题的「工作流」组。它**整体是可选的**——宿主没有 slash 触发器服务时静默跳过。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 36,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 顶层 `inject` **留空**（必需服务的软依赖清单在 services.ts 的 `REQUIRED_SERVICES`）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 38,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 这不是省略，而是契约选择：cordis 的顶层 inject 是装配期门控，缺一项就根本不调用"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 39,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* `apply()` —— 整个 client 半边静默消失。留空后 apply() 一定会被调用，服务缺失由"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 40,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* `missingServices()` 在运行时说清楚（面板上显示 + 日志告警）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 45,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 注册自建的 `/` 菜单源（见 slash.ts）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 47,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 整段都是**可选增强**：宿主没有 `inputTriggers` 服务、或该服务换了契约时，绝不能因此"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 48,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 让整个 client 插件挂掉——那会连任务面板一起消失。`inputTriggers` 因此不进任何 `inject`"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 49,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 声明，而是走嵌套 `ctx.inject` + 两层 try/catch（顶层 inject 未满足时 cordis 根本不会"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 50,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 调用 apply，见 services.ts）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 51,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param ctx - client 根上下文"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 59,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 只等真正用到的两项：`inputTriggers` 是注册入口，`sessions` 用来消费触发 token。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 60,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 那三行**不发宿主命令**（纯客户端开面板页），所以不把 `remote.commands` 写进这里 ——"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 61,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 少一个装配期门控，就少一种\"菜单组永远不出现\"的静默形态。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 71,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 菜单行是「打开面板的某一页」：直接落到 UI store，不绕宿主命令"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 72,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// （面板的 closed/view 是浏览器侧状态，宿主命令碰不到）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 86,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 挂载任务面板（`shell.overlay` 浮层 + 会话内命令节点 + `show_task_panel` 工具视图）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 88,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* `slots` 同样是软依赖：现成的就用；没有就**等它**（cordis 的 `ctx.inject` 是嵌套注入，"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 89,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 只门控这一段回调，插件本身照样挂载）。等不到时由 {@link reportDegradedLater} 说明原因。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 90,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param ctx - client 根上下文"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 98,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 每个 register 都挂到 effect 上：HMR/禁用再启用时先释放旧注册，否则同 id 重复注册会抛。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 105,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 宿主已经拆掉这个槽：忽略"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 123,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "order: 100, // 浮层顺序：低于 toast/弹窗即可，越高越靠后渲染"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 128,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 会话内命令节点：按命令名 key 接管渲染，替换内置大段文本卡片"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 129,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// （文本含 JSON 载荷，只有面板需要它），避免载荷刷屏对话。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 130,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 合并后只剩一条用户命令 /tasks（子动词都记在同一个命令名下）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 136,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 工具调用视图：`show_task_panel` 的唯一实际效果就是开面板，而面板状态在浏览器侧；"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 137,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 宿主进程碰不到它（宿主契约里 `ToolRunContext` 没有 `ctx`）。认领这个**工具名**后，"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 138,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 工具结果一渲染就把面板打开 —— 见 ShowTaskPanelNode.tsx。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 157,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 过了宽限期仍然读不到必需服务时，打**一条**点名缺失项的告警。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 159,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 为什么不在 `apply()` 里立刻报：装配是异步的，apply 时某个服务还没 provide 是正常的"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 160,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* （那样每次启动都会误报）。宽限期后还缺，就是真的缺 —— 这条日志是\"静默消失\"的反面。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 161,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param ctx - client 根上下文"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 175,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 顶层不再有任何硬依赖：这里的几步都在缺服务时降级，绝不早退（早退就是静默消失）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\client.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\client.ts",
         "line": 178,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 插件详情页上的可视化设置：宿主没有 settings / configForms 时整段不跑（见 settings-card.tsx）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\commands.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\commands.ts",
         "line": 2,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 客户端命令调用层：所有 `remote.commands.execute` 只走这里。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\commands.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\commands.ts",
         "line": 4,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 三件事必须集中在一处，否则每个调用点都会各漏一项："
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\commands.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\commands.ts",
         "line": 5,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*  - 超时/取消（宿主 RPC 不返回时不能把面板永久锁死）；"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\commands.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\commands.ts",
         "line": 6,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*  - 信封解析（宿主 `{ok:false,error}` 与 `{ok:true,value}` 是两种形状）；"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\commands.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\commands.ts",
         "line": 7,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*  - 错误归一（调用点只关心 ok/text/error，不重复猜）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\commands.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\commands.ts",
         "line": 28,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 执行一条 `/tasks` 命令。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\commands.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\commands.ts",
         "line": 29,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param ctx client 上下文（服务一律软探测）"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\commands.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\commands.ts",
         "line": 30,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param sessionId 当前会话；为空表示没有可用数据通道"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\commands.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\commands.ts",
         "line": 31,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param line 完整命令行（以 `/tasks` 开头）"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\commands.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\commands.ts",
         "line": 32,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param timeoutMs 超时；到点 abort，调用方拿到可重试的错误态"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\css-modules.d.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\css-modules.d.ts",
         "line": 2,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* CSS Modules 的类型声明（仅服务 tsc 类型检查）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\css-modules.d.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\css-modules.d.ts",
         "line": 4,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 客户端样式由 tsdown 的 `dsh-css-modules-inline` 插件在构建期内联："
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\css-modules.d.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\css-modules.d.ts",
         "line": 5,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* `.module.css` 被编译成 `{ <local>: '<hash>_<local>', ... }` 映射，"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\css-modules.d.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\css-modules.d.ts",
         "line": 6,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 因此运行时拿到的是一个「类名 → 混淆后类名」的普通对象。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\css-modules.d.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\css-modules.d.ts",
         "line": 7,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 这里给 tsc 一个等价形状，避免 `import css from './x.module.css'` 报 TS2307。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\i18n.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\i18n.ts",
         "line": 2,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* client 半边唯一的「按宿主语言取翻译函数」入口。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\i18n.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\i18n.ts",
         "line": 4,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 为什么单独一个模块：同一段「软读 locale 服务 → 中文用 zh、其余（含服务缺失）用 en →"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\i18n.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\i18n.ts",
         "line": 5,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* createTranslate」原先在 TaskPanel.tsx（getT）与 slash.ts（translator）各写一份。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\i18n.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\i18n.ts",
         "line": 6,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 语言判据是产品语义而不是某次渲染的局部细节：两份副本各自演化时，面板会中文、"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\i18n.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\i18n.ts",
         "line": 7,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* `/` 菜单却英文，而且看起来都\"正常\"。收敛到这里，只保留一个事实。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\i18n.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\i18n.ts",
         "line": 9,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 语义（刻意定死）："
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\i18n.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\i18n.ts",
         "line": 10,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*  - 只认 `active === 'zh'`；其它值（en / 未知 / 缺失 locale 服务）一律英文——"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\i18n.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\i18n.ts",
         "line": 11,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*    与旧实现一致，也不把\"未知语言\"猜成中文；"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\i18n.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\i18n.ts",
         "line": 12,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*  - `service()` 是软探测，宿主没有 locale 服务时这里不抛错，面板照常渲染英文。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\i18n.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\i18n.ts",
         "line": 18,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 翻译函数签名（key 可能是运行期拼出来的，故不按词典 key 做字面量约束）。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\i18n.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\i18n.ts",
         "line": 22,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 当前宿主语言对应的翻译函数。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\i18n.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\i18n.ts",
         "line": 23,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param ctx - client 上下文（缺失/贫服务宿主也能调用）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\i18n.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\i18n.ts",
         "line": 24,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @returns 翻译函数；语言服务不可读时退回英文。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\icons.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\icons.ts",
         "line": 2,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 宿主图标兼容层（dsh 0.1.5 ↔ 0.1.7+）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\icons.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\icons.ts",
         "line": 4,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 命名契约变过一次："
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\icons.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\icons.ts",
         "line": 5,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*   - dsh 0.1.5（含 0.1.5-rc.x）：尺寸写进名字，如 `IconFolderOpenOutline16`；"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\icons.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\icons.ts",
         "line": 6,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*   - dsh 0.1.7+：去掉尺寸后缀、改为字重后缀，如 `IconFolderOpenOutlineRegular` /"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\icons.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\icons.ts",
         "line": 7,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*     `IconFolderOpenOutlineMedium`，尺寸改由 `size` prop 传入。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\icons.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\icons.ts",
         "line": 8,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* ui-primitives 是 web shell 的冻结 seed 模块（不是插件行），插件无法固定它，"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\icons.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\icons.ts",
         "line": 9,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 同一份产物会拿到宿主那一版的导出；直接按某一版的名字解构会在另一版上得到"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\icons.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\icons.ts",
         "line": 10,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* `undefined`，React 渲染时抛 \"Element type is invalid\" 把面板整个打崩。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\icons.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\icons.ts",
         "line": 12,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 因此这里按旧名导出同名组件，运行时在两个名字里取存在的那个，并把旧名里的"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\icons.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\icons.ts",
         "line": 13,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 尺寸作为默认 `size`（两版的图标都接受 `size` prop，0.1.5 的默认值正是旧名后缀）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\icons.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\icons.ts",
         "line": 14,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 两版都没有该名字时降级为空组件并告警，而不是让面板崩溃。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\icons.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\icons.ts",
         "line": 59,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// `/` 菜单行图标。旧名的尺寸后缀两版并不一致（有的是 14 有的是 16），"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\icons.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\icons.ts",
         "line": 60,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 所以这里的默认 size 只影响\"宿主两版都没有该名字\"的降级路径——正常路径由宿主自己决定。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 5,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'panel.title': '工作流任务',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 6,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'panel.active': '进行中',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 7,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'panel.total': '总计',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 8,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'panel.minimize': '收起为顶部迷你条',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 9,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'panel.close': '关闭面板（隐藏，/task 可唤起）',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 10,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'panel.refresh': '同步最新任务',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 11,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'panel.style': '切换面板风格',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 12,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'style.native': '原生',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 13,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'style.glass': '玻璃',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 14,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'style.brutal': '粗野',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 15,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'style.mono': '终端',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 16,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'panel.syncing': '同步中…',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 17,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'panel.loadMore': '加载更多',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 18,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'panel.sync-failed': '同步失败',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 19,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'panel.hints-on': '显示提示信息',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 20,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'panel.hints-off': '隐藏提示信息',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 21,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'drag.cancel': '取消拖拽',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 22,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'panel.empty': '暂无任务',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 23,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'panel.empty-desc': '让模型开始工作并维护 todo 清单后会自动建档',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 24,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'panel.no-session': '还没有会话',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 25,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'panel.no-channel': '数据通道不可用（客户端服务缺失）',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 26,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'panel.degraded': '插件降级：缺少客户端服务 {names}',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
         "line": 27,
+        "pattern": "[\\u4e00-\\u9fff]",
+        "snippet": "'panel.retry': '点击重试',"
+      },
+      {
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 28,
+        "pattern": "[\\u4e00-\\u9fff]",
+        "snippet": "'task.running': '执行中…',"
+      },
+      {
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 29,
+        "pattern": "[\\u4e00-\\u9fff]",
+        "snippet": "'task.failed': '失败',"
+      },
+      {
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 30,
+        "pattern": "[\\u4e00-\\u9fff]",
+        "snippet": "'task.executed': '已执行',"
+      },
+      {
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 31,
+        "pattern": "[\\u4e00-\\u9fff]",
+        "snippet": "'task.list-label': '任务 {count} 套{archived} · 已同步到任务面板',"
+      },
+      {
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 32,
+        "pattern": "[\\u4e00-\\u9fff]",
+        "snippet": "'task.archived-suffix': '（归档 {count}）',"
+      },
+      {
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 33,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'task.progress': '进度',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 28,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 34,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'task.steps': '步骤',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 29,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 35,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'task.files': '文件',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 30,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 36,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'task.current': '当前',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 31,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 37,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'task.title-edit': '双击修改标题',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 32,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 38,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'task.switch': '切换到此任务',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 33,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 39,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'task.unbind': '取消当前任务',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 34,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 40,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'task.archive': '归档',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 35,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 41,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'task.drag': '拖拽移动',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 36,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 42,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'step.completed': '已完成',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 37,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 43,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'step.in-progress': '进行中',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 38,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 44,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'step.pending': '待办',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 39,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 45,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'step.edit-hint': '双击编辑步骤文案；点击图标循环 待办/进行中/已完成',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 40,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 46,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'file.copy': '复制路径',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 41,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 47,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'file.copied': '已复制路径',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 42,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 48,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'minibar.current': '当前任务',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 43,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 49,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'minibar.click-expand': '点击展开并同步',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 44,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 50,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'minibar.tasks': '个任务',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 45,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 51,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'minibar.no-task': '暂无任务 · 点击查看',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 46,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 52,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'view.cycle': '切换视图：任务 / 项目记忆 / 全局记忆',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 47,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 53,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'view.task': '任务',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 48,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 54,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'view.project': '项目记忆',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 49,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 55,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'view.global': '全局记忆',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 50,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 56,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.scope.task': '本任务草稿',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 51,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 57,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.scope.project': '项目记忆',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 52,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 58,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.scope.global': '全局记忆',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 53,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 59,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.empty': '暂无记忆条目（反思或 save_lesson 后出现）',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 54,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 60,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.confirm': '审核',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 55,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 61,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.promote': '提升',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 56,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 62,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.demote': '降级',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 57,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 63,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.archive': '归档',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 58,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 64,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.restore': '恢复',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 59,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 65,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.delete': '删除',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 60,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 66,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.draft': '草稿',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 61,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 67,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.archived': '已归档',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 62,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 68,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.loading': '加载中…',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 63,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 69,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.loadingMore': '加载中…',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 64,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 70,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.loadMore': '加载更多',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 65,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 71,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.progress': '已显示 {loaded} / {total}',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 66,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 72,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.allLoaded': '已全部加载（{total} 条）',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 67,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 73,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.retry': '重试',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 68,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 74,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.error': '同步失败',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 69,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 75,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.kind.lesson': '坑',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 70,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 76,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.kind.decision': '权衡',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 71,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 77,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.kind.procedure': '指南',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 72,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 78,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.kind.experience': '经验',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 73,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 79,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.needs-bound': '需绑定任务后可降级',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 74,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 80,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.new': '新建',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 75,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 81,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.save': '保存',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 76,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 82,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.cancel': '取消',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 77,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 83,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.f.title': '标题（教训模式/主题/指南名）',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 78,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 84,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.f.kind': '类型',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 79,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 85,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.f.body': '做法 / 理由 / 解法',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 80,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 86,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.f.steps': '步骤（每行一步）',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 81,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 87,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.f.trigger': '作为 Skill：触发关键词（逗号分隔）',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 82,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 88,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.saved': '已保存',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 83,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 89,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.edit': '编辑',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 84,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 90,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'mem.section-label': '任务记忆',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 85,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 91,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// `/` 菜单：自建 slash 源的行文案。分组标题走候选的 section（见 slash.ts），"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 86,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 92,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 不走 slash.menu 词典——那个 namespace 由宿主的 ui-input-trigger 独占，重复注册会抛错。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 87,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 93,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 三个行标题直接复用上面面板的 view.* 文案，保证菜单与面板叫同一个名字。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 88,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 94,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'slash.group': '工作流',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 89,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 95,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'slash.tasks-desc': '任务清单：步骤进度、涉及文件、当前会话绑定',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 90,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 96,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'slash.project-desc': '项目记忆：本项目的教训 / 决策 / 流程',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 91,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 97,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'slash.global-desc': '全局记忆：跨项目的经验条目',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 92,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 98,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 插件页上的可视化设置卡片（src/client/settings-card.tsx）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 93,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 99,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'settings.title': '常用设置',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 94,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 100,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'settings.subtitle': '保存后立即生效（启动时全量索引除外）；其余配置在 profile 的 cordis.patch.yml 里。',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 95,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 101,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'settings.unsaved': '未保存',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 96,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 102,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'settings.autoIndexOnFirstUse.title': '启动时全量索引',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 97,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 103,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'settings.autoIndexOnFirstUse.hint': '插件加载后扫描当前工作目录；打开后从下次启动开始生效。',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 98,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 104,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'settings.watchInterval.title': '刷新间隔',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 99,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 105,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'settings.watchInterval.hint': '后台自动刷新索引的频率（秒）。回合进行中降频，空闲时最多退避到 2 分钟。',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 100,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 106,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'settings.llmQueryExpansion.title': '检索时扩展查询',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 101,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 107,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'settings.llmQueryExpansion.hint': '让模型先改写几条变体查询再检索，命中更准，但会消耗 token。',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 102,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 108,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'settings.unit.seconds': '秒',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 103,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 109,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'settings.form.unavailable': '设置不可用：宿主没有提供本插件的配置命名空间。',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 104,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 110,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'settings.form.readOnly': '当前部署只读，改动无法保存。',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 105,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 111,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'settings.form.saveFailed': '宿主没有接受这次保存，请检查取值。',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 106,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 112,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'settings.form.save': '保存',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\locales.ts",
-        "line": 107,
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 113,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "'settings.form.saving': '保存中…',"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+        "line": 114,
+        "pattern": "[\\u4e00-\\u9fff]",
+        "snippet": "'title': '重新渲染任务面板',"
+      },
+      {
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 2,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* Client 服务软探测 —— 顶层 `inject` 是「整半边静默消失」的开关，这里把它降级成运行时探测。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 4,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* cordis 的顶层 `inject` 是**装配期门控**：只要声明的一项在当前客户端装配里不可用，"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 5,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 它根本不会调用 `apply()`。这是插件能遇到的最坏失败形态 —— 没有面板、没有 `/` 组、"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 6,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 也没有任何报错（0.1.7 会话格式变更、0.2.0 装配差异都踩过这一条）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 8,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 所以本插件的 client 半边把必需服务全部当**软依赖**："
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 9,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*   - 顶层 `inject` 留空 → `apply()` 一定被调用，插件一定挂载；"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 10,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*   - 每个服务用 `ctx.get(name)` 现场读（cordis 里它**不需要 inject**），读不到就降级；"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 11,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*   - 缺什么由 {@link missingServices} 说清楚：面板上显示、日志里告警，而不是静默消失。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 13,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 另一条与 `inject` 同源的坑：**属性路径（`ctx.remote.commands`）也是 inject 门控的**。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 14,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 子命名空间在 cordis 里是**独立注册的扁平服务**（名字就叫 `remote.commands`，由 gateway 的"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 15,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* `RemoteNamespaceService` 在嵌套 fiber 里 provide），读它只有 `ctx.get('remote.commands')`"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 16,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 这一条路不需要 inject；`ctx.remote.commands` 会走 ctx 代理，报"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 17,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* `cannot get property \"remote.commands\" without inject` —— 于是\"宿主明明有，插件却说缺\"。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 18,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 见 {@link service}：整名优先，属性路径只作老宿主回退。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 22,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 必需服务。带 `.` 的名字（`remote.commands`）是 cordis 里**独立注册的扁平服务名**，"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 23,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 不是\"父服务上的属性\"——只是老宿主可能把它挂在服务对象上，`service()` 才留了属性回退。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 24,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 顺序即告警文案里的顺序，从\"没有它就没有界面\"到\"没有它只是少个数据通道\"。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 29,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 读一个服务（或它的属性路径），**永不抛出**。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 31,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 读法有两条，顺序不能反："
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 32,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*  1. **整名优先**：`ctx.get('remote.commands')`。cordis 里子命名空间就是独立注册的扁平服务，"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 33,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*     这条路不经过 inject 门控 —— 它是\"没有顶层 inject 的插件\"读 `remote.commands` 的**唯一**可行路径。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 34,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*  2. **属性路径回退**：`ctx.get('remote').commands`。老宿主 / 测试替身把子命名空间挂在父服务对象上时走这条。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 36,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* `ctx.get()` 是 cordis 官方的\"无 inject 读取\"入口；老宿主没有它时回退到 `ctx[name]` —— 但那条路"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 37,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 既会因\"没有 inject 又没有实现\"**抛错**（而不是返回 undefined），也**读不到扁平子命名空间**，"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 38,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 所以必须整段接住：软依赖的全部意义就是不能让它带崩调用方，读不到就交给调用方按 undefined 处理。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 39,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param ctx - client 上下文（宿主没给上下文时返回 undefined）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 40,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param path - 服务名，或 `服务名.属性.属性`。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 41,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @returns 服务值；缺失/不可读时为 undefined。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 61,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 读一层服务实现：先 `ctx.get(name)`，再回退到属性访问。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 62,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param ctx - client 上下文。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 63,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param name - 服务名（不含路径）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 64,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @returns 服务值，或 undefined。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 75,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 服务未装配 / 读被拒：继续走属性回退，缺失由调用方按 undefined 处理。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 85,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 当前装配里读不到的必需服务。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 86,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param ctx - client 上下文。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 87,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param names - 待检查的服务路径，默认 {@link REQUIRED_SERVICES}。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 88,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @returns 缺失的服务路径；全都在时为 `[]`。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 95,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 降级检查的宽限期（毫秒）。装配是异步的：`apply()` 时某个服务还没到位**不算缺失**"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 96,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* （它可能几百毫秒后才 provide），所以只在过了宽限期仍然读不到时才告警。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 101,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 延后执行一次（宿主 ctx 有 `setTimeout` 就用它的，能随 fiber 一起回收）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 102,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param ctx - client 上下文。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 103,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param delay - 毫秒。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 104,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param fn - 回调。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 113,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// Node（本仓测试就跑在 Node）里 pending 定时器会拖住进程退出；浏览器返回值是数字，这行是 no-op。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\services.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\services.ts",
         "line": 116,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 没有可用计时器：插件照常挂载，降级原因仍由面板渲染时显示。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 2,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 自建 `/` 触发器源：三个视图入口合成一个「工作流」组，只往菜单里加行，不发命令；宿主只给"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 3,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 第一方 definitionId 装配外观，所以标题走候选的 `section`（`slash.menu` 由 ui-input-trigger 独占）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 4,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 面板 `closed`/`view` 是浏览器侧状态，直接调 `openView(view)`；也不实现 matchSpace / matchEnter。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 11,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 源的稳定标识：同一 trigger 内唯一，重复注册会抛错。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 15,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 组的排序权重（越小越靠前，未设时默认 0）。宿主内置源都取默认 0，所以 1 = 排在"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 16,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 「指令 / 技能 / 子智能体」之后；其他插件若也留默认 0 会排在我们前面，1 是最接近的折中。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 20,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 一行候选：候选 name 与标题同源（本地化文本），名称即身份、即标题。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 22,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 词典 key：既作候选 name（组内唯一身份）也作行标题。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 24,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 行描述词典 key。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 26,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 行图标；图标名按宿主版本自适应，见 icons.ts。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 28,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 额外搜索词：候选 name 是中文，拉丁输入（task / memory…）靠这些命中。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 30,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 点击后打开的面板视图页。**纯客户端动作**，不绕宿主命令。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 34,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 菜单三行。顺序即渲染顺序；标题复用面板已有的 view.* 文案，保证与面板视图名一致。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 59,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 本插件的 client 上下文投影：只看得到这几个能力，避免把整个 cordis ctx 传进来。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 61,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 会话服务（`sessions`）：把 sessionId 换回会话 scope，用于消费触发 token。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 63,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 打开面板并切到指定页（`taskUIStore.actions.openView`）。注入而非直接 import，方便最小替身单测。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 68,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 一轮候选：把三行装配成菜单行，再按查询与位置过滤。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 69,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 三行都不接参数（动作全在面板卡片里），所以位置过滤只做一件事：非 leading 位置不弹这一整组"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 70,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* （行内出现的 `/` 多半是路径）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 71,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param t - 翻译函数。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 72,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param req - 宿主给的候选请求（query / position）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 73,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @returns 菜单行；永不抛出。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 82,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// label 与 name 相同 → MenuView 不渲染尾随别名（这些是视图入口，不是命令名）"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 86,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 每一行都带 section → MenuView 不渲染组标题行，只渲染这个标题。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 88,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// **不带 line**：这三行不是命令，是打开面板某一页；动作在 onPick 里按 name 查表得到。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 98,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 把触发 token 从草稿里删掉（span 做 CAS：草稿被改过就拒绝，什么都不动）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 99,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 与宿主 command 源消费菜单点击是同一条契约事件。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 100,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @returns true 表示确实消费掉了。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 116,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 一次菜单点击：消费掉触发 token 后**直接打开面板的对应页** —— 这三行是「打开某个视图」不是"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 117,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 「执行命令」，`closed`/`view` 是浏览器侧状态；不返回 claim 是因为没有参数要填，消费失败仍切页。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 118,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param t - 翻译函数（按当前语言把候选 name 映射回 ROWS）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 119,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param deps - 会话服务与 UI store 动作。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 120,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param pick - 宿主给的点击载荷。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 121,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @returns PickOutcome；拿不到可用形状时返回 undefined（菜单照常关闭，草稿不动）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 138,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 造出注册给 `ctx.inputTriggers.registerSource` 的源对象。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 139,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param ctx - client 根上下文（只读 locale）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 140,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param deps - 会话服务与命令执行通道。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 141,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @returns 触发器源；只依赖宿主的公开契约字段。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\slash.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\slash.ts",
         "line": 149,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 组标题不渲染：行上都有 section，MenuView 会用 section 标题取代它。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 2,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* Task Data Store — 仅管服务端同步的数据（tasks、boundTaskId、archivedCount）"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 3,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* - 单向数据流：命令执行结果 → setTasks → 广播给其他标签页"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 4,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* - 无 UI 状态，无 localStorage，纯内存 + BroadcastChannel 同步"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 35,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 载荷被截断时的真实总量；正常任务没有这个键。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 37,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 宿主团队任务锚点：面板不渲染空的步骤段（步骤由团队任务板维护）。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 45,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 项目根。旧宿主没有这个键（null）：跨标签页同步在未知根时退回\"只按会话\"处理。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 77,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 这份数据的项目根：广播按它做作用域，避免多项目标签页互相覆盖。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 79,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 写入这份数据的会话；跨标签页只对同一会话同步 boundTaskId。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 81,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 最后应用/产生的广播时间：乱序快照按它丢弃。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 86,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 不是所有宿主都有 BroadcastChannel（SSR / 老 WebView / 测试替身）。缺它只关闭跨标签页同步，"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 87,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 不能让整个 client 半边在 apply 之前就 ReferenceError。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 105,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 兼容对象与函数式 updater（BroadcastChannel 曾误把 updater 当对象写入，"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 106,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 导致 dataState 变成函数、tasks 丢失 → 面板崩溃）。写入一律归一化为完整 shape。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 147,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 频道名是固定的（同一浏览器同源的所有 dsh 页面共用一个），所以**必须**按项目根过滤："
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 148,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 否则在 A 项目点一下刷新，B 项目的标签页面板就被贴上 A 的任务列表（而它还保留自己的"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 149,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// boundTaskId，看起来像\"绑定丢了\"）。两侧都已知根且不同 → 丢弃；本页还不知道根（还没"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 150,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 同步过）→ 也丢弃，让它自己那一次 /tasks 决定归属，不先借别人的数据。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 152,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 同一浏览器的时钟可比：晚到的旧快照不能把新状态盖回去。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 158,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 只在同一会话内同步绑定：同项目不同会话的任务列表可以共享，绑定不能互相覆盖。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-data-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-data-store.ts",
         "line": 187,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 未提供 sessionId 的调用点（命令节点）不能把已有会话清空，否则绑定同步被顺手关掉。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 2,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* Task Panel Hooks — 步骤拖拽交互逻辑（useTaskDrag）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 3,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 只依赖 react + task-data-store 类型，不碰数据/UI store。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 16,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* useTaskDrag — 步骤拖拽重排（绑定任务内，同一任务卡的步骤行间移动）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 18,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 交互模型（拖动全程按住鼠标）："
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 19,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*  - 步骤行上按下（左键、非按钮/输入区域）→ 进入预览；"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 20,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*  - 按住 350ms 不松，或按住后移动超过 6px → 唤起跟随鼠标的浮动幽灵卡片；"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 21,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*  - 幽灵悬停到本任务卡内的步骤行时显示蓝色插入线（上半=插到该行前，下半=插到该行后）；"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 22,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*  - 松手（mouseup）：落在有效位置 → onReorder 落子；落在卡外/别的任务卡/原行"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 23,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*    （插入自身前后）/按钮输入等控件上 → 取消；"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 24,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "*  - 350ms 内原地松手 = 普通点击，不产生幽灵；Esc → 取消。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 34,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 最新值镜像：拖拽期间 window 监听只在“会话开始/结束”时挂载/卸载，"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 35,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 避免每次 mousemove 更新状态导致监听器重挂、连 350ms 定时器都被清掉。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 62,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "if (dragRef.current) return // 已有预览/拖拽会话"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 72,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 350ms 长按 → 唤起幽灵卡片"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 77,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 计算某行上 y 坐标对应的插入位（行数下标：上半=该行前，下半=该行后）；非本任务卡返回 null */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 86,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 在 (x,y) 处结算：命中有效落点则重排，否则取消；并结束本次拖拽 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 91,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 松手点在按钮/输入等交互控件上：不落子，直接取消"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 97,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 行下标形式的落点：插到目标行前/后；落在自身原位视为取消（不产生空推送）"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 115,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 未到 350ms：移动超过阈值视为拖拽开始（不必死等长按）"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 132,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 拖拽中松手 = 落子/取消"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 135,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 350ms 内原地松手 = 普通点击"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-hooks.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-hooks.ts",
         "line": 141,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 兜底：mouseup 发生在窗口外等情况时，下一次点击直接结算"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 2,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* Task UI Store — 仅管本地 UI 状态（closed、minimized、position、expandedTaskIds、theme、showHints）"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 3,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* - 持久化到 localStorage（key: dsh-pm-task-panel-ui）"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 4,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* - 不跨标签页同步（每个标签页独立）"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 5,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* - 启动/刷新强制 closed: true，面板默认不显示"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 12,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 面板的三个视图页。**单一事实来源**：面板的切页按钮与 `/` 菜单的三行都读它。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 13,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 两边各抄一份必然漂移 —— 实测就是这样：菜单行去执行宿主命令\"开记忆页\"，而面板的 view"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 14,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 是组件内部 state，谁也够不着它，于是点击没有任何可见效果。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 19,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 把任意值收敛成一个合法视图页（脏 localStorage / 外部传入都要过这一关）。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 30,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 是否显示悬停提示信息（title 气泡）；false 时面板内所有功能提示都不弹出。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 33,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 当前视图页。放在 store 而不是 TaskPanel 的局部 state —— `/` 菜单那三行就是"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 34,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 「打开某一页」，它们从**组件外面**触发，必须有一个可寻址的落点。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 46,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "/** 位置必须留在视口内：换小屏/拔掉外接屏后，持久化的坐标可能已经看不见。 */"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 60,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 启动时的初始状态："
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 61,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* - closed 恒为 true（不读取 localStorage 的 closed），刷新后面板隐藏；"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 62,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* - 其余（展开项/位置/主题）可恢复上次会话偏好，minimized 默认折叠成迷你条。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 77,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "// 视图页可恢复：它是\"上次在看哪一页\"，刷新后仍该停在那里（与 closed 不同）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 136,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 切页但不动开合状态（面板里那个循环按钮用）。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 137,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 非法值一律忽略 —— 这个入口会被菜单行与脏 localStorage 碰到，静默归一比抛错合适。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 145,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 打开面板并切到指定页 —— `/` 菜单那三行的**全部**动作。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 147,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 纯客户端：不再绕 `remote.commands.execute('/tasks insight list …')` 一圈。那条路"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 148,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* 只在对话里留下一个命令节点，而客户端渲染命令节点的是按**命令名**分发的"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 149,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* `TaskCommandNode`（`name === 'tasks'`），它拿任务解析器去解记忆载荷，解析必然失败"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 150,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* —— 于是点菜单\"开记忆页\"什么都不会发生。"
       },
       {
-        "file": "Q:\\DEVIN\\dsh-plugin-ops\\verified\\dsh-project-memory\\src\\client\\task-ui-store.ts",
+        "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\task-ui-store.ts",
         "line": 151,
         "pattern": "[\\u4e00-\\u9fff]",
         "snippet": "* @param view - 目标视图页；非法值直接忽略（不打开面板，避免\"点了没反应还弹窗\"）。"

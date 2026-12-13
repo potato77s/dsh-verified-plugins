@@ -24,6 +24,12 @@ export const zh = {
     'panel.no-session': '还没有会话',
   'panel.no-channel': '数据通道不可用（客户端服务缺失）',
   'panel.degraded': '插件降级：缺少客户端服务 {names}',
+  'panel.retry': '点击重试',
+  'task.running': '执行中…',
+  'task.failed': '失败',
+  'task.executed': '已执行',
+  'task.list-label': '任务 {count} 套{archived} · 已同步到任务面板',
+  'task.archived-suffix': '（归档 {count}）',
   'task.progress': '进度',
   'task.steps': '步骤',
   'task.files': '文件',
@@ -105,6 +111,7 @@ export const zh = {
   'settings.form.saveFailed': '宿主没有接受这次保存，请检查取值。',
   'settings.form.save': '保存',
   'settings.form.saving': '保存中…',
+  'title': '重新渲染任务面板',
 }
 
 export const en = {
@@ -130,6 +137,12 @@ export const en = {
     'panel.no-session': 'No session yet',
   'panel.no-channel': 'data channel unavailable (missing client service)',
   'panel.degraded': 'Plugin degraded — missing client service(s): {names}',
+  'panel.retry': 'Click to retry',
+  'task.running': 'Executing…',
+  'task.failed': 'Failed',
+  'task.executed': 'Executed',
+  'task.list-label': 'Tasks {count}{archived} · Synced to task panel',
+  'task.archived-suffix': ' (archived {count})',
   'task.progress': 'Progress',
   'task.steps': 'Steps',
   'task.files': 'Files',
@@ -207,6 +220,7 @@ export const en = {
   'settings.form.saveFailed': 'The host rejected this save; check the values.',
   'settings.form.save': 'Save',
   'settings.form.saving': 'Saving…',
+  'title': 'Re-render Task Panel',
 }
 
 export type LocaleDict = typeof zh

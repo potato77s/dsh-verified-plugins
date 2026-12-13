@@ -130,7 +130,7 @@ function registerTaskPanel(ctx: any): void {
       // 合并后只剩一条用户命令 /tasks（子动词都记在同一个命令名下）。
       slots.inject('conversation.chat.commandview', () => register(
         { name: 'conversation.chat.commandview', key: 'tasks' },
-        TaskCommandNode
+        () => createElement(TaskCommandNode, { ctx })
       ))
 
       // 工具调用视图：`show_task_panel` 的唯一实际效果就是开面板，而面板状态在浏览器侧；

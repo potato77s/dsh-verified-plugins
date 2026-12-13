@@ -40,25 +40,32 @@ function useSessionId(ctx: any): string | null {
   return pickSessionId(service(ctx, 'sessions')?.list?.getSnapshot?.())
 }
 
-class PanelErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+interface ErrorBoundaryProps {
+  children: ReactNode
+  t: (key: string) => string
+}
+
+class PanelErrorBoundary extends Component<ErrorBoundaryProps, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
   componentDidCatch(error: unknown) {
     console.warn('[dsh-project-memory] task panel render crashed:', error)
   }
   render() {
+    const { t } = this.props
     if (!this.state.failed) return this.props.children
     return (
-      <button className={css.boundaryFallback} onClick={() => this.setState({ failed: false })} title="重新渲染任务面板">
-        任务面板（点击重试）
+      <button className={css.boundaryFallback} onClick={() => this.setState({ failed: false })} title={t('title')}>
+        {t('panel.retry')}
       </button>
     )
   }
 }
 
 export function TaskPanelEntry({ ctx }: { ctx: any }) {
+  const t = translatorFor(ctx)
   return (
-    <PanelErrorBoundary>
+    <PanelErrorBoundary t={t}>
       <TaskPanelView ctx={ctx} />
     </PanelErrorBoundary>
   )

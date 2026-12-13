@@ -4,13 +4,16 @@
  * 目的：大 JSON 载荷绝不整段渲染进对话（否则切视图会刷屏）。
  */
 import { useEffect, useRef } from 'react'
+import { createElement } from 'react'
 import { IconFolderOpenOutline16 } from './icons.ts'
 import { parseTaskPayloadText, taskDataStore } from './task-data-store.ts'
 import { parseInsightPayloadText } from './MemoryView.tsx'
 import { taskUIStore } from './task-ui-store.ts'
+import { translatorFor } from './i18n.ts'
 import css from './TaskCommandNode.module.css'
 
-export function TaskCommandNode({ node }: { node?: any }) {
+export function TaskCommandNode({ node, ctx }: { node?: any; ctx?: any }) {
+  const t = ctx ? translatorFor(ctx) : (key: string) => key
   const name = node?.name ?? 'task'
   const outcome = node?.outcome ?? null
   const args = typeof node?.args === 'string' ? node.args : ''
@@ -48,12 +51,12 @@ export function TaskCommandNode({ node }: { node?: any }) {
   }, [text])
 
   if (outcome === null) {
-    return <div className={css.row} data-variant="running">/{name} 执行中…</div>
+    return <div className={css.row} data-variant="running">/{name} {t('task.running')}</div>
   }
 
   if (outcome.kind === 'error') {
     const brief = String(text ?? '').split('\n')[0].slice(0, 120)
-    return <div className={css.row} data-variant="error">/{name} 失败{brief ? `：${brief}` : ''}</div>
+    return <div className={css.row} data-variant="error">/{name} {t('task.failed')}{brief ? `：${brief}` : ''}</div>
   }
 
   // 列表型命令是**面板自己的读通道**，不是对话内容：宿主每次 execute 都会写
@@ -67,7 +70,7 @@ export function TaskCommandNode({ node }: { node?: any }) {
   if (isInsight) {
     const note = String(text ?? '').split('\n')[0].slice(0, 120)
     const label = name === 'insight' ? '/insight' : '/tasks insight'
-    return <div className={css.row} data-variant="ok">{label} {insightVerb} {note || '已完成'}</div>
+    return <div className={css.row} data-variant="ok">{label} {insightVerb} {note || t('step.completed')}</div>
   }
 
   if (!isList) {
@@ -76,14 +79,15 @@ export function TaskCommandNode({ node }: { node?: any }) {
       .replace(/```.*$/s, '')
       .trim()
       .slice(0, 200)
-    return <div className={css.row} data-variant="ok">/{name} {note || '已完成'}</div>
+    return <div className={css.row} data-variant="ok">/{name} {note || t('step.completed')}</div>
   }
 
   const count = parsedTasks ? parsedTasks.tasks.length : 0
   const archived = parsedTasks ? parsedTasks.archived : 0
+  const archivedSuffix = archived ? t('task.archived-suffix', { count: archived }) : ''
   const label = parsedTasks
-    ? `任务 ${count} 套${archived ? `（归档 ${archived}）` : ''} · 已同步到任务面板`
-    : `/${name} 已执行`
+    ? t('task.list-label', { count, archived: archivedSuffix })
+    : `/${name} ${t('task.executed')}`
   return (
     <div className={css.row} data-variant="ok">
       <IconFolderOpenOutline16 className={css.icon} />

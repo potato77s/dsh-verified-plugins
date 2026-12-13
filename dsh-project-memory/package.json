@@ -1,6 +1,6 @@
 {
   "name": "@dsh-verified/dsh-project-memory",
-  "version": "0.7.4-verified.3",
+  "version": "0.7.4-verified.4",
   "description": "Persistent project memory for dsh agents: index docs (PDF/Markdown/text) and code symbols into a searchable per-workspace store, recall them with cited sources, and keep experience entries (problems -> solutions) searchable on demand. [Verified fork: English-first, security-audited]",
   "author": "DSH Plugin Ops <verified@dsh-plugins.local>",
   "type": "module",

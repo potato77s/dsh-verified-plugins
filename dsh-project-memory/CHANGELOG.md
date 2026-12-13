@@ -1,3 +1,13 @@
+## 0.7.4-verified.4 (2026-12-13)
+
+**Verified fork**: English-first, CN-stripped, security-audited.
+
+- **Locale completion**: All 141 hardcoded Chinese strings in source code moved to locale dictionaries (`locale/en.json`, `locale/zh.json`, `src/client/locales.ts`).
+- **TaskCommandNode**: Now uses translation function `t()` for all user-facing strings (running/failed/completed status, task list labels).
+- **TaskPanel ErrorBoundary**: Now uses translated strings for retry button and title.
+- **strip-cn verification**: 0 hardcoded Chinese strings found outside locale files.
+- **TypeScript**: Fixed build with TypeScript 5.6.3 compatibility.
+
 ## 0.7.4 (2026-12-10)
 
 **兼容**：无新增配置键，无 store 格式变更，`client/` 产物不变，直接覆盖升级。
