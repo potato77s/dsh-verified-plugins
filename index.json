@@ -32,32 +32,43 @@
   "plugins": [
     {
       "name": "@dsh-verified/dsh-project-memory",
-      "displayName": {
+      "title": {
         "en": "Project Memory (Verified)",
         "zh": "项目记忆（已验证）"
       },
       "description": {
-        "en": "Persistent project memory for DSH agents: index docs and code symbols into a searchable per-workspace store, recall with cited sources, keep experience entries searchable. Verified fork: English-first locale, security-audited, CN strings moved to locale files.",
-        "zh": "DSH 代理的持久项目记忆：将文档和代码符号索引到可搜索的工作区存储，支持引用源回忆，保持经验条目可搜索。已验证分支：英文优先、安全审计、中文字符串移至 locale 文件。"
+        "en": "Persistent project memory for DSH agents: index docs and code symbols into a searchable per-workspace store, recall with cited sources, keep experience entries searchable. Verified fork: English-first locale, security-audited.",
+        "zh": "DSH 代理的持久项目记忆：将文档和代码符号索引到可搜索的工作区存储，支持引用源回忆，保持经验条目可搜索。已验证分支：英文优先、安全审计。"
       },
-      "versions": {
-        "0.7.4-verified.1": {
+      "homepage": "https://github.com/potato77s/dsh-verified-plugins",
+      "repository": {
+        "url": "https://github.com/potato77s/dsh-verified-plugins",
+        "directory": "dsh-project-memory"
+      },
+      "metadata": {
+        "category": "memory",
+        "keywords": ["memory", "rag", "project-memory", "knowledge"],
+        "labels": [
+          "verified",
+          "security-audited",
+          "english-first",
+          "rag",
+          "project-memory"
+        ],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "0.7.4-verified.1",
+          "publishTimestamp": 1797096919,
           "source": {
             "type": "git",
-            "url": "https://github.com/potato77s/dsh-verified-plugins.git",
-            "commit": "7b4810261b4bdf5001305e86f6acc8f63bc47e79",
+            "url": "https://github.com/potato77s/dsh-verified-plugins",
+            "commit": "69ac0f98f65cef9ebbea81eb0af335d0163f6173",
             "path": "dsh-project-memory"
           },
-          "changelog": "Verified fork: renamed scope to @dsh-verified, added complete English locale (154 keys), security audit clean, CN strings stripped from code, typecheck & build pass"
+          "engines": {}
         }
-      },
-      "category": "memory",
-      "labels": [
-        "verified",
-        "security-audited",
-        "english-first",
-        "rag",
-        "project-memory"
       ],
       "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCc+PHBhdGggZmlsbD0nIzYzNjZmMScgZD0nTTEyIDJDNi40OCAyIDIgNi40OCAyIDEyczQuNDggMTAgMTAgMTAgMTAtNC40OCAxMC0xMFMxNy41MiAyIDEyIDJ6bTAgMThjLTQuNDEgMC04LTMuNTktOC04czMuNTktOCA4LTggOCAzLjU5IDggOC0zLjU5IDgtOCA4em0tMS0xM2gydjZoLTJ6bTAgOGgydjJoLTJ6Jy8+PC9zdmc+"
     }
