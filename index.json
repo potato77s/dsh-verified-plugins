@@ -37,8 +37,8 @@
         "zh": "项目记忆（已验证）"
       },
       "description": {
-        "en": "Persistent project memory for DSH agents: index docs and code symbols into a searchable per-workspace store, recall with cited sources, keep experience entries searchable. Verified fork: English-first locale, security-audited.",
-        "zh": "DSH 代理的持久项目记忆：将文档和代码符号索引到可搜索的工作区存储，支持引用源回忆，保持经验条目可搜索。已验证分支：英文优先、安全审计。"
+        "en": "Persistent project memory for DSH agents: index docs and code symbols into a searchable per-workspace store, recall with cited sources, keep experience entries searchable. Verified fork: English-first locale, CN-stripped, security-audited.",
+        "zh": "DSH 代理的持久项目记忆：将文档和代码符号索引到可搜索的工作区存储，支持引用源回忆，保持经验条目可搜索。已验证分支：英文优先、去中文化、安全审计。"
       },
       "homepage": "https://github.com/potato77s/dsh-verified-plugins",
       "repository": {
@@ -52,12 +52,24 @@
           "verified",
           "security-audited",
           "english-first",
+          "cn-stripped",
           "rag",
           "project-memory"
         ],
         "sortKeys": {}
       },
       "versions": [
+        {
+          "version": "0.7.4-verified.4",
+          "publishTimestamp": 1797169800,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/potato77s/dsh-verified-plugins",
+            "commit": "2b041e3",
+            "path": "dsh-project-memory"
+          },
+          "engines": {}
+        },
         {
           "version": "0.7.4-verified.3",
           "publishTimestamp": 1797185984,
