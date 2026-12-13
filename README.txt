@@ -29,5 +29,16 @@ Index format-1 rules (verified against @deepseek-ai/dsh-plugin-market-index):
 Ops workspace (audit tools, raw clones, profiles) is the SIBLING folder:
   Q:\DEVIN\dsh-plugin-ops\  — see its docs/README.txt
 
-Status: index VALID + live (commit 0b215e6). dsh-project-memory fork installs
-mechanically but is NOT truly CN-stripped yet (340 chars remain — audit first).
+Status: index VALID + live. INSTALL + ENABLE CONFIRMED 12/13 in DSH desktop
+app (Plugins → Discover → Index sources → paste index URL → install).
+Current version: 0.7.4-verified.3 (commit 6c47a875).
+Fixes applied getting here: engine/peer ranges widened to <0.4.0 for
+DSH 0.3.0-rc.1; stale @yolk_vat-y package name refs fixed in
+cordis.patch.yml + client bundle (fork had renamed package.json only).
+STILL NOT DONE: CN strings not stripped (340 chars), locale/en.json is
+102 TODO placeholders — "verified/English-first" labels are aspirational.
+
+DSH desktop notes: the desktop app IS the signed-in client (owner access,
+no login needed) — use it for Plugin Market, NOT the :12304 web UI
+(which needs device pairing; "Remote connection" settings section is
+deliberately omitted from the desktop window).
