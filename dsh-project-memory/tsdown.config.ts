@@ -7,7 +7,7 @@ import { transform } from 'lightningcss'
 // 仓库根：虚拟 CSS 模块 id 用相对路径，避免 esbuild 把绝对路径写进产物
 const ROOT = dirname(fileURLToPath(import.meta.url))
 
-const id = '@yolk_vat-y/dsh-project-memory'
+const id = '@dsh-verified/dsh-project-memory'
 
 const CLIENT_EXTERNALS = [
   'react',

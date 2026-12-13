@@ -27,7 +27,7 @@ import { createTranslate, en, zh, type LocaleDict } from './locales.ts'
 import css from './SettingsCard.module.css'
 
 /** bundle 包名：`plugins.bundle.config` 的 key 必须与 profile 里安装的包名一致。 */
-export const SETTINGS_PACKAGE_NAME = '@yolk_vat-y/dsh-project-memory'
+export const SETTINGS_PACKAGE_NAME = '@dsh-verified/dsh-project-memory'
 /** 本插件在 profile 的 loader 条目 id（bundle 的 cordis.patch.yml 定死的那个），也是 settings 命名空间。 */
 export const SETTINGS_ENTRY_ID = 'project-memory'
 /** 卡片文案的 locale 命名空间。与面板共用一份词典，但独立注册，互不影响。 */
