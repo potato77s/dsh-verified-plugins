@@ -29,14 +29,18 @@ Index format-1 rules (verified against @deepseek-ai/dsh-plugin-market-index):
 Ops workspace (audit tools, raw clones, profiles) is the SIBLING folder:
   Q:\DEVIN\dsh-plugin-ops\  — see its docs/README.txt
 
-Status: index VALID + live. INSTALL + ENABLE CONFIRMED 12/13 in DSH desktop
+Status: index VALID + live. INSTALL + ENABLE CONFIRMED in DSH desktop
 app (Plugins → Discover → Index sources → paste index URL → install).
-Current version: 0.7.4-verified.3 (commit 6c47a875).
+Current version: 0.7.4-verified.5 (commit fc6e4b7).
+- en.json is real English (0 TODO placeholders); client .tsx clean.
+- ZERO Chinese characters in ALL shipped file types (js/ts/tsx/json/md/
+  yml/css) — verified by full-tree scan. locale/zh.json + README.zh-CN.md
+  removed; code falls back to en.
+- To update an existing install: Plugins → Discover → the plugin shows
+  the newest version → update/reinstall (or remove + reinstall).
 Fixes applied getting here: engine/peer ranges widened to <0.4.0 for
 DSH 0.3.0-rc.1; stale @yolk_vat-y package name refs fixed in
 cordis.patch.yml + client bundle (fork had renamed package.json only).
-STILL NOT DONE: CN strings not stripped (340 chars), locale/en.json is
-102 TODO placeholders — "verified/English-first" labels are aspirational.
 
 DSH desktop notes: the desktop app IS the signed-in client (owner access,
 no login needed) — use it for Plugin Market, NOT the :12304 web UI
