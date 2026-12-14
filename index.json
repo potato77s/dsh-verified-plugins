@@ -133,6 +133,17 @@
       },
       "versions": [
         {
+          "version": "0.7.4-verified.5",
+          "publishTimestamp": 1797201532,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/potato77s/dsh-verified-plugins",
+            "commit": "142ccb8172fcd1ce314d78152d8c6877772566e3",
+            "path": "dsh-project-memory"
+          },
+          "engines": {}
+        },
+        {
           "version": "0.7.4-verified.4",
           "publishTimestamp": 1797169800,
           "source": {
