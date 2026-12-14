@@ -1,4 +1,4 @@
-/* 插件详情页的「常用设置」：外形照宿主自己的插件卡片（边框 + 16px 圆角 + 折叠头）。 */
+/* "Common settings" on the plugin details page: styled after the host's own plugin card (border + 16px radius + collapsible header). */
 .card {
   box-sizing: border-box;
   border: 0.5px solid var(--dsw-alias-settings-card-stroke, var(--dsw-alias-border-l4, #00000029));

@@ -1,4 +1,4 @@
-/* /tasks、/task 命令节点渲染：极简单行，替换原大段文本+JSON。 */
+/* Rendering for the /tasks and /task command nodes: minimal single-line, replaces the old large text+JSON block. */
 .row {
   display: inline-flex;
   align-items: center;

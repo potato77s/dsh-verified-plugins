@@ -1,9 +1,9 @@
-/* Task Panel — dsh web shell.overlay 浮层样式。
-   全部用 dsh 别名 token（--dsw-alias-*），亮暗随宿主主题自动切换；
-   轻边框 + 轻阴影，无玻璃拟态、无默认 AI 渐变，与 dsh 控件同语言。 */
+/* Task Panel — dsh web shell.overlay floating-layer styles.
+   All colors use dsh alias tokens (--dsw-alias-*); light/dark follows the host theme;
+   light border + light shadow, no glassmorphism, no default AI gradient — same language as dsh controls. */
 
 .panel {
-  /* shell.overlay 默认 click-through，条目自身开启 pointer-events */
+  /* shell.overlay defaults to click-through; items opt back into pointer-events */
   pointer-events: auto;
   font-family: inherit;
 }
@@ -28,7 +28,7 @@
   to { opacity: 1; transform: none; }
 }
 
-/* 拖拽把手：顶部细条，不抢占 header 交互 */
+/* Drag handle: thin bar at the top, does not steal header interactions */
 .dragHandle {
   position: absolute;
   top: 0;
@@ -83,7 +83,7 @@
   gap: 2px;
   margin-left: auto;
 }
-/* 提示信息开关处于「已隐藏」状态：图标变暗，给出无需悬停的可见反馈 */
+/* Hints toggle in "hidden" state: dim the icon for visible feedback without hover */
 .hintsOff {
   opacity: 0.45;
 }
@@ -156,16 +156,17 @@
   gap: 6px;
 }
 
-/* —— 任务卡片 —— */
+/* —— Task cards —— */
 .card {
   border: 1px solid var(--dsw-alias-border-l1, rgba(127, 127, 127, 0.16));
   border-radius: 10px;
   background: var(--dsw-alias-bg-base, transparent);
   overflow: hidden;
   transition: border-color 0.15s ease;
-  /* 0.7.1 就有的隐患：content-visibility:auto + 卡片高度随展开变化 + 内层滚动，
-     Chromium 会把卡片正文当作"离屏内容"跳过——标题和"步骤"标签还在、步骤行空白，
-     控制台无报错。任务卡最多百来张，关掉它换取稳定渲染；不动任何尺寸/间距。 */
+  /* Latent bug since 0.7.1: content-visibility:auto + card height changes on expand + inner scroll
+     makes Chromium treat card body as "off-screen content" and skip it — title and "Steps" label
+     render but step rows stay blank, no console errors. At most ~100 task cards, so we disable it
+     for stable rendering; no size/spacing changes. */
 }
 .cardBound {
   border-color: var(--dsw-alias-border-l3, rgba(127, 127, 127, 0.35));
@@ -218,7 +219,7 @@
   color: var(--dsw-alias-label-tertiary);
 }
 
-/* 进度细条 */
+/* Thin progress bar */
 .track {
   height: 2px;
   margin: 0 10px 6px;
@@ -362,7 +363,7 @@
   .trackFill, .card { transition: none; }
 }
 
-/* —— 折叠迷你条（顶部可拖拽） —— */
+/* —— Collapsed mini bar (draggable at top) —— */
 .miniBar {
   position: fixed;
   display: inline-flex;
@@ -393,24 +394,24 @@
 }
 .miniChevron { color: var(--dsw-alias-label-tertiary); flex: none; }
 
-/* —— 滚动修正：任务列表占满可用高度，展开卡内部可滚 —— */
+/* —— Scroll fix: task list fills available height; expanded card bodies scroll internally —— */
 .taskList {
   flex: 1 1 auto;
   min-height: 0;
-  /* 高度与其他视图（项目记忆 480px）一致；卡片保持原高度，展开的卡片按正常文档流
-     把后面的任务往下推，列表自己滚。 */
+  /* Same height as other views (project memory 480px); cards keep their natural height and
+     expanded cards push later tasks down in normal document flow; the list scrolls itself. */
   max-height: min(480px, 56vh);
 }
 .card {
   display: flex;
   flex-direction: column;
-  /* 关键：卡片不能是 flex-shrink 的。否则内容超过列表高度时浏览器会**压缩每张卡**，
-     展开一张就会把其他任务挤扁（截图里的重叠/挤压就是这么来的）；让它保持自身高度，
-     溢出交给列表滚动。 */
+  /* Critical: cards must not be flex-shrinkable. Otherwise when content exceeds list height the
+     browser compresses every card — expanding one squashes the others (the overlap/crushing in
+     the screenshot came from this). Keep natural height and let the list scroll the overflow. */
   flex: 0 0 auto;
 }
 
-/* —— 错误边界兜底按钮 —— */
+/* —— Error boundary fallback button —— */
 .boundaryFallback {
   position: fixed;
   right: 16px;
@@ -426,7 +427,7 @@
   pointer-events: auto;
 }
 
-/* —— 绑定卡片步骤：可点状态/可双击编辑 —— */
+/* —— Bound card steps: clickable status / double-click to edit —— */
 .stepToggle {
   flex: none;
   display: inline-flex;
@@ -448,7 +449,7 @@
   outline: 1px dashed var(--dsw-alias-border-l3, rgba(127,127,127,.4));
   outline-offset: 1px;
 }
-/* 行内编辑框（步骤/标题共用，单行 input，仍被 MemoryView 表单复用） */
+/* Inline editor (shared by steps/title; single-line input, also reused by MemoryView forms) */
 .stepInput {
   flex: 1 1 auto;
   min-width: 0;
@@ -464,8 +465,8 @@
   padding: 0 5px;
 }
 
-/* 任务卡行内编辑器（textarea，按内容自适应增高；高度由 JS 测量写死，
-   内容超过 maxRows 行后内部滚动，避免长步骤/长任务名单行横向拖拽编辑） */
+/* Task card inline editor (textarea, auto-grows with content; height is measured and fixed by JS;
+   content beyond maxRows scrolls internally to avoid single-line horizontal dragging on long steps/titles) */
 .editorArea {
   flex: 1 1 0%;
   min-width: 0;
@@ -491,7 +492,7 @@
   border-color: var(--dsw-alias-border-l3, rgba(127,127,127,.6));
 }
 
-/* —— 步骤拖拽重排：源行半透明 —— */
+/* —— Step drag reorder: source row semi-transparent —— */
 .stepDragging {
   opacity: 0.3;
   background: var(--dsw-alias-interactive-bg-hover, rgba(127,127,127,.08));
@@ -506,10 +507,10 @@
   outline-offset: 1px;
 }
 
-/* —— 面板风格主题 ——
-   默认 native = 现款（Linear/干净，不改任何东西）。
-   其余档位只改材质/几何/字型/密度；颜色一律仍取自 dsw 别名令牌，
-   因此宿主明暗与主题插件对颜色的影响始终保留。 */
+/* —— Panel style themes ——
+   Default native = current look (Linear/clean, changes nothing).
+   Other tiers only change material/geometry/typeface/density; colors always come from dsw alias
+   tokens, so host light/dark and theme-plugin color influence is always preserved. */
 .panel[data-theme="glass"], .miniBar[data-theme="glass"] {
   background: color-mix(in srgb, var(--dsw-alias-bg-layer-2, #ffffff) 90%, transparent);
   backdrop-filter: blur(18px) saturate(1.2);
@@ -529,7 +530,7 @@
   .panel[data-theme="glass"], .miniBar[data-theme="glass"] { background: var(--dsw-alias-bg-layer-2, #fff); }
 }
 
-/* 粗野主义：直角/重边框/无阴影/实心分层 */
+/* Brutalist: square corners / heavy borders / no shadow / solid layering */
 .panel[data-theme="brutal"] { border-radius: 6px; border-width: 1px; box-shadow: none; }
 .panel[data-theme="brutal"] .card {
   border-radius: 3px;
@@ -545,7 +546,7 @@
 .panel[data-theme="brutal"] .trackFill { border-radius: 0; }
 .panel[data-theme="brutal"] .cardBody { border-top: 1px solid var(--dsw-alias-border-l2, rgba(127,127,127,.24)); }
 
-/* 终端等宽：字型密度向命令行靠拢，颜色不变 */
+/* Terminal monospace: typeface density leans toward the command line; colors unchanged */
 .panel[data-theme="mono"] .headerTitle,
 .panel[data-theme="mono"] .counts,
 .panel[data-theme="mono"] .cardTitle,
@@ -560,7 +561,7 @@
 .panel[data-theme="mono"] .trackFill { border-radius: 0; }
 .panel[data-theme="mono"] .stepPending { border-radius: 1px; }
 .panel[data-theme="mono"] .updated { letter-spacing: .02em; }
-/* 标题左侧文件夹图标（点击切风格）——无框，视觉上就是个图标 */
+/* Folder icon left of the title (click to cycle styles) — borderless, reads as a plain icon */
 .headerIconBtn {
   display: inline-flex;
   align-items: center;
@@ -576,13 +577,13 @@
 }
 .headerIcon { color: var(--dsw-alias-label-secondary); flex: none; display: block; }
 
-/* —— header 防重叠 —— */
+/* —— Header anti-overlap —— */
 .headerLeft { min-width: 0; }
 .headerTitle { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .headerRight { min-width: 0; }
 .counts { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; margin-left: auto; }
 
-/* —— 长按拖拽浮动卡片 —— */
+/* —— Long-press drag floating card —— */
 .dragGhost {
   position: fixed;
   pointer-events: none;
@@ -637,7 +638,7 @@
   background: var(--dsw-alias-interactive-bg-hover, rgba(127,127,127,.12));
 }
 
-/* —— 步骤列表插入指示线 —— */
+/* —— Step list insertion indicator line —— */
 .dropTargetBefore { position: relative; }
 .dropTargetBefore::before {
   content: '';
@@ -669,9 +670,9 @@
   50% { opacity: 1; }
 }
 
-/* —— header 防重叠 —— */
+/* —— Header anti-overlap —— */
 
-/* ---- v0.5 Memory View（Task 草稿 / Project / Global 三作用域列表） ---- */
+/* ---- v0.5 Memory View (Task draft / Project / Global three-scope lists) ---- */
 .memoryPane {
   padding: 8px 10px 10px;
   display: flex;
@@ -696,12 +697,12 @@
   flex-direction: column;
   gap: 6px;
 }
-/* 增量加载哨兵：0 高、不可见，只作为 IntersectionObserver 的观察目标。 */
+/* Incremental-load sentinel: 0-height, invisible, only an IntersectionObserver target. */
 .memSentinel {
   height: 1px;
   flex: none;
 }
-/* 页脚状态行："已显示 N / 总数" + 加载中/已全部加载。让无限滚动可预期，也便于排查。 */
+/* Footer status line: "showing N / total" + loading/all-loaded. Makes infinite scroll predictable and easier to debug. */
 .memFooter {
   display: flex;
   flex-direction: column;
@@ -718,9 +719,10 @@
   flex-direction: column;
   gap: 4px;
   background: color-mix(in srgb, var(--dsw-bg-secondary, #f5f5f5) 45%, transparent);
-  /* 窗口化：离屏行跳过 layout/paint，但 DOM 仍在 —— 保留 find-in-page 与无障碍，
-     且不必手写虚拟列表（可变行高的 JS 虚拟化是坑）。`auto` 让浏览器记住每行实测高度，
-     所以可变行高也准。不支持的宿主自动退化为普通渲染，零风险。 */
+  /* Windowing: off-screen rows skip layout/paint but stay in the DOM — preserves find-in-page and
+     accessibility, and avoids hand-writing a virtual list (JS virtualization with variable row
+     heights is a trap). `auto` lets the browser remember each row's measured height, so variable
+     heights stay accurate. Unsupported hosts degrade to normal rendering — zero risk. */
   content-visibility: auto;
   contain-intrinsic-size: auto 76px;
 }
@@ -780,7 +782,7 @@
   gap: 4px;
 }
 
-/* ---- v0.5 Memory View 新建表单 ---- */
+/* ---- v0.5 Memory View create form ---- */
 .memToolbarActs {
   display: flex;
   align-items: center;
