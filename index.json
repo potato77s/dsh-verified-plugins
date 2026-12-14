@@ -10,23 +10,91 @@
   },
   "metadata": {
     "categories": {
-      "memory": { "title": { "en": "Memory & RAG", "zh": "记忆与 RAG" } },
-      "tools": { "title": { "en": "Tools", "zh": "工具" } },
-      "dev": { "title": { "en": "Development", "zh": "开发" } },
-      "agents": { "title": { "en": "Agents", "zh": "智能体" } }
+      "memory": {
+        "title": {
+          "en": "Memory & RAG",
+          "zh": "记忆与 RAG"
+        }
+      },
+      "tools": {
+        "title": {
+          "en": "Tools",
+          "zh": "工具"
+        }
+      },
+      "dev": {
+        "title": {
+          "en": "Development",
+          "zh": "开发"
+        }
+      },
+      "agents": {
+        "title": {
+          "en": "Agents",
+          "zh": "智能体"
+        }
+      }
     },
     "labels": {
-      "verified": { "title": { "en": "Verified", "zh": "已验证" } },
-      "security-audited": { "title": { "en": "Security Audited", "zh": "安全审计" } },
-      "english-first": { "title": { "en": "English First", "zh": "英文优先" } },
-      "cn-stripped": { "title": { "en": "CN Stripped", "zh": "去中文化" } },
-      "rag": { "title": { "en": "RAG", "zh": "RAG" } },
-      "project-memory": { "title": { "en": "Project Memory", "zh": "项目记忆" } }
+      "verified": {
+        "title": {
+          "en": "Verified",
+          "zh": "已验证"
+        }
+      },
+      "security-audited": {
+        "title": {
+          "en": "Security Audited",
+          "zh": "安全审计"
+        }
+      },
+      "english-first": {
+        "title": {
+          "en": "English First",
+          "zh": "英文优先"
+        }
+      },
+      "cn-stripped": {
+        "title": {
+          "en": "CN Stripped",
+          "zh": "去中文化"
+        }
+      },
+      "rag": {
+        "title": {
+          "en": "RAG",
+          "zh": "RAG"
+        }
+      },
+      "project-memory": {
+        "title": {
+          "en": "Project Memory",
+          "zh": "项目记忆"
+        }
+      }
     },
     "sortKeys": {
-      "verified": { "title": { "en": "Verified Status", "zh": "验证状态" }, "order": "desc" },
-      "updated": { "title": { "en": "Last Updated", "zh": "最近更新" }, "order": "desc" },
-      "downloads": { "title": { "en": "Downloads", "zh": "下载量" }, "order": "desc" }
+      "verified": {
+        "title": {
+          "en": "Verified Status",
+          "zh": "验证状态"
+        },
+        "order": "desc"
+      },
+      "updated": {
+        "title": {
+          "en": "Last Updated",
+          "zh": "最近更新"
+        },
+        "order": "desc"
+      },
+      "downloads": {
+        "title": {
+          "en": "Downloads",
+          "zh": "下载量"
+        },
+        "order": "desc"
+      }
     }
   },
   "plugins": [
@@ -47,7 +115,12 @@
       },
       "metadata": {
         "category": "memory",
-        "keywords": ["memory", "rag", "project-memory", "knowledge"],
+        "keywords": [
+          "memory",
+          "rag",
+          "project-memory",
+          "knowledge"
+        ],
         "labels": [
           "verified",
           "security-audited",
@@ -65,7 +138,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/potato77s/dsh-verified-plugins",
-            "commit": "2b041e3",
+            "commit": "2b041e31d1a08ad185ba2664c2a7ee81cbcf7f96",
             "path": "dsh-project-memory"
           },
           "engines": {}
