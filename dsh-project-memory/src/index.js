@@ -24,6 +24,9 @@ import { cfgValue, changedConfigKeys, asVolatile } from './util/config.js'
 export const name = 'dsh-project-memory'
 export const inject = ['llm', 'tools']
 
+// Explicit portable type: without it, declaration emit (rolldown-plugin-dts)
+// cannot name the inferred schemastery type and fails with TS2742.
+/** @type {Schemastery.Schema} */
 export const Config = Schema.object({
   memoryDir: Schema.string().default('.dsh-project-memory'),
   chunkChars: Schema.number().default(3000),
