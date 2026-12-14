@@ -1,10 +1,10 @@
 /**
- * Memory View — 记忆三作用域列表（Task 草稿 / Project / Global）
- * 数据通道与任务面板一致：remote.commands.execute 执行 `/tasks insight …`，取 JSON 载荷。
- * 动作：confirm(草稿审核) / promote(向上提升) / demote(向下降级，需绑定任务) / archive / restore / delete
+ * Memory View — memory three scopesColumnTable（Task draft / Project / Global）
+ * DatachannelAndTaskpanelConsistent：remote.commands.execute Execute `/tasks insight …`，take JSON payload。
+ * Action：confirm(draftaudit) / promote(towarduppromote) / demote(towarddownDowngrade，need bindTask) / archive / restore / delete
  *
- * 列表是**增量加载**的：首屏只取 PAGE_SIZE 条，滚到底前 600px 预取下一页追加。
- * 分页的决策逻辑在 ./paging.js（纯函数，可单测），本组件只把它接到渲染上。
+ * ColumnTableis**increaseamountLoad**Of：first screenonlytake PAGE_SIZE Items，rollultimatelybefore 600px pretakedownonepagetraceadd。
+ * dividepageOfdecision logicin ./paging.js（Pure function, unit testable），thisComponentonlyputitconnecttorenderup。
  */
 import { useEffect, useCallback, useRef, useState } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
@@ -37,7 +37,7 @@ export interface InsightRow {
   symbols?: number
   trigger?: { keywords: string[]; scope: string[] } | null
   steps?: string[]
-  // 列表载荷最多带 50 条步骤；编辑时必须知道原条目是否被截断，否则回传会删掉第 51 条起。
+  // ColumnTablepayloadmostmultiplewith 50 ItemsStepsstep；edittimemustknoworiginalItemsitemisnobytruncate，Otherwisereturnpasswilldeletedropnth 51 Itemsstart。
   stepsTotal?: number
   taskId?: string
   taskTitle?: string
@@ -54,9 +54,9 @@ interface ListPayload {
 }
 
 /**
- * 切页缓存：任务/项目/全局三页在同一个面板里来回切时，30 秒内直接复用上一份列表，
- * 不再发 /tasks insight list。宿主每次命令都会在会话里留一个 command 节点，
- * 而"切回刚才那页"并不需要重新证明数据没变；动作之后的 reloadWindow 会更新缓存。
+ * cutpageCache：Task/itemitem/GlobalthreepageinsameonepanelIncomereturncuttime，30 secondinnerdirectlyrepeatuseuponecopyColumnTable，
+ * not againsend /tasks insight list。HosteachtimesCommandallwillinSessionInkeepone command node，
+ * and"cutreturnjustonlythatpage"andnot needneedreproveclearDatano change；ActionafterOf reloadWindow willUpgradeCache。
  */
 const INSIGHT_CACHE_TTL_MS = 30_000
 const INSIGHT_CACHE_MAX = 12
@@ -69,8 +69,8 @@ interface InsightCacheEntry {
 const insightCache = new Map<string, InsightCacheEntry>()
 
 function insightCacheKey(sessionId: string | null, scope: InsightScope, root: string | null, boundTaskId: string | null): string {
-  // 同一会话里 cd 到另一个项目时 sessionId 不变；不带 root 会把上一个项目的列表复用过来。
-  // task 页还依赖当前绑定的任务：换绑后必须重新取，不能复用上一个任务的草稿列表。
+  // sameSessionIn cd tootheroneitemitemtime sessionId unchanged；not with root willputuponeitemitemOfColumnTablerepeatusepasscome。
+  // task pagestillDependencycurrentbindOfTask：replacebindaftermustretake，cannotrepeatuseuponeTaskOfdraftColumnTable。
   return `${sessionId || ''}|${root || ''}|${scope}|${boundTaskId || ''}`
 }
 
@@ -85,7 +85,7 @@ function readInsightCache(sessionId: string | null, scope: InsightScope, root: s
   return hit
 }
 
-/** 动作会跨 scope 改变列表：整份失效本 session/root 的缓存，否则目标页 30s 内仍显示旧列表。 */
+/** Actionwillcross scope changechangeColumnTable：wholecopyinvalidthis session/root OfCache，Otherwiseitemmarkpage 30s innerstilldisplayoldColumnTable。 */
 export function invalidateInsightCache(sessionId: string | null, root: string | null): void {
   const prefix = `${sessionId || ''}|${root || ''}|`
   for (const key of [...insightCache.keys()]) {
@@ -125,8 +125,8 @@ export function parseInsightPayloadText(text?: string | null): ListPayload | nul
   try {
     const data = JSON.parse(jsonBlock)
     if (!Array.isArray(data.items)) return null
-    // 分页字段走 paging.js 归一：老宿主没有 total/nextOffset 时按"一次给全"降级，
-    // 新宿主则给出真实的下一页游标。
+    // dividepagefieldgo paging.js returnone：oldHostnone total/nextOffset timeby"Oncegivefull"Downgrade，
+    // newHostrulegiveoutrealOfdownonepageroammark。
     const w = normalizeWindow(data, 0)
     return { scope: data.scope ?? 'project', count: w.total, total: w.total, offset: w.offset, nextOffset: w.nextOffset, items: w.items }
   } catch {
@@ -153,49 +153,49 @@ export function MemoryView({
 }) {
   const [rows, setRows] = useState<InsightRow[]>([])
   const [total, setTotal] = useState(0)
-  // 分页期间列表可能被别处改动（删除/提升）：offset 窗口会整体前移，appendUnique 只能去重、
-  // 补不回漏掉的行。记住服务端 total，发现变化就回到第一页重取。
+  // dividepagephaseintervalColumnTablecancanbyotherplacechangemove（Delete/promote）：offset windowportwillwholebodybeforemove，appendUnique onlycandedup、
+  // patchnot returnmissOfRow。recordholdServiceend total，sendpresentchangetransformthenreturntonthonepagerepeattake。
   const totalRef = useRef(0)
   const [nextOffset, setNextOffset] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [loadingMore, setLoadingMore] = useState(false)
-  // 失败的那一页：重试必须重放它，而不是只重取第一页（否则 nextOffset/rows 不变，
-  // 观察器不会重新武装，界面永远卡在“已显示 30 / 60”）。
+  // FailOfthatonepage：Retrymustreplayit，andnotonlyrepeattakenthonepage（Otherwise nextOffset/rows unchanged，
+  // observedevicenot willrearm，boundarysurfaceforevercardin“alreadydisplay 30 / 60”）。
   const failedPageRef = useRef<{ offset: number; append: boolean } | null>(null)
-  // 加载指示延迟显示：本地数据几十毫秒就回来，立刻显示只会"闪一下"（见 paging.js）。
+  // Loadpointshowdelaydisplay：thisgroundDatatens of mssecondthenreturncome，immediatelydisplayonlywill"flashonedown"（See paging.js）。
   const [showSpinner, setShowSpinner] = useState(false)
   const [busy, setBusy] = useState(false)
   const [showNew, setShowNew] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [form, setForm] = useState({ title: '', kind: 'lesson', body: '', steps: '', trigger: '' })
   const [savedTip, setSavedTip] = useState<string | null>(null)
-  // 滚动容器（IntersectionObserver 的 root）：哨兵是否"可见"必须相对这个容器判定，
-  // 用视口当 root 会让面板自身的 480px 上限失效。
+  // rollmovecontaindevice（IntersectionObserver Of root）：sentinelisno"canSee"mustmutualpairthiscontaindevicejudge，
+  // useviewportwhen root willletpanelselfOf 480px uplimitinvalid。
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const sentinelRef = useRef<HTMLDivElement | null>(null)
 
   const runLine = useCallback(
     async (line: string): Promise<{ ok: boolean; text: string }> => {
-      // 与任务面板同一条命令层：超时/取消、`{ok:false,error}` 信封、错误归一都只在这里做一次。
+      // AndTaskpanelsameItemsCommandlayer：Timeout/Cancel、`{ok:false,error}` envelope、ErrorreturnoneallonlyinthisIndoOnce。
       const result = await invokeCommand(ctx, sessionId, line)
       return result.ok ? { ok: true, text: result.text } : { ok: false, text: result.error || 'command failed' }
     },
     [ctx, sessionId],
   )
 
-  // 并发控制走 paging.js 的 createRequestGate()：过期响应丢弃、新请求照发。
-  // （早期用"有在途请求就 return"的布尔守卫时，切 scope 的新请求会被直接丢掉，
-  //  新列表于是一直空着——见 createRequestGate 的注释。）
+  // Concurrencycontrolgo paging.js Of createRequestGate()：passphaseResponsediscard、newRequestaccording tosend。
+  // （earlyphaseuse"haveinpathRequestthen return"Oflayouterguardtime，cut scope OfnewRequestwillbydirectlydiscarddrop，
+  //  newColumnTablethusonestraightemptywearing——See createRequestGate Comments。）
   const gateRef = useRef<ReturnType<typeof createRequestGate> | null>(null)
   if (gateRef.current === null) gateRef.current = createRequestGate()
-  // 作用域变了之后到达的过期响应必须丢弃，否则会把上一个 scope 的条目追加进来。
+  // workusedomainchangedoneaftertoreachOfpassphaseResponsemustdiscard，Otherwisewillputupone scope OfItemsitemtraceaddintocome。
   const scopeRef = useRef(scope)
   useEffect(() => {
     scopeRef.current = scope
   }, [scope])
-  // 切 scope / 会话 / 项目时关掉编辑表单：否则在 project 页点开的 Edit 会把 project id
-  // 发到 global 层（新建表单更会把内容写进另一层）。
+  // cut scope / Session / itemitemtimeclosedropeditTableSingle：Otherwisein project pageclick openOf Edit willput project id
+  // sendto global layer（newbuildTableSinglemorewillputinnercontainwriteintootheronelayer）。
   useEffect(() => {
     setShowNew(false)
     setEditingId(null)
@@ -204,12 +204,12 @@ export function MemoryView({
   }, [scope, sessionId, root])
 
   /**
-   * 取一页并落到状态里。
-   * @param offset 起始下标。
-   * @param limit 本页条数。
-   * @param append true=追加到已渲染列表；false=替换成这一页（首屏或前缀重放）。
-   * @param opts.prefix 前缀重放时忽略 total 变化（由调用方连续取页直到目标条数）。
-   * @returns 本页条数与下一页 offset；请求被取代/失败时为 null。
+   * takeonepageandfalltoStateIn。
+   * @param offset startbegindownmark。
+   * @param limit thispageItemsnumber。
+   * @param append true=traceaddtoalreadyrenderColumnTable；false=Replacebecomethispage（first screenOrprefixreplay）。
+   * @param opts.prefix prefixreplaytimeignore total changetransform（bycallsideconnectcontinuetakepagestraighttoitemmarkItemsnumber）。
+   * @returns thispageItemsnumberAnddownonepage offset；Requestbytakegeneration/Failtimefor null。
    */
   const load = useCallback(
     async (
@@ -218,8 +218,8 @@ export function MemoryView({
       append: boolean,
       opts: { prefix?: boolean } = {},
     ): Promise<{ count: number; nextOffset: number | null } | null> => {
-      // 没有活跃会话时不发命令、也不报错：面板顶部已经显示「还没有会话」，
-      // 再报一次"同步失败"会让人以为记忆库坏了（0.1.7 上会话快照结构变化时就是这个表象）。
+      // noneactiveSessiontimenot sendCommand、neithererror：paneltoppartalreadyviadisplay「stillnoneSession」，
+      // againreportOnce"SyncFail"willletpersonwithformemoryLibrarybaddone（0.1.7 upSessionsnapshotstructurechangetransformtimethenisthisTableimage）。
       if (!sessionId) {
         setRows([])
         setTotal(0)
@@ -239,7 +239,7 @@ export function MemoryView({
       const spinner = window.setTimeout(() => setShowSpinner(true), SPINNER_DELAY_MS)
       try {
         const res = await runLine(insightListLine(requestedScope, offset, limit))
-        // 已被更新的请求取代，或切了作用域：这份响应属于上一个列表，整份丢弃。
+        // alreadybyUpgradeOfRequesttakegeneration，Orcutdoneworkusedomain：thiscopyResponsebelong touponeColumnTable，wholecopydiscard。
         if (gateRef.current!.isStale(ticket, requestedScope, scopeRef.current)) return null
         if (!res.ok) {
           failedPageRef.current = { offset, append }
@@ -253,7 +253,7 @@ export function MemoryView({
           return null
         }
         if (append && !opts.prefix && parsed.total !== totalRef.current) {
-          // 列表在翻页时变了：丢掉这一页，从 0 重新取，避免永久漏行。
+          // ColumnTableinflippagetimechangedone：discarddropthispage，from 0 retake，avoidpermanentleakRow。
           totalRef.current = parsed.total
           void loadRef.current(0, PAGE_SIZE, false)
           return null
@@ -270,7 +270,7 @@ export function MemoryView({
         return { count: parsed.items.length, nextOffset: parsed.nextOffset }
       } finally {
         window.clearTimeout(spinner)
-        // 加载标志只由最后一次请求回落：过期请求提前清掉会让界面"看起来加载完了"。
+        // LoadmarklogonlybymostafterOnceRequestreturnfall：passphaseRequestmentionbeforecleardropwillletboundarysurface"lookstartcomeLoadcompletedone"。
         if (gateRef.current!.end(key, ticket)) {
           setShowSpinner(false)
           setLoading(false)
@@ -281,16 +281,16 @@ export function MemoryView({
     [runLine, sessionId, root, boundTaskId],
   )
 
-  // load 的身份随 runLine 变（ctx/sessionId 变化）；用 ref 持有它，让下面的 effect
-  // 只依赖 scope/sessionId 这两个**原始值**——把函数身份拉进依赖会重跑 effect 并
-  // 无限刷 /insight 命令（旧实现用 800ms 频控绕开，这里从根上避免）。
+  // load Ofidentitywith runLine change（ctx/sessionId changetransform）；use ref holdhaveit，letdownsurfaceOf effect
+  // onlyDependency scope/sessionId thisTwo**originalbeginValue**——putfuncnumberidentitypullintoDependencywillrepeatrun effect and
+  // Nonelimitbrush /insight Command（old implementationuse 800ms freqcontrolbypassopen，thisInfromrootupavoid）。
   const loadRef = useRef(load)
   useEffect(() => {
     loadRef.current = load
   }, [load])
 
   useEffect(() => {
-    // 换 scope / 换会话 = 换了一个列表：先看 30 秒缓存，命中就不发命令。
+    // replace scope / replaceSession = replacedoneoneColumnTable：firstlook 30 secondCache，hitthennot sendCommand。
     setRows([])
     setTotal(0)
     totalRef.current = 0
@@ -300,8 +300,8 @@ export function MemoryView({
     if (!sessionId) return
     const cached = readInsightCache(sessionId, scope, root, boundTaskId)
     if (cached) {
-      // 缓存命中不发请求，但必须推进闸门序号：否则上一个 scope/project 的在途响应
-      // 仍会被判为“最新”，把旧列表套到当前 root 上。
+      // Cachehitnot sendRequest，butmustpushintogateseqnumber：Otherwiseupone scope/project OfinpathResponse
+      // stillwillbyjudgefor“mostnew”，putoldColumnTablesettocurrent root up。
       const gate = gateRef.current!
       const key = `cache|${scope}|${root || ''}|${boundTaskId || ''}`
       const ticket = gate.begin(key)
@@ -310,7 +310,7 @@ export function MemoryView({
       setTotal(cached.total)
       totalRef.current = cached.total
       setNextOffset(cached.nextOffset)
-      // 上一页的在途请求可能还没回落；缓存命中时直接把加载态关掉。
+      // uponepageOfinpathRequestcancanstillno returnfall；CachehittimedirectlyputLoadstateclosedrop。
       setLoading(false)
       setLoadingMore(false)
       setShowSpinner(false)
@@ -319,7 +319,7 @@ export function MemoryView({
     void loadRef.current(0, PAGE_SIZE, false)
   }, [scope, sessionId, root, boundTaskId])
 
-  // 滚到底之前就取下一页（rootMargin 600px）。哨兵消失（nextOffset=null）即停止。
+  // rollultimatelyofbeforethentakedownonepage（rootMargin 600px）。sentinelinfolose（nextOffset=null）immediatelyStop。
   useEffect(() => {
     if (nextOffset === null || typeof IntersectionObserver === 'undefined') return
     const sentinel = sentinelRef.current
@@ -328,7 +328,7 @@ export function MemoryView({
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) void loadRef.current(nextOffset, PAGE_SIZE, true)
       },
-      // root 用面板自己的滚动容器；取不到时退回视口（仍比"不加载"好）。
+      // root usepanelselfOfrollmovecontaindevice；takenot reachtimefall backviewport（stillcompare"not Load"good）。
       { root: scrollRef.current ?? null, rootMargin: PREFETCH_MARGIN },
     )
     observer.observe(sentinel)
@@ -336,10 +336,10 @@ export function MemoryView({
   }, [nextOffset, rows.length])
 
   /**
-   * 重载**已加载的整个前缀**（不是重置成第一页）：动作之后用户的位置不该跳回顶部。
-   * 宿主单页上限是 HOST_PAGE_MAX，超过它时必须连续拉多页，否则一次动作会把 500 条
-   * 已加载列表截回 200 条（旧实现说的“余下由 nextOffset 追加”，
-   * 但替换式加载不会自动追加）。
+   * Reload**alreadyLoadOfwholeitemsprefix**（notrepeatsetbecomenthonepage）：ActionafterUserOfpositionnot thatskipreturntoppart。
+   * HostSinglepageuplimitis HOST_PAGE_MAX，exceedittimemustconnectcontinuepullmultiplepage，OtherwiseOnceActionwillput 500 Items
+   * alreadyLoadColumnTablescreenshotreturn 200 Items（old implementationsayOf“remainderdownby nextOffset traceadd”，
+   * butReplacestyleLoadnot willselfmovetraceadd）。
    */
   const loadPrefix = useCallback(async (desired: number): Promise<void> => {
     const target = Math.max(PAGE_SIZE, desired || 0)
@@ -376,9 +376,9 @@ export function MemoryView({
   }
 
   const rowToForm = (row: InsightRow) => {
-    // 正文按 kind 取专属字段（fix/solution/reason），避免把与标题相同的 pattern/problem 当正文。
-    // procedure 的 row.body 是服务端 insSummary 合成的“步骤 N 条：…”——它不是正文，
-    // 表单里也没有对应输入框；预填后提交会把合成摘要写进真实 body，所以这里不预填。
+    // bodyby kind takespecialattrfield（fix/solution/reason），avoidputAndtitlemutualsameOf pattern/problem whenbody。
+    // procedure Of row.body isServiceend insSummary combinebecomeOf“Stepsstep N Items：…”——itnotbody，
+    // TableSingleInalsononepairshouldioenterframe；prefillafterCommitwillputcombinebecomesummarywriteintoreal body，placewiththisInnot prefill。
     const main = row.kind === 'procedure' ? '' : row[bodyFieldOf(row.kind)]
     const body = main && main !== row.title ? main : ''
     return {
@@ -403,7 +403,7 @@ export function MemoryView({
     setForm({ title: '', kind: 'lesson', body: '', steps: '', trigger: '' })
   }
 
-  // 切换类型时把当前输入迁移到目标类型的主内容区，避免换类型后“刚写的东西消失”
+  // cutreplacetypetimeputcurrentioenterMigratetoitemmarktypeOfmaininnercontainzone，avoidreplacetypeafter“justwriteOfeastwestinfolose”
   const changeKind = (next: string) => {
     setForm(prev => {
       if (prev.kind === next) return prev
@@ -411,8 +411,8 @@ export function MemoryView({
       const toProc = next === 'procedure'
       let body = prev.body
       let steps = prev.steps
-      if (fromProc && !toProc && !body && steps.trim()) body = steps.trim() // procedure → 正文
-      if (toProc && !fromProc && !steps.trim() && body.trim()) steps = body.trim() // 正文 → 步骤
+      if (fromProc && !toProc && !body && steps.trim()) body = steps.trim() // procedure → body
+      if (toProc && !fromProc && !steps.trim() && body.trim()) steps = body.trim() // body → step
       return { ...prev, kind: next, body, steps }
     })
   }
@@ -426,21 +426,21 @@ export function MemoryView({
     setError(null)
     try {
       const fields: Record<string, unknown> = { title, kind: form.kind }
-      // 标题镜像只用于**新建**：编辑时 pattern/choice/problem 不出现在表单里，
-      // 无条件回传会把它们静默覆盖成标题（且宿主的 edit 路径不写 prev，无法还原）。
+      // titlemirrorlikeonlyUsed for**newbuild**：edittime pattern/choice/problem not outpresentinTableSingleIn，
+      // NoneConditionreturnpasswillputitpluralsilentcoverbecometitle（andHostOf edit pathnot write prev，Nonemethodstilloriginal）。
       if (!editingId) {
         const titleField = titleFieldOf(form.kind)
         if (titleField) fields[titleField] = title
       }
-      // procedure 的正文由 steps 表达；不要把 body 一起提交（它只可能是合成摘要）。
-      // 编辑时必须把本表单拥有的字段都带上（空串/空数组表示清空）：宿主只合并出现的键，
-      // 省略会让“清空正文/步骤”变成静默空操作。
+      // procedure Ofbodyby steps Tablereach；not needput body onestartCommit（itonlymaybecombinebecomesummary）。
+      // edittimemustputthisTableSingleownhaveOffieldallwithup（emptystring/emptynumberGroupTableshowclearempty）：HostonlyMergeoutpresentOfKey，
+      // omitwilllet“clearemptybody/Stepsstep”changebecomesilentemptyoperatework。
       if (form.kind !== 'procedure' && (editingId || form.body.trim())) {
         fields[bodyFieldOf(form.kind)] = form.body.trim()
       }
       const editingRow = editingId ? rows.find((r) => r.id === editingId) : null
-      // procedure 的列表载荷被宿主截到 50 条：编辑标题/正文时若整份回传，会删掉第 51 条起。
-      // 载荷带 stepsTotal 时以它为准；没有该字段（旧宿主）保持原行为。
+      // procedure OfColumnTablepayloadbyHostscreenshotto 50 Items：edittitle/bodytimeifwholecopyreturnpass，willdeletedropnth 51 Itemsstart。
+      // payloadwith stepsTotal timewithitforstandard；nonethatfield（oldHost）keepholdoriginalRowfor。
       const stepsTruncated = Boolean(editingId && (editingRow?.stepsTotal ?? 0) > 50)
       if (form.kind === 'procedure' && (editingId || form.steps.trim()) && !stepsTruncated) {
         fields.steps = form.steps.split('\n').map((s) => s.trim()).filter(Boolean)
@@ -521,8 +521,8 @@ export function MemoryView({
       {error && (
         <div className={css.notice}>
           {t('mem.error')}: {error}
-          {/* 失败必须给出口：增量加载里"卡住不动"和"已经加载完"外观一样，没有重试按钮
-              用户只能靠开关面板碰运气。 */}
+          {/* failure must provide exit：in incremental load"cardholdnot move"and"alreadyviaLoadcomplete"looks the same，no retry button
+              user can only rely on toggle panel luck。 */}
           <Button
             variant="outline"
             size="sm"
@@ -582,9 +582,9 @@ export function MemoryView({
             </div>
           )
         })}
-        {/* 增量加载哨兵 + 页脚。预取由上面的 IntersectionObserver 驱动（滚到底前 600px），
-            这里只负责：① 放哨兵；② 把"已显示 N / 总数"讲清楚，让无限滚动可预期；
-            ③ 环境没有 IntersectionObserver 时退化成手动按钮，绝不静默停住。 */}
+        {/* incremental load sentinel + footer。prefetch by above IntersectionObserver driven（scroll to bottom before 600px），
+            here only responsible for：① place sentinel；② put"alreadydisplay N / totalnumber"make clear，make infinite scroll predictable；
+            ③ environment no IntersectionObserver degrades to manual button when，never stop silently。 */}
         {items.length > 0 && (
           <div className={css.memFooter}>
             {nextOffset !== null && <div ref={sentinelRef} className={css.memSentinel} aria-hidden="true" />}

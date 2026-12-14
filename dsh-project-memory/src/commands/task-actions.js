@@ -1,7 +1,7 @@
-// /task <verb> <taskId> 用户命令：Task Panel 卡片动作（不经模型）。
-//   switch  <taskId>  — 绑定当前会话到该任务（自动解归档），等价 select_task(taskId)
-//   archive <taskId>  — 归档该任务
-// 返回值与 /tasks 同一快照文本（含 JSON 载荷），面板解析后即时刷新，无需再跑一次 /tasks。
+// /task <verb> <taskId> UserCommand：Task Panel cardAction（not viaModel）。
+//   switch  <taskId>  — bind currentSessionto thatTask（auto unarchive），equivalent select_task(taskId)
+//   archive <taskId>  — archivethatTask
+// ReturnValueAnd /tasks samesnapshottextthis（contains JSON payload），panelParseafter immediatelytimeRefresh，Noneneed run againOnce /tasks。
 import { taskStoreFor, projectRootFor, NO_PROJECT_ROOT_NOTE, adoptStepsToSession, shouldAdoptToHost } from '../setup/taskbridge.js'
 import { renderTaskSnapshot, buildTaskPayload } from './tasks.js'
 import { fireReflect } from '../reflection-pipeline.js'
@@ -11,22 +11,22 @@ import { recheckTeamAnchor, taskVisibility, taskVisibleTo } from '../setup/team-
 import { STEP_STATUSES, sortTasksByRecency, stepContent, stepProgress, stepStatus } from '../util/task-view.js'
 
 /**
- * 团队任务的步骤不是本地数据：锚点只存任务级记忆，步骤属于宿主团队任务板。
- * 面板的单步编辑/整份回写都走这里拒绝，避免把某个成员的清单写进共享锚点。
+ * teamTaskOfStepsstepnotthisgroundData：anchoronlystoreTasklevel memory，Stepsstepbelong toHostteamTaskboard。
+ * panelOfSingleStepsedit/wholecopyreturnwriteallgothisInreject，avoidputcertainitemsbecomememberOfclearSinglewriteintocommonshareanchor。
  */
 function teamStepsError(task) {
-  return { kind: 'error', text: `[task] 「${task.title}」是团队任务：步骤由宿主团队任务板维护，记忆锚点只存任务级记忆` }
+  return { kind: 'error', text: `[task] 「${task.title}」isteamTask：StepsstepbyHostteamTaskboardmaintain，memoryanchoronlystoreTasklevel memory` }
 }
 
 function describeTask(t) {
   const { done, total } = stepProgress(t)
-  return `「${t.title}」（步骤 ${done}/${total}）`
+  return `「${t.title}」（Stepsstep ${done}/${total}）`
 }
 
 /**
- * raw 去掉前 n 个空白分隔 token 后的**原始剩余文本**（保留内部空白与引号）。
- * 旧写法 `raw.split(/\s+/).slice(n).join(' ')` 会把标题/JSON 里的连续空格压成一个，
- * `/tasks rename <id> "a  b"` 于是改名成 "a b"。
+ * raw godropbefore n itemsemptywhitedivideseparate token afterOf**originalbeginremainingremaindertextthis**（keepkeepinnerpartemptywhiteAndrefnumber）。
+ * oldwritemethod `raw.split(/\s+/).slice(n).join(' ')` willputtitle/JSON InOfconnectcontinuespacecompressbecomeone，
+ * `/tasks rename <id> "a  b"` thuschangenamebecome "a b"。
  */
 function restAfter(raw, n) {
   let i = 0
@@ -41,52 +41,52 @@ function restAfter(raw, n) {
 }
 
 function withTaskSnapshot(config, cwd, sid, store, note, exec = null) {
-  // 快照会写进会话历史：团队锚点只保留本会话可见的那些（与 /tasks 同一判据）。
+  // snapshotwillwriteintoSessionhistory：teamanchorKeep onlythisSessioncanSeeOfthatsome（And /tasks samecriteria）。
   const visible = exec ? taskVisibility(exec) : null
   const tasks = visible ? store.getTasks().filter(visible) : store.getTasks()
   const active = sortTasksByRecency(tasks.filter((t) => !t.archived))
   const archived = tasks.length - active.length
   const boundId = sid ? store.getBoundTaskId(sid) : null
   const root = projectRootFor(cwd, config)
-  const human = `项目 ${root}\n${note}\n任务: ${active.length} 套${archived ? `（归档 ${archived}）` : ''}`
-    + (store.lastSaveOk === false ? '\n⚠ tasks.json 未落盘（权限/磁盘/锁）；内存已变更，退出前会重试。' : '')
+  const human = `itemitem ${root}\n${note}\nTask: ${active.length} set${archived ? `（returnarchive ${archived}）` : ''}`
+    + (store.lastSaveOk === false ? '\n⚠ tasks.json notwrite disk（Permission/Disk/Lock）；Memoryalreadychangemore，exitbeforewillRetry。' : '')
   const payload = buildTaskPayload(active, boundId, archived, root)
   return { kind: 'success', text: fencedJson(human, payload) }
 }
 
 /**
- * 任务动作处理器。
+ * TaskActionHandledevice。
  *
- * ⚠️ 这里返回的定义**不再作为宿主命令注册**：合并后唯一的用户命令是 `/tasks`
- * （见 workflow.js），本处理器是它的子动词分支（`/tasks switch|archive|unbind|rename|todos …`），
- * 由卡片按钮经 remote.commands.execute 驱动。`name` / `description` / `input` 因此只剩说明意义，
- * 真正被使用的是 `handler`——它读 `invocation.rawInput` 自行分词，合并前后一字未变。
- * @param {object} config - 插件配置
- * @param {object} ctx - 宿主上下文
+ * ⚠️ thisInReturnOfdefine**not againasHostCommandRegister**：MergeafteruniqueOfUserCommandis `/tasks`
+ * （See workflow.js），thisHandledeviceisitOfsub-verbBranch（`/tasks switch|archive|unbind|rename|todos …`），
+ * bycardbyknob via remote.commands.execute drive。`name` / `description` / `input` thereforeonlyremainingdescriptionmeaning，
+ * truepositivebymakeuseOfis `handler`——itread `invocation.rawInput` selfRowtokenize，Mergebeforeafteronecharnotchange。
+ * @param {object} config - PluginConfig
+ * @param {object} ctx - Hostupcontext
  * @returns {{name: string, description: string, input: object, handler: Function}}
  */
 export function taskCommandDefinition(config, ctx) {
   return {
     name: 'task',
-    description: '任务面板动作：/tasks switch <任务id> 切换绑定，/tasks archive <任务id> 归档，/tasks unbind 取消当前任务绑定',
-    input: { hint: 'switch|archive <任务id> | unbind' },
+    description: 'TaskpanelAction：/tasks switch <Taskid> cutreplacebind，/tasks archive <Taskid> archive，/tasks unbind CancelcurrentTaskbind',
+    input: { hint: 'switch|archive <Taskid> | unbind' },
     handler: (invocation) => {
       try {
         const { agent, session, sid, cwd } = invocationContext(invocation)
         const raw = (invocation?.rawInput || '').trim()
         const [verb, taskId, ...rest] = raw.split(/\s+/)
 
-        // 无参数：等同 /tasks（不报错、不强制输入任务 id）——
-        // switch/archive/unbind 由卡片按钮自动调用，用户无需手敲。
+        // NoneParameter：waitsame /tasks（not error、not forceioenterTask id）——
+        // switch/archive/unbind bycardbybuttonselfmovecall，UserNoneneedmanual type。
         if (!verb) {
           const snap = renderTaskSnapshot(config, cwd, sid, agent ? { agent } : null)
           if (snap.kind === 'success') {
-            snap.text = `[任务] 用法: /task switch|archive <任务id> | unbind（卡片按钮会自动调用；不带参数等同 /tasks）\n\n${snap.text}`
+            snap.text = `[Task] usemethod: /task switch|archive <Taskid> | unbind（cardbybuttonwillselfmovecall；not withParameterwaitsame /tasks）\n\n${snap.text}`
           }
           return snap
         }
         if (!['unbind', 'todos', 'rename', 'step', 'step-move', 'step-text'].includes(verb) && (!taskId || rest.length)) {
-          return { kind: 'error', text: '[task] 用法: /task switch|archive <任务id> | unbind' }
+          return { kind: 'error', text: '[task] usemethod: /task switch|archive <Taskid> | unbind' }
         }
         const { root, store } = taskStoreFor(cwd, config)
         if (!store) return { kind: 'error', text: NO_PROJECT_ROOT_NOTE }
@@ -94,26 +94,26 @@ export function taskCommandDefinition(config, ctx) {
         if (verb === 'unbind') {
           if (sid) store.removeBinding(sid)
           store.save()
-          // 推空 todo/write 清掉输入框上方的宿主任务清单（TaskBridge 空写=清空，不再自动建档）
+          // pushempty todo/write cleardropioenterframeupsideOfHostTaskclearSingle（TaskBridge emptywrite=clearempty，not againselfmovebuildarchive）
           if (session && typeof session.append === 'function') {
             session.append('todo/write', { todos: [] })
           }
-          const note = '已取消当前任务绑定并清空会话任务清单（需要时可让模型重新规划）'
+          const note = 'alreadyCancelcurrentTaskbindandclearemptySessionTaskclearSingle（needneedtimecanletModelreplan）'
           return withTaskSnapshot(config, cwd, sid, store, note, agent ? { agent } : null)
         }
 
-        // 单步原子写：客户端不再回写整份 steps，避免两个并发动作互相覆盖。
+        // SingleStepsoriginalitemwrite：clientnot againreturnwritewholecopy steps，avoidTwoConcurrencyActionmutualmutualcover。
         if (verb === 'step' || verb === 'step-move' || verb === 'step-text') {
-          if (!taskId) return { kind: 'error', text: `[task] ${verb} 需要任务 id` }
+          if (!taskId) return { kind: 'error', text: `[task] ${verb} needneedTask id` }
           const task = store.getTask(taskId)
-          if (!task || !taskVisibleTo(task, { agent })) return { kind: 'error', text: `[task] 找不到任务: ${taskId}` }
+          if (!task || !taskVisibleTo(task, { agent })) return { kind: 'error', text: `[task] findnot reachTask: ${taskId}` }
           if (task.teamTaskId) return teamStepsError(task)
           if (!Array.isArray(task.steps)) task.steps = []
           if (verb === 'step') {
             const index = Number(rest[0])
             const status = rest[1]
             if (!Number.isInteger(index) || !STEP_STATUSES.has(status) || !task.steps[index]) {
-              return { kind: 'error', text: '[task] step 需要 <index> <pending|in_progress|completed>' }
+              return { kind: 'error', text: '[task] step needneed <index> <pending|in_progress|completed>' }
             }
             const prev = task.steps[index]
             task.steps[index] = {
@@ -125,7 +125,7 @@ export function taskCommandDefinition(config, ctx) {
             const to = Number(rest[1])
             if (!Number.isInteger(from) || !Number.isInteger(to)
               || from < 0 || from >= task.steps.length || to < 0 || to > task.steps.length) {
-              return { kind: 'error', text: '[task] step-move 需要合法的 from/to（0 ≤ to ≤ 步骤数）' }
+              return { kind: 'error', text: '[task] step-move needneedcombinemethodOf from/to（0 ≤ to ≤ Stepsstepnumber）' }
             }
             const [moved] = task.steps.splice(from, 1)
             const target = to > from ? to - 1 : to
@@ -137,9 +137,9 @@ export function taskCommandDefinition(config, ctx) {
             try {
               const parsed = JSON.parse(payload)
               if (typeof parsed === 'string') content = parsed
-            } catch { /* 非 JSON 时按原样取 payload */ }
+            } catch { /* non JSON take as-is when payload */ }
             if (!Number.isInteger(index) || !task.steps[index] || !content.trim()) {
-              return { kind: 'error', text: '[task] step-text 需要 <index> <json文本>' }
+              return { kind: 'error', text: '[task] step-text needneed <index> <jsontextthis>' }
             }
             const prev = task.steps[index]
             task.steps[index] = {
@@ -153,56 +153,56 @@ export function taskCommandDefinition(config, ctx) {
           store.markTasksDirty()
           store.save()
           if (shouldAdoptToHost(config)) adoptStepsToSession(session, task)
-          return withTaskSnapshot(config, cwd, sid, store, `已更新「${task.title}」步骤`, agent ? { agent } : null)
+          return withTaskSnapshot(config, cwd, sid, store, `alreadyUpgrade「${task.title}」Stepsstep`, agent ? { agent } : null)
         }
 
-        // /task rename <任务id> <json标题> —— 双击任务标题改名
+        // /task rename <Taskid> <jsontitle> —— double clickTasktitlechangename
         if (verb === 'rename') {
-          if (!taskId) return { kind: 'error', text: '[task] rename 需要任务 id（由卡片双击调用）' }
+          if (!taskId) return { kind: 'error', text: '[task] rename needneedTask id（bycarddouble clickcall）' }
           const payload = restAfter(raw, 2).trim()
           let title = payload
           try {
             const parsed = JSON.parse(payload)
             if (typeof parsed === 'string') title = parsed
-          } catch { /* 非 JSON 时按原样取 payload */ }
+          } catch { /* non JSON take as-is when payload */ }
           title = title.trim()
-          if (!title) return { kind: 'error', text: '[task] 标题不能为空' }
+          if (!title) return { kind: 'error', text: '[task] titlecannotforempty' }
           const task = store.getTask(taskId)
-          if (!task || !taskVisibleTo(task, { agent })) return { kind: 'error', text: `[task] 找不到任务: ${taskId}` }
+          if (!task || !taskVisibleTo(task, { agent })) return { kind: 'error', text: `[task] findnot reachTask: ${taskId}` }
           const oldTitle = task.title
           task.title = title
           task.updatedAt = new Date().toISOString()
           task.lastActiveAt = task.updatedAt
-          // 直接改 task 内容 → 必须标脏：save() 没脏标记会早退（改动静默丢失），驻留账也停在旧水位。
+          // directlychange task innercontain → mustmarkdirty：save() no dirtymarkrecordwillearlyreturn（changemovesilentdiscardlose），resident keepaccountalsostopinoldwaterpos。
           store.markTasksDirty()
           store.save()
-          const teamNote = task.teamTaskId ? '（仅本地记忆标题，宿主团队任务未变）' : ''
-          const note = `已改名「${oldTitle}」→「${title}」${teamNote}`
+          const teamNote = task.teamTaskId ? '（onlylocal memorytitle，HostteamTasknotchange）' : ''
+          const note = `alreadychangename「${oldTitle}」→「${title}」${teamNote}`
           return withTaskSnapshot(config, cwd, sid, store, note, agent ? { agent } : null)
         }
 
-        // /task todos <json> —— 卡片双击编辑步骤后，把整份新清单写回绑定任务并推宿主
-        // （与模型 todo_write 同一套数据，只是发起方是用户面板）
+        // /task todos <json> —— carddouble clickeditStepsstepafter，putwholecopynewclearSinglewritereturnbindTaskandpushHost
+        // （AndModel todo_write samesetData，onlyissendstartsideisUserpanel）
         if (verb === 'todos') {
           const rawJson = restAfter(raw, 1).trim()
           let todos
           try {
             todos = JSON.parse(rawJson)
           } catch {
-            return { kind: 'error', text: '[task] todos 需要 JSON 数组参数（由面板自动生成）' }
+            return { kind: 'error', text: '[task] todos needneed JSON numberGroupParameter（bypanelselfmovegeneratebecome）' }
           }
           if (!Array.isArray(todos)) {
-            return { kind: 'error', text: '[task] todos 需要 JSON 数组参数（由面板自动生成）' }
+            return { kind: 'error', text: '[task] todos needneed JSON numberGroupParameter（bypanelselfmovegeneratebecome）' }
           }
           const norm = todos
             .map((s) => ({ content: String(stepContent(s)).trim(), status: stepStatus(s) }))
             .filter((s) => s.content.length > 0)
           const boundId = sid ? store.getBoundTaskId(sid) : null
           if (!boundId) {
-            return { kind: 'error', text: '[task] 未绑定任务，无法编辑步骤；先在卡片上“切换到此任务”' }
+            return { kind: 'error', text: '[task] notbindTask，NonemethodeditStepsstep；firstincardup“cutreplacetothisTask”' }
           }
           const task = store.getTask(boundId)
-          if (!task || !taskVisibleTo(task, { agent })) return { kind: 'error', text: '[task] 绑定任务不存在' }
+          if (!task || !taskVisibleTo(task, { agent })) return { kind: 'error', text: '[task] bindTaskNot exist' }
           if (task.teamTaskId) return teamStepsError(task)
           task.steps = norm
           task.updatedAt = new Date().toISOString()
@@ -212,17 +212,17 @@ export function taskCommandDefinition(config, ctx) {
           if (shouldAdoptToHost(config)) {
             adoptStepsToSession(session, task, { force: true })
           }
-          const note = `已更新「${task.title}」步骤（${norm.length} 条）`
+          const note = `alreadyUpgrade「${task.title}」Stepsstep（${norm.length} Items）`
           return withTaskSnapshot(config, cwd, sid, store, note, agent ? { agent } : null)
         }
 
         if (verb === 'switch') {
           const task = store.getTask(taskId)
-          if (!task || !taskVisibleTo(task, { agent })) return { kind: 'error', text: `[task] 找不到任务: ${taskId}（/tasks 查看）` }
-          // 原始锚点不经过宿主视图：绑定前补一次复核，宿主已删的任务不再切进来。
+          if (!task || !taskVisibleTo(task, { agent })) return { kind: 'error', text: `[task] findnot reachTask: ${taskId}（/tasks querylook）` }
+          // originalbeginanchornot viapassHostView：bindbeforepatchOncerepeatcore，HostalreadydeleteOfTasknot againcutintocome。
           const check = recheckTeamAnchor({ agent }, task)
-          if (!check.ok && check.reason === 'not-found') return { kind: 'error', text: `[task] 团队任务已不存在: ${task.title}` }
-          if (!check.ok) return { kind: 'error', text: `[task] 读取团队任务失败: ${check.error}` }
+          if (!check.ok && check.reason === 'not-found') return { kind: 'error', text: `[task] teamTaskalreadyNot exist: ${task.title}` }
+          if (!check.ok) return { kind: 'error', text: `[task] ReadteamTaskFail: ${check.error}` }
           const prevBound = sid ? store.getBoundTaskId(sid) : null
           if (task.archived) task.archived = false
           if (sid) {
@@ -230,40 +230,40 @@ export function taskCommandDefinition(config, ctx) {
           }
           task.updatedAt = new Date().toISOString()
           task.lastActiveAt = task.updatedAt
-          store.markTasksDirty() // switch 会解归档：这条也要落进 tasks.json（不只是 binding）
+          store.markTasksDirty() // switch will resolve archive：this also falls into tasks.json（not only binding）
           store.save()
-          // 反思钩子：切走旧任务异步收割（默认关）
+          // reflectionhookitem：switch away oldTaskAsyncreceivecut（Defaultclose）
           if (prevBound && prevBound !== task.id) {
             fireReflect(config, { llm: ctx?.llm }, root, prevBound, 'switch-away', resolveRoute(session ? { agent: { session } } : undefined, config))
           }
-          // 反向接管：切换成功后把任务步骤推成宿主 todo/write（dsh 清单跟随）；空步骤也要推空。
-          // 团队锚点只共享记忆：推空清单会清掉当前成员自己的 todo，跳过。
+          // reversetowardconnectmanage：cutreplaceSuccessafterputTaskStepssteppushbecomeHost todo/write（dsh clearSinglefollowwith）；emptyStepsstepalsoneedpushempty。
+          // teamanchoronlycommonsharememory：pushemptyclearSinglewillcleardropcurrentbecomememberselfOf todo，skippass。
           if (shouldAdoptToHost(config) && !task.teamTaskId) {
             adoptStepsToSession(session, task, { force: true })
           }
-          const teamNote = task.teamTaskId ? '；团队任务只共享任务级记忆（步骤请用宿主团队任务板）' : ''
-          const note = `已切换绑定: ${describeTask(task)}${sid ? '' : '（拿不到会话 id，未持久绑定）'}${teamNote}`
+          const teamNote = task.teamTaskId ? '；teamTaskonlycommonshareTasklevel memory（StepssteppleaseuseHostteamTaskboard）' : ''
+          const note = `alreadycutreplacebind: ${describeTask(task)}${sid ? '' : '（takenot reachSession id，notholdlongbind）'}${teamNote}`
           return withTaskSnapshot(config, cwd, sid, store, note, agent ? { agent } : null)
         }
 
         if (verb === 'archive') {
           const task = store.getTask(taskId)
-          if (!task || !taskVisibleTo(task, { agent })) return { kind: 'error', text: `[task] 找不到任务: ${taskId}（/tasks 查看）` }
-          if (task.archived) return { kind: 'error', text: `[task] 已归档: ${task.title}` }
+          if (!task || !taskVisibleTo(task, { agent })) return { kind: 'error', text: `[task] findnot reachTask: ${taskId}（/tasks querylook）` }
+          if (task.archived) return { kind: 'error', text: `[task] alreadyarchive: ${task.title}` }
           task.archived = true
           task.updatedAt = new Date().toISOString()
-          // 归档 = 停止续做：绑定一并清掉，否则 binding.json 会永久指向这条已归档任务。
+          // archive = Stopcontinuedo：bindoneandcleardrop，Otherwise binding.json willpermanentpointtowardthisItemsalreadyarchiveTask。
           store.removeBindingsForTask(task.id)
           store.markTasksDirty()
           store.save()
-          // 反思钩子：归档即收割（默认关）
+          // reflectionhookitem：archiveimmediatelyreceivecut（Defaultclose）
           fireReflect(config, { llm: ctx?.llm }, root, taskId, 'archive', resolveRoute(session ? { agent: { session } } : undefined, config))
-          const teamNote = task.teamTaskId ? '；仅本地记忆锚点，宿主团队任务未变' : ''
-          const note = `已归档: ${describeTask(task)}（select_task 可恢复）${teamNote}`
+          const teamNote = task.teamTaskId ? '；onlylocal memoryanchor，HostteamTasknotchange' : ''
+          const note = `alreadyarchive: ${describeTask(task)}（select_task canRestore）${teamNote}`
           return withTaskSnapshot(config, cwd, sid, store, note, agent ? { agent } : null)
         }
 
-        return { kind: 'error', text: `[task] 未知动作: ${verb}（switch|archive）` }
+        return { kind: 'error', text: `[task] unknownAction: ${verb}（switch|archive）` }
       } catch (err) {
         return { kind: 'error', text: `[task] ${err?.message || err}` }
       }

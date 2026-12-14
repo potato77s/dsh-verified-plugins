@@ -1,5 +1,5 @@
-// 工具执行入口的项目上下文：根解析/校验、记忆目录、store 加载、insight 配置。
-// 校验必须在建目录之前：否则一个拼错的 root 会被 mkdir 成字面量目录。
+// ToolExecuteentryOfproject context：rootParse/Validate、memory directory、store Load、insight Config。
+// Validatemust before create directory：OtherwiseonetypoOf root willby mkdir becomeliteraldirectory。
 import { assertIndexRoot, memoryRootFor, resolveSafeIndexRoot } from '../util/fs.js'
 import { ProjectMemoryStore } from '../store.js'
 import { cfgInsight } from '../insight-store.js'

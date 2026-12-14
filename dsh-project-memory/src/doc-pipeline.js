@@ -25,19 +25,19 @@ export async function extractTextFromFile(filePath, { maxFileSizeMb = 10, maxPdf
 }
 
 /**
- * 文档分片 → 记忆条目（索引期不调用任何模型：纯规则、确定性、可重放）。
+ * document shard → memoryItemsitem（Indexphase calls nothingModel：pureRule、deterministic、canreplay）。
  *
- * 注入用 summary 与检索用 terms 分离：
- *   - summary：≤300 字符，进上下文，保持小预算；
- *   - terms：整个 chunk 的字面词项，只进 BM25 检索文本，不进注入。
- * 于是「chunk 只有前 300 字符可检索」的旧限制被移除，且没有任何 LLM 调用。
- * 函数签名里刻意没有 llm —— 索引期零 LLM 由构造保证，而不是靠 catch。
+ * Injecteduse summary Andretrieveuse terms separate：
+ *   - summary：≤300 Chars，intoupcontext，keep small budget；
+ *   - terms：wholeitems chunk Ofcharsurfaceterms，onlyinto BM25 retrievetextthis，not intoInjected。
+ * thus「chunk onlybefore 300 Charscanretrieve」Ofoldlimitsystembyremove，andnoneany LLM call。
+ * funcnumberSignIndeliberatenone llm —— Indexphasezero LLM byconstructguarantee，andnotrely catch。
  */
 export async function buildDocEntries(relPath, filePath, opts = {}) {
   const text = await extractTextFromFile(filePath, opts)
   if (looksLikeDump(text)) return null
 
-  // Compute content hash for update detection
+  // Compute Content hash for update detection
   const hash = createHash('sha256').update(text).digest('hex').slice(0, 16)
 
   const chunks = chunkText(text, opts.chunkChars, opts.maxChunks)

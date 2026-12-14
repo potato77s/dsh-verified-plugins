@@ -1,17 +1,17 @@
-// 纯文本工具结果：所有工具共用的 output 声明；宿主按 render 出文本块。
+// plain textToolresult：allToolsharedOf output declare；Hostby render output textthisblock。
 export const TEXT_OUTPUT = {
   schema: { type: 'string' },
   render: (_args, value) => [{ type: 'text', text: value }],
 }
 
 /**
- * 工具参数里的 `root` 声明。可选根缺省由 `openProjectContext` 解析成会话工作目录所属的项目根，
- * 所以描述里必须把默认值写出来——否则模型只能猜"不传会怎样"。
+ * ToolParameterInOf `root` declare。Optionalrootdefault by `openProjectContext` ParsebecomeSessionworkdirectorybelong toOfproject root，
+ * placewithdescriptionInmustputDefaultValuewriteoutcome——OtherwiseModelonlycan guess"not passwillhowsample"。
  *
- * 这段 4 行字面量曾在 9 个工具文件里各抄一份，可选根的措辞漂成两种（`save_lesson` 只写
- * "project root"，其余写 "(default: cwd)"）。描述文本**仍是参数**：`index_doc` 的根从
- * `file_path` 反推，`index_repo` / `watch_repo` 必须显式给根——这三类默认值不同，不能在
- * 调用点被抹平；收敛的是形状与"不传 root"的统一语义，不是把所有工具改成同一句话。
+ * thissegment 4 Rowliteraloncein 9 itemsToolFilesIneach copyonecopy，OptionalrootOfwording driftbecometwokind（`save_lesson` onlywrite
+ * "project root"，remainingwrite "(default: cwd)"）。descriptiontextthis**stillisParameter**：`index_doc` Ofrootfrom
+ * `file_path` reversepush，`index_repo` / `watch_repo` mustExplicitgiveroot——thisthreeclassDefaultValueDifferent，cannotin
+ * callpointbysmooth out；receivecollectOfisshapeAnd"not pass root"Ofstatisticsonesemantic，notputallToolchangebecomesamesentencewords。
  * @param {{ required?: boolean, description?: string }} [opts]
  * @returns {{ type: 'string', description: string, required?: true }}
  */
@@ -20,10 +20,10 @@ export function rootParam({ required = false, description = 'project root (sessi
 }
 
 /**
- * 写盘失败的统一提示。`save()` / `commit()` 在锁竞争、只读挂载、ENOSPC、目录不可建时返回 false
- * 而不抛（重试与退出 flush 仍会尝试），但工具不能因此报"已保存"。调用方把它拼在成功文案后面。
- * @param {...(object|null|undefined)} stores 可能带 lastSaveOk / lastCommitOk 的 store
- * @returns {string} 需要提示时以两个换行开头
+ * writediskFailOfstatisticsonehint。`save()` / `commit()` inLockcompete、onlyreadMount、ENOSPC、directorynot canbuildtimeReturn false
+ * andnot throw（RetryAndexit flush stillwilltry），butToolcannotthereforereport"alreadysave"。callsideputitconcatinSuccesstextcaseaftersurface。
+ * @param {...(object|null|undefined)} stores cancanwith lastSaveOk / lastCommitOk Of store
+ * @returns {string} needneedhinttimewithTworeplaceRowopenhead
  */
 export function persistenceNote(...stores) {
   const failed = stores.some((s) => s && (s.lastSaveOk === false || s.lastCommitOk === false))

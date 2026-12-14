@@ -1,10 +1,10 @@
 /**
- * Task Panel Presentational 组件 — MiniBar（折叠迷你条）与 TaskCard（任务卡）。
- * 纯渲染 + 卡片局部行内编辑/拖拽状态，动作经 props 回调交给容器（TaskPanel.tsx）。
+ * Task Panel Presentational Component — MiniBar（fold miniItems）And TaskCard（Taskcard）。
+ * pure render + card localRowinternal edit/dragState，Actionvia props Callbackhand overgivecontaindevice（TaskPanel.tsx）。
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Button } from '@deepseek-ai/dsh-client-ui-primitives'
-// 图标走兼容层：0.1.5 用 IconXxx14/16，0.1.7+ 改成 IconXxxRegular + size prop
+// icon gocompat layer：0.1.5 use IconXxx14/16，0.1.7+ changebecome IconXxxRegular + size prop
 import {
   IconChevronDownOutline14,
   IconChevronUpOutline14,
@@ -28,18 +28,18 @@ function StepIcon({ status }: { status: TaskStep['status'] }) {
 }
 
 /**
- * 双击判定窗口（ms）。
- * 单击（如卡片展开/收起）会延迟该时长执行：若期间收到第二次点击则按“双击”处理并取消单击，
- * 从而避免“第一下先展开/收起、布局位移后第二下点不到目标”的问题。
- * 数值是可感知与可靠性的折中：太小慢速双击会失效，太大单击会显“肉”。
+ * double clickjudgewindowport（ms）。
+ * Singlehit（such ascardexpand/collapse）willdelaythattimelongExecute：ifphaseintervalreceivetonthtwotimespointhitruleby“double click”HandleandCancelSinglehit，
+ * fromandavoid“nthonedownfirstexpand/collapse、layoutposmoveafternthtwodownpointnot reachitemmark”Ofproblem。
+ * numberValueiscanperceiveAndcanrelypropertyOffoldmid：toosmallslowdouble clickwillinvalid，toolargeSinglehitwillshow“flesh”。
  */
 const CLICK_SINGLE_DELAY_MS = 250
 
 /**
- * 行内自适应高度文本编辑器（textarea）。
- * 编辑体验与单行输入一致（Enter 提交 / Shift+Enter 换行 / Esc 取消 / 失焦提交），
- * 但高度随内容自动增长（按实际渲染行高测量），最多 maxRows 行后内部滚动，
- * 解决长步骤/长任务名只能挤在一行里横向滚动编辑的问题。
+ * Rowinnerselfadaptshouldhighdegreetextthiseditdevice（textarea）。
+ * editbodyverifyAndSingleRowioenterConsistent（Enter Commit / Shift+Enter replaceRow / Esc Cancel / losefocusCommit），
+ * buthighdegreewithinnercontainselfmoveincreaselong（byrealboundaryrenderRowhightestamount），mostmultiple maxRows Rowafterinnerpartrollmove，
+ * ResolvelongStepsstep/longTasknameonlycansqueezeinoneRowInhorizontaltowardrollmoveeditOfproblem。
  */
 interface InlineEditorProps {
   value: string
@@ -54,7 +54,7 @@ interface InlineEditorProps {
 function InlineEditor({ value, className, maxRows = 8, disabled = false, onValueChange, onCommit, onCancel }: InlineEditorProps) {
   const ref = useRef<HTMLTextAreaElement>(null)
 
-  // 在绘制前按真实内容测量并写死高度：内容 <= maxRows 行时刚好包住，超出后内部滚动。
+  // indrawsystembeforebyrealinnercontaintestamountandwritedeadhighdegree：innercontain <= maxRows RowtimejustgoodPackagehold，exceedoutafterinnerpartrollmove。
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
@@ -80,7 +80,7 @@ function InlineEditor({ value, className, maxRows = 8, disabled = false, onValue
       spellCheck={false}
       onChange={(e) => onValueChange(e.target.value)}
       onFocus={(e) => {
-        // 光标放到末尾，便于直接在原文后继续输入
+        // lightmarkputtoendtail，facilitatedirectlyinoriginaltextaftercontinueioenter
         const len = e.target.value.length
         e.target.setSelectionRange(len, len)
       }}
@@ -203,14 +203,14 @@ export function TaskCard({
   const steps = task.steps || []
   const { dragState, dropTargetIndex, startDrag, cancelDrag } = useTaskDrag(task.id, isBound, onReorderSteps)
 
-  // 行内编辑状态（本卡片局部）：双击进入，Enter/失焦提交，Esc 取消。
+  // Rowinternal editState（thiscard local）：double clickintoenter，Enter/losefocusCommit，Esc Cancel。
   const [stepEdit, setStepEdit] = useState<{ index: number; value: string } | null>(null)
   const [titleEdit, setTitleEdit] = useState<{ value: string } | null>(null)
 
   const done = steps.filter((s) => s.status === 'completed').length
   const pct = steps.length > 0 ? Math.round((done / steps.length) * 100) : 0
-  // 展开后到底有没有东西可看：团队卡不渲染空的“步骤”段，若又没有文件/记忆条目，
-  // 展开只会留一个带边框的空框，所以直接不渲染正文，也不显示展开箭头。
+  // expandafterultimatelyhavenoneeastwestcanlook：teamcardnot renderemptyOf“Stepsstep”segment，ifalsononeFiles/memoryItemsitem，
+  // expandonlywillkeeponewithedgeframeOfemptyframe，placewithdirectlynot renderbody，alsonot displayexpandarrowhead。
   const showStepsSection = !(task.teamTaskId && steps.length === 0)
   const showFilesSection = (task.files?.length ?? 0) > 0
   const insights = Array.isArray(task.insights) ? task.insights : []
@@ -219,7 +219,7 @@ export function TaskCard({
 
   const commitStepEdit = (index: number) => {
     if (!stepEdit || stepEdit.index !== index) return
-    // 同步中提交会被 withLock 静默丢掉；保留编辑态，等这轮结束再让用户提交。
+    // SyncmidCommitwillby withLock silentdiscarddrop；keepkeepeditstate，waitthisroundEndagainletUserCommit。
     if (syncing) return
     const value = stepEdit.value
     setStepEdit(null)
@@ -234,11 +234,11 @@ export function TaskCard({
     onRename(value)
   }
 
-  // —— 卡片头单击(展开/收起)与双击(编辑任务名)的时序判定 ——
-  // 单击动作延迟 CLICK_SINGLE_DELAY_MS 执行；若在窗口内收到第二次点击，取消单击、
-  // 命中任务名则直接进入编辑，避免“第一下已展开/收起、布局位移、第二下点不到任务名”。
+  // —— cardheadSinglehit(expand/collapse)Anddouble click(editTaskname)Oftimeseqjudge ——
+  // SinglehitActiondelay CLICK_SINGLE_DELAY_MS Execute；ifinwindowportinnerreceivetonthtwotimespointhit，CancelSinglehit、
+  // hitTasknameruledirectlyintoenteredit，avoid“nthonedownalreadyexpand/collapse、layoutposmove、nthtwodownpointnot reachTaskname”。
   const headClickTimer = useRef<number | null>(null)
-  // 编辑状态下，点卡片头任意处会先触发失焦提交；该次点击不应再当作“切换展开”的单击。
+  // editStatedown，pointcardheadarbitraryplacewillfirstTriggerlosefocusCommit；thattimespointhitnot shouldagainwhenwork“cutreplaceexpand”OfSinglehit。
   const suppressHeadClick = useRef(false)
   useEffect(() => () => {
     if (headClickTimer.current !== null) window.clearTimeout(headClickTimer.current)
@@ -246,7 +246,7 @@ export function TaskCard({
 
   const handleHeadClick = (e: React.MouseEvent<HTMLElement> | React.KeyboardEvent<HTMLElement>) => {
     if (suppressHeadClick.current) {
-      // 上一次 mousedown 落在标题编辑框内（失焦提交产生），吞掉这次点击，不切换展开
+      // upOnce mousedown fallintitleeditframeinner（losefocusCommitproducegenerate），swallowthistimespointhit，not cutreplaceexpand
       suppressHeadClick.current = false
       return
     }
@@ -254,7 +254,7 @@ export function TaskCard({
     const target = e.target as HTMLElement
     const onTitle = isBound && target.closest('[data-card-title]') !== null
     if (headClickTimer.current !== null) {
-      // 第二次点击 → 双击：取消待执行的单击动作
+      // nthtwotimespointhit → double click：CancelwaitExecuteOfSinglehitAction
       window.clearTimeout(headClickTimer.current)
       headClickTimer.current = null
       if (onTitle) setTitleEdit({ value: String(task.title ?? '') })
@@ -281,8 +281,8 @@ export function TaskCard({
           }
         }}
         onMouseDownCapture={() => {
-          // 标题编辑中，点击卡片头任意处都会先失焦提交；标记该次点击以在 onClick 中吞掉，
-          // 避免“改名提交一下、卡片又收起/展开一下”的误切换。
+          // titleEditing，pointhitcardheadarbitraryplaceallwillfirstlosefocusCommit；markrecordthattimespointhitwithin onClick midswallow，
+          // avoid“changenameCommitonedown、cardalsocollapse/expandonedown”Oferrorcutreplace。
           if (titleEdit !== null) suppressHeadClick.current = true
         }}
         onDoubleClick={(e) => e.preventDefault()}
@@ -328,7 +328,7 @@ export function TaskCard({
       )}
       {expanded && hasBody && (
         <div className={css.cardBody}>
-          {/* 团队任务卡不渲染空的“步骤”段（步骤由宿主团队任务板维护），其余卡片保持原样。 */}
+          {/* team task card does not render empty“step”segment（steps maintained by host team task board），other cards remain unchanged。 */}
           {showStepsSection && (
             <div className={css.section}>
               <div className={css.sectionLabel}>
@@ -351,7 +351,7 @@ export function TaskCard({
                           onMouseDown={(e) => {
                             if (e.button !== 0) return
                             if (!isBound || syncing) return
-                            // 交互控件（状态图标、编辑输入框等）上不进入拖拽
+                            // interactioncontrol（Statechartmark、editioenterframewait）upnot intoenterdrag
                             const el = e.target as HTMLElement
                             if (el.closest('button, input, textarea, a')) return
                             startDrag(i, step.content, e)
@@ -447,7 +447,7 @@ export function TaskCard({
                   </li>
                 ))}
                 {(task.files?.length ?? 0) > 12 && (
-                  <li className={css.muted}>… 共 {task.files.length} 个</li>
+                  <li className={css.muted}>… total {task.files.length} pieces</li>
                 )}
               </ul>
             </div>

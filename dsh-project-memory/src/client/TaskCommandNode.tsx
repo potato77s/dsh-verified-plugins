@@ -1,7 +1,7 @@
 /**
- * /tasks（含 /tasks insight …）与旧版 /task、/insight 节点的渲染器（conversation.chat.commandview）。
- * 列表型命令只显示一行摘要；记忆动作类只显示一句结果——
- * 目的：大 JSON 载荷绝不整段渲染进对话（否则切视图会刷屏）。
+ * /tasks（contains /tasks insight …）Andold version /task、/insight nodeOfrenderer（conversation.chat.commandview）。
+ * ColumnTabletypeCommandonlydisplayoneRowsummary；memoryActionclassonlydisplayonesentenceresult——
+ * itemOf：large JSON payloadabsolutenot wholesegmentrenderintopairwords（OtherwisecutViewwillspam）。
  */
 import { useEffect, useRef } from 'react'
 import { createElement } from 'react'
@@ -21,8 +21,8 @@ export function TaskCommandNode({ node, ctx }: { node?: any; ctx?: any }) {
   const verb = tokens[0] ?? ''
   const sub = tokens[1] ?? ''
   const isTasks = name === 'tasks'
-  // 合并后只有一个用户命令 /tasks：记忆列表是 `/tasks insight list …`，
-  // 不能只按命令名判断——否则切一次记忆页就会留一行“已执行”节点。
+  // MergeafteronlyoneUserCommand /tasks：memoryColumnTableis `/tasks insight list …`，
+  // cannotonlybyCommandnamejudge——OtherwisecutOncememorypagethenwillkeeponeRow“alreadyExecute”node。
   const isInsight = name === 'insight' || (isTasks && verb === 'insight')
   const insightVerb = name === 'insight' ? verb : sub
   const isList = isInsight
@@ -33,12 +33,12 @@ export function TaskCommandNode({ node, ctx }: { node?: any; ctx?: any }) {
   const parsedTasks = isInsight ? null : parseTaskPayloadText(text)
   const parsedInsights = isInsight ? parseInsightPayloadText(text) : null
 
-  // 该节点是否“现场执行”（挂载时处于执行中）：为 true 说明是用户当场输入的命令，
-  // 完成后同步数据并打开面板。刷新/切换会话后历史节点以完成态重挂载，
-  // 此时只做展示、不再写数据/开面板（面板保持关闭，与“刷新后不显示”一致）。
+  // thatnodeisno“presentfieldExecute”（MounttimeplaceatExecutemid）：for true descriptionisUserwhenfieldioenterOfCommand，
+  // CompleteafterSyncDataandOpenpanel。Refresh/cutreplaceSessionafterhistorynodewithCompletestaterepeatMount，
+  // thistimeonlydodisplay、not againwriteData/openpanel（panelkeepholdClose，And“Refreshafternot display”Consistent）。
   const live = useRef(outcome === null)
 
-  // 载荷进数据 store；列表型任务命令（/tasks、无动词 /task）同步数据并打开面板
+  // payloadintoData store；ColumnTabletypeTaskCommand（/tasks、Nonemoveword /task）SyncDataandOpenpanel
   useEffect(() => {
     if (!parsedTasks || !live.current) return
     taskDataStore.actions.setTasks({
@@ -59,14 +59,14 @@ export function TaskCommandNode({ node, ctx }: { node?: any; ctx?: any }) {
     return <div className={css.row} data-variant="error">/{name} {t('task.failed')}{brief ? `：${brief}` : ''}</div>
   }
 
-  // 列表型命令是**面板自己的读通道**，不是对话内容：宿主每次 execute 都会写
-  // command/run + command/done，客户端唯一能抑制的就是这里的渲染。载荷已同步进 store
-  // （/tasks 还会打开面板），再留一行只会让切页/刷新在会话里堆节点。
-  // 解析失败时保留一行，避免"命令成功了却什么都不显示"。
+  // ColumnTabletypeCommandis**panelselfOfreadchannel**，notpairwordsinnercontain：Hosteachtimes execute allwillwrite
+  // command/run + command/done，clientuniquecansuppresssystemOfthenisthisInOfrender。payloadalreadySyncinto store
+  // （/tasks stillwillOpenpanel），againkeeponeRowonlywillletcutpage/RefreshinSessionInHeapnode。
+  // ParseFailtimekeepkeeponeRow，avoid"CommandSuccessdonebutwhatallnot display"。
   if (isList && (isInsight ? parsedInsights : parsedTasks)) return null
 
-  // 记忆动作：只显示一句结果（永不整段渲染）。新命令是 /tasks insight …，
-  // 旧会话里仍可能留着 name='insight' 的节点。
+  // memoryAction：onlydisplayonesentenceresult（forevernot wholesegmentrender）。newCommandis /tasks insight …，
+  // oldSessionInstillcancankeepwearing name='insight' Ofnode。
   if (isInsight) {
     const note = String(text ?? '').split('\n')[0].slice(0, 120)
     const label = name === 'insight' ? '/insight' : '/tasks insight'

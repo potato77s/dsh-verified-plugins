@@ -12,14 +12,14 @@ import { resolveRoute } from '../llm-route.js'
 function summaryOf(task) {
   const { done, total } = stepProgress(task)
   const files = (task.files || []).length
-  const mark = task.archived ? ' [归档]' : ''
+  const mark = task.archived ? ' [archive]' : ''
   const team = task.teamTaskId
-    ? `（团队任务 ${task.teamTaskId}${task.teamTaskStatus ? ` · ${task.teamTaskStatus}` : ''}）`
+    ? `（teamTask ${task.teamTaskId}${task.teamTaskStatus ? ` · ${task.teamTaskStatus}` : ''}）`
     : ''
-  const progress = total || !task.teamTaskId ? `${done}/${total} 完成` : '见宿主团队任务板'
-  return `### ${task.title}${mark}${team}\n- 进度: ${progress}`
-    + `\n- 文件: ${files} 个`
-    + `\n- 最后活动: ${timeAgo(task.lastActiveAt || task.updatedAt)}`
+  const progress = total || !task.teamTaskId ? `${done}/${total} Complete` : 'SeeHostteamTaskboard'
+  return `### ${task.title}${mark}${team}\n- progress: ${progress}`
+    + `\n- Files: ${files} items`
+    + `\n- last activity: ${timeAgo(task.lastActiveAt || task.updatedAt)}`
 }
 
 export function listTasksTool(config) {
@@ -33,15 +33,15 @@ export function listTasksTool(config) {
     output: TEXT_OUTPUT,
     async execute(args, exec) {
       const { store } = openProjectContext(exec, args, config)
-      // 团队锚点只对所属团队可见：列表也是模型读任务的入口，不能把别队的私有任务标题带出去。
+      // teamanchoronlypairbelong toteamcanSee：ColumnTablealsoisModelreadTaskOfentry，cannotputother teamOfprivateTasktitlewithoutgo。
       const visible = taskVisibility(exec)
       const tasks = sortTasksByRecency(store.getTasks().filter(visible))
       if (!tasks.length) {
-        return '任务记录: 0 套（先做一步再建清单，或用 select_task 新建）'
+        return 'Taskrecord: 0 set（firstdooneStepsrebuild clearSingle，Oruse select_task newbuild）'
       }
-      const lines = ['## 任务记录']
+      const lines = ['## Taskrecord']
       for (const task of tasks) lines.push(summaryOf(task))
-      lines.push(`\n任务记录: ${tasks.length} 套（list_tasks 查看，select_task 续做/切换）`)
+      lines.push(`\nTaskrecord: ${tasks.length} set（list_tasks querylook，select_task continuedo/cutreplace）`)
       return truncate(lines.join('\n\n'), config.maxOutputChars)
     },
   })
@@ -68,77 +68,77 @@ export function selectTaskTool(config, host) {
       const prevBound = sid ? store.getBoundTaskId(sid) : undefined
 
       if (!args.taskId && !args.title) {
-        return error('需要 taskId 或 title（先 list_tasks；未绑定会话出现 todo 时会自动新建任务）')
+        return error('needneed taskId Or title（first list_tasks；notbindSessionoutpresent todo timewillselfmovenewbuildTask）')
       }
 
       let task = null
       let hint = ''
-      // 冲突告警只在绑定时由宿主视图算出来，不落盘（见 setup/team-task.js 的模块注释）。
+      // ConflictalertonlyinbindtimebyHostViewcalculateoutcome，not write disk（See setup/team-task.js OfModulecomment）。
       let teamWarnings = null
       if (args.taskId) {
         if (isTeamTaskId(args.taskId)) {
           const resolved = resolveTeamTask(exec, args.taskId)
           if (!resolved.ok) {
-            if (resolved.reason === 'error') return error(`读取团队任务失败: ${resolved.error}`)
+            if (resolved.reason === 'error') return error(`ReadteamTaskFail: ${resolved.error}`)
             if (resolved.reason === 'unavailable') {
-              return error(`Task not found: ${args.taskId}（当前宿主没有团队服务；团队任务只在安装了团队插件的会话里可绑定）`)
+              return error(`Task not found: ${args.taskId}（currentHostnoneteamService；teamTaskonlyinInstalldoneteamPluginOfSessionIncanbind）`)
             }
             if (resolved.reason === 'no-caller') {
-              return error(`Task not found: ${args.taskId}（这次调用没有 agent 上下文，无法解析团队任务；请在宿主 agent 的工具调用里执行）`)
+              return error(`Task not found: ${args.taskId}（thistimescallnone agent upcontext，NonemethodParseteamTask；pleaseinHost agent OfToolcallInExecute）`)
             }
-            return error(`Task not found: ${args.taskId}（团队任务不存在或不属于本团队）`)
+            return error(`Task not found: ${args.taskId}（teamTaskNot existOrnot belong tothisteam）`)
           }
-          // 团队任务 id 是团队内编号，锚点键必须带上团队树；拿不到根会话就拒绝，
-          // 否则同一个项目里两个团队的 task-2 会共用一条记忆。
+          // teamTask id isteaminnercompilenumber，anchorKeymustwithupteamtree；takenot reachrootSessionthenreject，
+          // OtherwisesameoneitemitemInTwoteamOf task-2 willsharedoneItemsmemory。
           const teamId = teamIdOf(exec)
           if (!teamId) {
-            return error(`Task not found: ${args.taskId}（无法确定所属团队树：subagents 服务不可用，团队任务无法绑定）`)
+            return error(`Task not found: ${args.taskId}（Nonemethodsurefixbelong toteamtree：subagents Servicenot canuse，teamTaskNonemethodbind）`)
           }
           const ensured = ensureTeamTaskRecord(store, resolved.view, { teamId, root, sid, now })
           task = ensured.task
           teamWarnings = Array.isArray(resolved.view.writeScopeWarnings)
             ? resolved.view.writeScopeWarnings.filter((w) => typeof w === 'string')
             : []
-          // 团队任务的记忆键是共享的：lead 写的任务级经验，队友 claim 后 select_task 同一 id 就能读到。
-          hint = ensured.created ? '已关联团队任务（新建共享记忆锚点）' : '已关联团队任务（沿用已有任务记忆）'
+          // teamTaskOfmemoryKeyiscommonshareOf：lead writeOfTasklevelexperience，queuefriend claim after select_task same id then canreadto。
+          hint = ensured.created ? 'alreadycloselinkteamTask（newbuildcommonsharememoryanchor）' : 'alreadycloselinkteamTask（alongusealreadyhaveTaskmemory）'
         } else {
           task = store.getTask(args.taskId)
-          // 原始锚点 id（select_task 回给模型的那个记忆任务 id）也可能被显式传回来：
-          // 别队锚点按找不到处理，不能靠猜 id 把会话绑到别人的私有记忆上。
+          // originalbeginanchor id（select_task returngiveModelOfthatitemsmemoryTask id）alsocancanbyExplicitpassreturncome：
+          // other teamanchorbyfindnot reachHandle，cannotrelyguess id putSessionbindtootherpersonOfprivatememoryup。
           if (!task || !taskVisibleTo(task, exec)) return error(`Task not found: ${args.taskId}`)
-          // 这条路径不经过宿主视图，绑定/续做前补一次复核：宿主已删的任务不再绑进会话。
+          // thisItemspathnot viapassHostView，bind/continuedobeforepatchOncerepeatcore：HostalreadydeleteOfTasknot againbindintoSession。
           const check = recheckTeamAnchor(exec, task)
           if (!check.ok && check.reason === 'not-found') {
-            return error(`Task not found: ${args.taskId}（团队任务不存在或不属于本团队）`)
+            return error(`Task not found: ${args.taskId}（teamTaskNot existOrnot belong tothisteam）`)
           }
-          if (!check.ok) return error(`读取团队任务失败: ${check.error}`)
+          if (!check.ok) return error(`ReadteamTaskFail: ${check.error}`)
         }
         if (task.archived) {
           task.archived = false
-          // 追加而不是覆盖：团队任务分支已经写了一条 hint，别把它冲掉。
-          hint = hint ? `${hint}；已解归档` : '已解归档'
+          // traceaddandnotcover：teamTaskBranchalreadyviawritedoneoneItems hint，otherputitrushdrop。
+          hint = hint ? `${hint}；alreadysolvearchive` : 'alreadysolvearchive'
         }
         if (args.title && args.title !== task.title) {
-          task.title = args.title // 改名（自动标题可能带指令前缀，续接时可顺手改干净）
-          hint = (hint ? hint + '；' : '') + `已改名「${args.title}」`
+          task.title = args.title // rename（auto title may have instruction prefix，can clean up when continuing）
+          hint = (hint ? hint + '；' : '') + `alreadychangename「${args.title}」`
         }
       } else {
         const matchVisible = taskVisibility(exec)
         const matches = store.getTasks().filter((t) => t.title === args.title && matchVisible(t))
         if (matches.length > 1) {
           const candidates = matches.map((t) => ({ taskId: t.id, title: t.title, updatedAt: t.updatedAt, archived: t.archived }))
-          return truncate(JSON.stringify({ success: false, error: '多个同名任务', candidates }), config.maxOutputChars)
+          return truncate(JSON.stringify({ success: false, error: 'multiplesamenameTask', candidates }), config.maxOutputChars)
         }
         if (matches.length === 1) {
           task = matches[0]
           const check = recheckTeamAnchor(exec, task)
           if (!check.ok && check.reason === 'not-found') {
-            return error(`Task not found: ${task.id}（团队任务不存在或不属于本团队）`)
+            return error(`Task not found: ${task.id}（teamTaskNot existOrnot belong tothisteam）`)
           }
-          if (!check.ok) return error(`读取团队任务失败: ${check.error}`)
+          if (!check.ok) return error(`ReadteamTaskFail: ${check.error}`)
           if (task.archived) {
             task.archived = false
-            hint = '已解归档'
+            hint = 'alreadysolvearchive'
           }
         } else {
           task = {
@@ -155,30 +155,30 @@ export function selectTaskTool(config, host) {
             lastActiveAt: now,
           }
           store.addTask(task)
-          hint = '已新建任务'
+          hint = 'alreadynewbuildTask'
         }
       }
 
       if (sid) {
         store.setBinding(sid, task.id)
-        hint = (hint ? hint + '；' : '') + '已绑定本会话'
+        hint = (hint ? hint + '；' : '') + 'alreadybindthisSession'
       } else {
-        hint = (hint ? hint + '；' : '') + '（拿不到会话 id，未能持久绑定）'
+        hint = (hint ? hint + '；' : '') + '（takenot reachSession id，notcanholdlongbind）'
       }
       task.updatedAt = now
       task.lastActiveAt = now
       if (sid) task.lastSessionId = sid
-      // 解归档 / 改名 / 戳活动时间都是直接改 task：不标脏则 save() 早退，tasks.json 不落盘。
+      // solvearchive / changename / pokeactivemovetimeallisdirectlychange task：not markdirtyrule save() earlyreturn，tasks.json not write disk。
       store.markTasksDirty()
       store.save()
 
-      // 反向接管：绑定成功后，把任务步骤推成宿主 todo/write（dsh 清单跟随我们的任务）。
-      // 团队任务锚点只做记忆作用域：不推清单 —— 队友自己的 todo 不该被一个空的本地锚点清掉。
+      // reversetowardconnectmanage：bindSuccessafter，putTaskStepssteppushbecomeHost todo/write（dsh clearSinglefollowwithmepluralOfTask）。
+      // teamTaskanchoronlydomemoryworkusedomain：not pushclearSingle —— queuefriendselfOf todo not thatbyoneemptyOfthisgroundanchorcleardrop。
       if (shouldAdoptToHost(config) && !task.teamTaskId) {
         adoptStepsToSession(exec?.agent?.session || exec?.ctx?.session, task, { force: true })
       }
 
-      // 反思钩子：切走旧任务时异步收割（默认关，零成本；失败只记日志）
+      // reflectionhookitem：switch away oldTasktimeAsyncreceivecut（Defaultclose，zerobecomethis；Failonlyrecordlog）
       if (prevBound && prevBound !== task.id) {
         fireReflect(config, host, root, prevBound, 'switch-away', resolveRoute(exec, config))
       }
@@ -188,8 +188,8 @@ export function selectTaskTool(config, host) {
         title: task.title,
         steps: task.steps,
         files: task.files,
-        insights: task.insights || [], // v0.5：任务级 lessons/decisions/procedures
-        // 团队任务的身份与 advisory 写作用域：模型据此判断"这条经验归哪个团队任务"以及是否越界。
+        insights: task.insights || [], // v0.5：task level lessons/decisions/procedures
+        // teamTaskOfidentityAnd advisory writeworkusedomain：Modelevidencethisjudge"thisItemsexperiencereturnwhichitemsteamTask"Andisnomoreboundary。
         ...(task.teamTaskId ? {
           team: {
             id: task.teamTaskId,
@@ -199,11 +199,11 @@ export function selectTaskTool(config, host) {
             warnings: teamWarnings || [],
           },
         } : {}),
-        // 团队锚点不吸收步骤（见 taskbridge 的 todo/write），别再让它按本地任务的方式重建清单。
+        // teamanchornot absorbreceiveStepsstep（See taskbridge Of todo/write），otheragainletitbythisgroundTaskOfsidestylerebuildclearSingle。
         hint: task.teamTaskId
-          ? `${hint}；团队任务只共享任务级记忆，步骤请用宿主团队任务板维护`
-          : `${hint}；请据此用 todo_write 重建本会话清单`,
-        ...(store.lastSaveOk === false ? { persisted: false, warning: '内存已绑定，但 tasks.json 未落盘（权限/磁盘/锁）；退出前会重试。' } : {}),
+          ? `${hint}；teamTaskonlycommonshareTasklevel memory，StepssteppleaseuseHostteamTaskboardmaintain`
+          : `${hint}；pleaseevidencethisuse todo_write rebuildthisSessionclearSingle`,
+        ...(store.lastSaveOk === false ? { persisted: false, warning: 'Memoryalreadybind，but tasks.json notwrite disk（Permission/Disk/Lock）；exitbeforewillRetry。' } : {}),
       }
       return truncate(JSON.stringify(card), config.maxOutputChars)
     },
@@ -217,14 +217,14 @@ export function showTaskPanelTool(config) {
     parameters: {},
     output: TEXT_OUTPUT,
     async execute() {
-      // 开面板的动作在**客户端**：这个工具名被 src/client/ShowTaskPanelNode.tsx 认领，
-      // 结果节点一渲染就由浏览器侧调 `taskUIStore.open()`。
+      // openpanelOfActionin**client**：thisToolnameby src/client/ShowTaskPanelNode.tsx recognizecollar，
+      // resultnodeonerenderthenbybrowsesidetune `taskUIStore.open()`。
       //
-      // 宿主进程没有触碰面板状态的通道 —— 面板的 closed/minimized 是浏览器侧 UI store，
-      // 而 `ToolRunContext` 只有 `deferContext()` / `concludeTurn()` 两个自有成员
-      // （packages/core/tools/src/index.ts:418），**没有 `ctx`**。旧实现读 `exec.ctx` 再
-      // `emit('dsh:task-panel:show')`，于是每次都返回「无法获取上下文」，面板从未打开过。
-      return '已请求打开任务面板。'
+      // HostProcessnonetouchtouchpanelStateOfchannel —— panelOf closed/minimized isbrowseside UI store，
+      // and `ToolRunContext` only `deferContext()` / `concludeTurn()` Twoselfhavebecomemember
+      // （packages/core/tools/src/index.ts:418），**none `ctx`**。old implementationread `exec.ctx` again
+      // `emit('dsh:task-panel:show')`，thuseachtimesallReturn「Nonemethodgetupcontext」，panelfromnotOpenpass。
+      return 'alreadyRequestOpenTaskpanel。'
     },
   })
 }
@@ -245,19 +245,19 @@ export function archiveTaskTool(config, host) {
       if (task.archived) return truncate(JSON.stringify({ success: false, error: 'Already archived' }), config.maxOutputChars)
       task.archived = true
       task.updatedAt = new Date().toISOString()
-      // 归档 = 停止续做：绑定必须在同一事务里清掉，否则本会话（以及别的会话）下一次
-      // 注入仍会拿到这张归档任务卡，task 级 insights 也继续可见；下一次 load 的
-      // _pruneBindings() 会自愈，但用户已经在中间几步看到了错误状态。
+      // archive = Stopcontinuedo：bindmustinsameTransactionIncleardrop，OtherwisethisSession（AndotherOfSession）downOnce
+      // InjectedstillwillgetthissheetarchiveTaskcard，task level insights alsocontinuecanSee；downOnce load Of
+      // _pruneBindings() willselfheal，butUseralreadyviainmidintervalfewStepsseedoneErrorState。
       store.removeBindingsForTask(task.id)
       store.markTasksDirty()
       store.save()
-      // 反思钩子：归档即收割最终教训（默认关）
+      // reflectionhookitem：archiveimmediatelyreceivecutmostendlesson（Defaultclose）
       fireReflect(config, host, root, args.taskId, 'archive', resolveRoute(exec, config))
       return truncate(JSON.stringify({
         success: true,
         archived: true,
-        hint: '已归档，select_task 可恢复',
-        ...(store.lastSaveOk === false ? { persisted: false, warning: '内存已归档，但 tasks.json 未落盘（权限/磁盘/锁）；退出前会重试。' } : {}),
+        hint: 'alreadyarchive，select_task canRestore',
+        ...(store.lastSaveOk === false ? { persisted: false, warning: 'Memoryalreadyarchive，but tasks.json notwrite disk（Permission/Disk/Lock）；exitbeforewillRetry。' } : {}),
       }), config.maxOutputChars)
     },
   })

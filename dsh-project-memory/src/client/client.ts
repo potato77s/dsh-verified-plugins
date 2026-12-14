@@ -1,23 +1,23 @@
 /**
  * dsh-project-memory Client Entry
  *
- * dsh web (rc.1) 的 client 插件契约为 cordis client plugin：
- *   export const inject = [<client 服务名>...]
+ * dsh web (rc.1) Of client PluginContractfor cordis client plugin：
+ *   export const inject = [<client Servicename>...]
  *   export function apply(ctx) { ... }
  *
- * 本插件**不用顶层 `inject` 声明必需服务**（见 services.ts）：它是装配期门控，缺一项宿主
- * 就根本不调用 apply()，表现是"插件出问题、界面上却静默消失"。服务改由 `service()` 现场探测，
- * 缺了照常挂载、面板上显示原因、日志里打一条点名缺失项的告警。
+ * thisPlugin**no top-level `inject` declareRequiredService**（See services.ts）：itisassembly-time gate，missingoneitemHost
+ * thenrootthisnot call apply()，Tablepresentis"Pluginoutproblem、boundarysurfaceupbutsilentinfolose"。Servicechangeby `service()` presentfieldprobe，
+ * missingdoneaccording toconstantMount、panelupdisplayoriginalcause、logInhitoneItemspointnamemissingitemOfalert。
  *
- * 面板注册进 `shell.overlay`（Frame 级浮动层，additive 列表槽）：
- * 该槽由 ui-layout 的 AppFrame 声明渲染（scope root，独立于滚动容器），
- * 默认 click-through，条目自身需开启 pointer-events。
+ * panelRegisterinto `shell.overlay`（Frame levelfloatlayer，additive ColumnTableslot）：
+ * thatslotby ui-layout Of AppFrame declarerender（scope root，independentatrollmovecontaindevice），
+ * Default click-through，Itemsitemselfneedopenstart pointer-events。
  *
- * 只依赖宿主 seed 提供的模块（react / dsh-client-ui-primitives），
- * 数据经 remote.commands.execute 执行 /tasks 命令获取 JSON 快照。
+ * onlyDependencyHost seed mentionprovideOfModule（react / dsh-client-ui-primitives），
+ * Datavia remote.commands.execute Execute /tasks Commandget JSON snapshot。
  *
- * 另有一个可选增强：自建的 `/` 菜单源（slash.ts），把三条命令收进一个带图标和
- * 小节标题的「工作流」组。它**整体是可选的**——宿主没有 slash 触发器服务时静默跳过。
+ * otheroneOptionalenhance：self-builtOf `/` menuSinglesource（slash.ts），putthreeItemsCommandreceiveintoonewithchartmarkand
+ * smallsectiontitleOf「workflow」Group。it**wholebodyisOptionalOf**——Hostnone slash TriggerdeviceServicetimesilentskippass。
  */
 import { createElement } from 'react'
 import { TaskPanelEntry } from './TaskPanel.tsx'
@@ -33,22 +33,22 @@ const NS = 'dsh-project-memory'
 export const name = NS
 
 /**
- * 顶层 `inject` **留空**（必需服务的软依赖清单在 services.ts 的 `REQUIRED_SERVICES`）。
+ * top level `inject` **keepempty**（RequiredServiceOfsoftDependencyclearSinglein services.ts Of `REQUIRED_SERVICES`）。
  *
- * 这不是省略，而是契约选择：cordis 的顶层 inject 是装配期门控，缺一项就根本不调用
- * `apply()` —— 整个 client 半边静默消失。留空后 apply() 一定会被调用，服务缺失由
- * `missingServices()` 在运行时说清楚（面板上显示 + 日志告警）。
+ * thisnotomit，andisContractchoosechoose：cordis Oftop level inject isassembly-time gate，missingoneitemthenrootthisnot call
+ * `apply()` —— wholeitems client halfedgesilentinfolose。keepemptyafter apply() onefixwillbycall，Servicemissingby
+ * `missingServices()` inRuntimesayclear（panelupdisplay + logalert）。
  */
 export const inject: readonly string[] = []
 
 /**
- * 注册自建的 `/` 菜单源（见 slash.ts）。
+ * Registerself-builtOf `/` menuSinglesource（See slash.ts）。
  *
- * 整段都是**可选增强**：宿主没有 `inputTriggers` 服务、或该服务换了契约时，绝不能因此
- * 让整个 client 插件挂掉——那会连任务面板一起消失。`inputTriggers` 因此不进任何 `inject`
- * 声明，而是走嵌套 `ctx.inject` + 两层 try/catch（顶层 inject 未满足时 cordis 根本不会
- * 调用 apply，见 services.ts）。
- * @param ctx - client 根上下文
+ * wholesegmentallis**Optionalenhance**：Hostnone `inputTriggers` Service、OrthatServicereplacedoneContracttime，absolutecannottherefore
+ * letwholeitems client Pluginhangdrop——that timeconnectTaskpanelonestartinfolose。`inputTriggers` thereforenot intoany `inject`
+ * declare，andisgoembedset `ctx.inject` + twolayer try/catch（top level inject notfullsufficienttime cordis rootthisnot will
+ * call apply，See services.ts）。
+ * @param ctx - client rootupcontext
  */
 function registerSlashSource(ctx: any): void {
   if (typeof ctx?.inject !== 'function') {
@@ -56,9 +56,9 @@ function registerSlashSource(ctx: any): void {
     return
   }
   try {
-    // 只等真正用到的两项：`inputTriggers` 是注册入口，`sessions` 用来消费触发 token。
-    // 那三行**不发宿主命令**（纯客户端开面板页），所以不把 `remote.commands` 写进这里 ——
-    // 少一个装配期门控，就少一种"菜单组永远不出现"的静默形态。
+    // onlywaittruepositiveusetoOftwoitem：`inputTriggers` isRegisterentry，`sessions` usecomeinfocostTrigger token。
+    // thatthreeRow**not sendHostCommand**（pureclientopenpanelpage），placewithnot put `remote.commands` writeintothisIn ——
+    // fewoneassembly-time gate，thenfewonekind"menuSingleGroupforevernot outpresent"Ofsilentform。
     ctx.inject(['inputTriggers', 'sessions'], (scope: any) => {
       try {
         const inputTriggers = scope?.inputTriggers
@@ -68,8 +68,8 @@ function registerSlashSource(ctx: any): void {
         }
         const source = createSlashSource(scope, {
           sessions: scope.sessions,
-          // 菜单行是「打开面板的某一页」：直接落到 UI store，不绕宿主命令
-          // （面板的 closed/view 是浏览器侧状态，宿主命令碰不到）。
+          // menuSingleRowis「OpenpanelOfcertainonepage」：directlyfallto UI store，not bypassHostCommand
+          // （panelOf closed/view isbrowsesideState，HostCommandtouchnot reach）。
           openView: (view) => taskUIStore.actions.openView(view),
         })
         scope.effect(() => inputTriggers.registerSource(source), 'dsh-project-memory: slash source')
@@ -83,11 +83,11 @@ function registerSlashSource(ctx: any): void {
 }
 
 /**
- * 挂载任务面板（`shell.overlay` 浮层 + 会话内命令节点 + `show_task_panel` 工具视图）。
+ * MountTaskpanel（`shell.overlay` floatlayer + SessioninnerCommandnode + `show_task_panel` ToolView）。
  *
- * `slots` 同样是软依赖：现成的就用；没有就**等它**（cordis 的 `ctx.inject` 是嵌套注入，
- * 只门控这一段回调，插件本身照样挂载）。等不到时由 {@link reportDegradedLater} 说明原因。
- * @param ctx - client 根上下文
+ * `slots` sameissoftDependency：presentbecomeOfthenuse；nonethen**waitit**（cordis Of `ctx.inject` isembedsetInjected，
+ * onlygatethissegmentCallback，Pluginthisbodyaccording tosampleMount）。waitnot reachtimeby {@link reportDegradedLater} descriptionoriginalcause。
+ * @param ctx - client rootupcontext
  */
 function registerTaskPanel(ctx: any): void {
   const mount = (slots: any, effect?: (fn: () => () => void) => void): void => {
@@ -95,14 +95,14 @@ function registerTaskPanel(ctx: any): void {
       console.warn(`[${NS}] host has no slots service — task panel disabled`)
       return
     }
-    // 每个 register 都挂到 effect 上：HMR/禁用再启用时先释放旧注册，否则同 id 重复注册会抛。
+    // each register allhangto effect up：HMR/DisableagainEnabletimefirstreleaseputoldRegister，Otherwisesame id repeatrepeatRegisterwillthrow。
     const keep = (off: unknown): void => {
       if (typeof off !== 'function') return
       const dispose = () => {
         try {
           off()
         } catch {
-          // 宿主已经拆掉这个槽：忽略
+          // Hostalreadyviasplitdropthisslot：ignore
         }
       }
       if (typeof effect === 'function') effect(() => dispose)
@@ -120,22 +120,22 @@ function registerTaskPanel(ctx: any): void {
         {
           name: 'shell.overlay',
           id: 'dsh-project-memory-task-panel',
-          order: 100, // 浮层顺序：低于 toast/弹窗即可，越高越靠后渲染
+          order: 100, // float layer order：below toast/popup is enough，higher renders later
         },
         () => createElement(TaskPanelEntry, { ctx })
       ))
 
-      // 会话内命令节点：按命令名 key 接管渲染，替换内置大段文本卡片
-      // （文本含 JSON 载荷，只有面板需要它），避免载荷刷屏对话。
-      // 合并后只剩一条用户命令 /tasks（子动词都记在同一个命令名下）。
+      // SessioninnerCommandnode：byCommandname key connectmanagerender，Replaceinnersetlargesegmenttextthiscard
+      // （textthiscontains JSON payload，onlypanelneedneedit），avoidpayloadspampairwords。
+      // MergeafteronlyremainingoneItemsUserCommand /tasks（sub-verballrecordinsameoneCommandnamedown）。
       slots.inject('conversation.chat.commandview', () => register(
         { name: 'conversation.chat.commandview', key: 'tasks' },
         () => createElement(TaskCommandNode, { ctx })
       ))
 
-      // 工具调用视图：`show_task_panel` 的唯一实际效果就是开面板，而面板状态在浏览器侧；
-      // 宿主进程碰不到它（宿主契约里 `ToolRunContext` 没有 `ctx`）。认领这个**工具名**后，
-      // 工具结果一渲染就把面板打开 —— 见 ShowTaskPanelNode.tsx。
+      // ToolcallView：`show_task_panel` Ofuniquerealboundaryeffectresultthenisopenpanel，andpanelStateinbrowseside；
+      // HostProcesstouchnot reachit（HostContractIn `ToolRunContext` none `ctx`）。recognizecollarthis**Toolname**after，
+      // Toolresultonerenderthenput panelOpen —— See ShowTaskPanelNode.tsx。
       registerShowTaskPanelView(slots, keep)
     } catch (err) {
       console.warn(`[${NS}] task panel registration failed:`, err)
@@ -154,11 +154,11 @@ function registerTaskPanel(ctx: any): void {
 }
 
 /**
- * 过了宽限期仍然读不到必需服务时，打**一条**点名缺失项的告警。
+ * passdonewidelimitphasestillthenreadnot reachRequiredServicetime，hit**oneItems**pointnamemissingitemOfalert。
  *
- * 为什么不在 `apply()` 里立刻报：装配是异步的，apply 时某个服务还没 provide 是正常的
- * （那样每次启动都会误报）。宽限期后还缺，就是真的缺 —— 这条日志是"静默消失"的反面。
- * @param ctx - client 根上下文
+ * whynot in `apply()` Inimmediatelyreport：assemblyisAsyncOf，apply timecertainitemsServicestillno  provide isnormalOf
+ * （thatsampleeachtimesstartallwillerrorreport）。widelimitphaseafterstillmissing，thenistrueOfmissing —— thisItemslogis"silentinfolose"Ofreversesurface。
+ * @param ctx - client rootupcontext
  */
 function reportDegradedLater(ctx: any): void {
   later(ctx, DEGRADED_GRACE_MS, () => {
@@ -172,10 +172,10 @@ function reportDegradedLater(ctx: any): void {
 }
 
 export function apply(ctx: any): void {
-  // 顶层不再有任何硬依赖：这里的几步都在缺服务时降级，绝不早退（早退就是静默消失）。
+  // top levelnot againhaveanyhardDependency：thisInOffewStepsallinmissingServicetimeDowngrade，absolutenot earlyreturn（earlyreturnthenissilentinfolose）。
   registerTaskPanel(ctx)
   registerSlashSource(ctx)
-  // 插件详情页上的可视化设置：宿主没有 settings / configForms 时整段不跑（见 settings-card.tsx）。
+  // Plugindetail pageOfcanviewtransformsetting：Hostnone settings / configForms timewholesegmentnot run（See settings-card.tsx）。
   registerSettingsCard(ctx)
   reportDegradedLater(ctx)
 }

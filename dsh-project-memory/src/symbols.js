@@ -156,10 +156,10 @@ function braceDelta(s) {
 }
 
 /**
- * 读取一条 interface / type 声明，支持 `export`（含 `declare`）与多行形态。
- * 旧实现要求 `^interface`（不吃 export）且 `}` 必须在本行，于是
- * `export interface X {…}`、任何多行 interface、`export type X = …` 在 L1 正则扫描器里
- * 全都产出 0 个符号（TS 增强器可用时才被补回来；没有 typescript 的项目就彻底看不到）。
+ * ReadoneItems interface / type declare，support `export`（contains `declare`）AndmultipleRowform。
+ * old implementationrequire `^interface`（not eat export）and `}` mustinthisRow，thus
+ * `export interface X {…}`、anymultipleRow interface、`export type X = …` in L1 regexScandeviceIn
+ * fullallproduceout 0 itemssymbol（TS enhancedevicecanusetimeonlybyfill back；none typescript Ofitemitemthenthoroughlooknot reach）。
  * @returns {{kind: 'interface'|'type', name: string, text: string, endIdx: number} | null}
  */
 function readTypeDeclaration(rawLines, startIdx) {
@@ -181,7 +181,7 @@ function readTypeDeclaration(rawLines, startIdx) {
       endIdx = j
       continue
     }
-    // 归零后遇到下一条声明开头就收尾（TS 的 type 别名常不写分号）
+    // returnzeroafterencountertodownoneItemsdeclareopenheadthenreceivetail（TS Of type othernameconstantnot writedividenumber）
     if (depth <= 0 && j > startIdx && /^(?:export\s+)?(?:declare\s+)?(?:interface|type|function|class|const|let|var|import|enum)\b/.test(t)) break
     parts.push(t)
     depth += braceDelta(t)
@@ -267,7 +267,7 @@ function scanJsLike(masked, relPath, rawLines) {
   const symbols = []
   let prevOpensBlock = false
   for (let i = 0; i < masked.length; i++) {
-    const declStart = i // 多行声明会推进 i，符号行号要记声明的**首行**
+    const declStart = i // multi-line declarations advance i，symbol line numbers record declarations**first line**
     const rawText = rawLines[i].trim()
     const maskedText = masked[i].trim()
     if (!rawText) continue
@@ -275,7 +275,7 @@ function scanJsLike(masked, relPath, rawLines) {
     let matched = null
     let joinedText = null
     
-    // interface / type（支持 export 与多行；没有 TS 增强器时这是唯一来源）
+    // interface / type（support export AndmultipleRow；none TS enhancedevicetimeThis isuniqueSource）
     const typeDecl = readTypeDeclaration(rawLines, i)
     if (typeDecl) {
       const sig = formatTypeDeclaration(typeDecl)
@@ -465,13 +465,13 @@ function buildSymbol(matched, relPath, rawLine, lineNo) {
     type: 'symbol',
     title: `${matched.name} (${matched.kind})`,
     keywords: [matched.name, matched.kind],
-    // interface/type 的 typeSig 可能是整个类型体；这里限长成一行，避免符号条目被撑大。
+    // interface/type Of typeSig maybewholeitemstypebody；thisInlimitlongbecomeoneRow，avoidsymbolItemsitembysupportlarge。
     text: oneLineDeclaration(identity),
   }
 }
 
 export function scanSymbols(a, b, c) {
-  // Backward compatible: old signature (filePath, content) or new (relPath, filePath, content)
+  // Backward compatible: old signature (filePath, Content) or new (relPath, filePath, Content)
   const [relPath, filePath, content] = c === undefined ? [a, a, b] : [a, b, c]
   const ext = relPath.slice(relPath.lastIndexOf('.')).toLowerCase()
   const lines = content.split(/\r?\n/)

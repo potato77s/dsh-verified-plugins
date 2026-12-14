@@ -1,5 +1,5 @@
-// PR 2 项目技术栈画像（tags）：解析 package.json / go.mod / Cargo.toml → 内存缓存
-// 用途：global procedure 的 trigger.scope 过滤（与画像 tags 取交集为空则跳过）
+// PR 2 project techStackprofile（tags）：Parse package.json / go.mod / Cargo.toml → MemoryCache
+// usage：global procedure Of trigger.scope Filter（Andprofile tags intersection empty then skip）
 import { readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 
@@ -13,7 +13,7 @@ function tryRead(file) {
   }
 }
 
-/** 缓存键：三份清单的 mtime 拼串；缺失用 `-`，这样没有 package.json 的项目也能命中缓存。 */
+/** CacheKey：threeclear copySingleOf mtime concat string；missinguse `-`，thissamplenone package.json OfitemitemalsocanhitCache。 */
 function manifestStamp(root) {
   const parts = []
   for (const name of ['package.json', 'go.mod', 'Cargo.toml']) {
@@ -35,10 +35,10 @@ function depsOf(manifest, fields) {
       if (typeof name !== 'string' || !name) continue
       tags.add(name.toLowerCase())
       if (!name.startsWith('@')) continue
-      // scoped 包名 `@scope/pkg`：要加的是 **scope**（`vue`），不是包名段（`compiler-sfc`）。
-      // 旧写法 `name.split('/')[1]` 让 `@vue/*` 项目永远拿不到 `vue` tag，
-      // trigger.scope:['vue'] / legacy scope 过滤会把最相关的那条 procedure 静默判死；
-      // 而 `@malformed`（没有 `/`）会在这里抛错，异常被 collectTags 整个吞掉 → 全项目 tags 清零。
+      // scoped Packagename `@scope/pkg`：needaddOfis **scope**（`vue`），notPackagenamesegment（`compiler-sfc`）。
+      // oldwritemethod `name.split('/')[1]` let `@vue/*` itemitemforevertakenot reach `vue` tag，
+      // trigger.scope:['vue'] / Legacy scope FilterwillputmostmutualcloseOfthatItems procedure silentjudgedead；
+      // and `@malformed`（none `/`）willinthisInthrow error，differentconstantby collectTags wholeitemsswallow → fullitemitem tags clearzero。
       const parts = name.slice(1).split('/')
       if (parts[0]) tags.add(parts[0].toLowerCase())
       if (parts[1]) tags.add(parts[1].toLowerCase())
@@ -48,7 +48,7 @@ function depsOf(manifest, fields) {
 }
 
 /**
- * 解析项目技术栈 tags。带 mtime 缓存；任何解析失败返回空集（不抛）。
+ * Parseproject techStack tags。with mtime Cache；anyParseFailReturnemptycollect（not throw）。
  * @param {string} root
  * @returns {string[]}
  */
@@ -70,7 +70,7 @@ function collectTags(root) {
     for (const k of Array.isArray(pkg.keywords) ? pkg.keywords : []) if (typeof k === 'string') tags.add(k.toLowerCase())
     if (pkg.name) tags.add(String(pkg.name).toLowerCase())
   } catch {
-    // package.json 缺失或损坏 → 继续尝试其它清单
+    // package.json missingOrlossbad → continuetryitsitclearSingle
   }
   const go = tryRead(path.join(root, 'go.mod'))
   if (go) {

@@ -1,7 +1,7 @@
-// 静默注入引擎（entry 常驻块 + relevance 门控）。
-// 安全约定：buildInjection 是纯函数可单测；唯一接线点是宿主 agent/pre-step 瀑布事件；
-// 任何异常/无会话 cwd 都交回合法决策，绝不返回 undefined（宿主直接读 decision.kind）。
-// 注入文本带 [Memory Inject] 前缀，作为一条 plugin source 的 user 消息追加，按会话指纹去重。
+// Silent injection engine（entry Resident block + relevance gating）。
+// Safety convention：buildInjection Is pure function testable；Only wiring point is Host agent/pre-step waterfallEvent；
+// Any exception/NoneSession cwd returns a valid Decision，never returns undefined（host directly reads Decision.kind）。
+// Injection text carries [Memory Inject] prefix，appended as a user message from a plugin source，deduplicated by session fingerprint。
 import { createHash } from 'node:crypto'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
 import { ProjectMemoryStore } from './store.js'
@@ -25,25 +25,25 @@ import { appendInjectionAudit, appendShadowAudit, auditRecordFrom, cfgAudit, cfg
 export const INJECT_MARK = '[Memory Inject]'
 
 /**
- * 注入块抬头里的插件名。
- * 消息的 `source.kind` 只有宿主看得到（请求序列化只取 `role` 与 `content`），抬头是模型与 GUI 用户
- * 唯一能看见生产者的地方。抬头不是行为契约：客户端不解析它，判据也不读它。
+ * Plugin name in injection block header。
+ * Message's `source.kind` only the host can see（request serialization only takes `role` And `Content`），Header is Model and GUI User
+ * Only place producer visible。Header is not a behavioral contract：Client does not parse it，Criteria do not read it either。
  */
 export const PLUGIN_NAME = 'dsh-project-memory'
 
 /**
- * 本插件在 `message.source` 上声明的生产者 kind。
- * 会话格式 v4 没有 `plugin` 兜底 kind：宿主会直接拒绝 `kind === 'plugin'` 的消息，
- * 且拒绝发生在编码落盘那一刻——整轮运行失败。
- * 值取 `plugin:<包名>`：这正是宿主 v3→v4 迁移改写本插件历史消息的结果，新写与迁移后是同一个
- * 生产者身份，自激闸门（isOwnInjection）不必按新旧分叉。
+ * This plugin declares on `message.source` updeclared producer kind。
+ * Session format v4 has no `plugin` fallback kind：Host will directly reject `kind === 'plugin'` Message，
+ * and rejection occurs at the moment of encoding to disk——entire round fails。
+ * Value takes `plugin:<PackageName>`：This is exactly the result of host v3→v4 migration rewriting this plugin's historical messages，New writes and post-migration same
+ * ProductionIdentity，Self-trigger gate（isOwnInjection）no need to branch by old/new。
  */
 export { SOURCE_KIND, isOwnInjection }
 
-/** 注入正文的最小可用长度：预算塞不下就宁可不注入（记 dropped）——stub 只消耗 token 不传递信息。 */
+/** Minimum usable length of injection body：If budget won't fit, prefer not to inject（record dropped）——Stub only consumes tokens without conveying information。 */
 const MIN_BODY_CHARS = { trigger: 48, hint: 120 }
 
-/** 注入引擎配置：insight 默认之上叠加 autoContext 预算/门控参数。 */
+/** Injection engine config：Layered on top of insight defaults autoContext Budget/gatingParameter。 */
 export function cfgEngine(config) {
   const c = (config && config.autoContext) || {}
   const base = cfgInsight(config)
@@ -51,61 +51,61 @@ export function cfgEngine(config) {
     ...base,
     maxTokens: typeof c.maxTokens === 'number' ? c.maxTokens : 400,
     entryMaxInsights: typeof c.entryMaxInsights === 'number' ? c.entryMaxInsights : 6,
-    // 提示通道的相对阈值（层内最高分比例）：尺度无关；旧 overlap 判据对长消息必然趋零（实测 0.014–0.057）。
+    // Hint channel relative threshold（Ratio of highest score within layer）：Scale-invariant；Old overlap criterion inevitably trends to zero for long messages（Measured 0.014–0.057）。
     signalMinRatio: typeof c.signalMinRatio === 'number' ? c.signalMinRatio : 0.5,
-    // 兼容闸门：显式配置 relevanceMin 时仍走旧的绝对 overlap 判据；不配置则为 null（走相对阈值）。
+    // Compatibility gate：When relevanceMin is explicitly configured, still uses old absolute overlap criterion；If not configured, null（uses relative threshold）。
     relevanceMin: typeof c.relevanceMin === 'number' ? c.relevanceMin : null,
-    // resident 任务卡最多显示几个"编辑中"文件（纯写权重，最近写优先）
+    // resident TaskCard shows at most how many"Editing"Files（Pure write weight，Most recent write first）
     editedMax: typeof c.editedMax === 'number' ? c.editedMax : 3,
-    // 常驻任务卡总开关（entryOn:false = 只做条目注入，不回声任务卡）
+    // Resident task card master switch（entryOn:false = only entry injection, no task card echo）
     entryOn: c.entryOn !== false,
-    // 模型自己写/维护任务清单后、尚无新人类消息时，不把任务卡再回声给模型（省 token）
+    // After model writes/maintains todo list、When no new human message yet，Don't echo task card to model again（Save tokens）
     skipEchoSelfTodo: c.skipEchoSelfTodo !== false,
-    // 预算审计日志级别（stderr）。默认 off：预算挤掉低优先级条目是正常降级、不是故障，而终端
-    // 是用户可见面，默认打印会让一次启动刷出多行（off / once / all 三档）。
+    // Budget audit log level（stderr）。Default off：Budget squeezing out low-priority entries is normal degradation, not a failure，And terminal
+    // Is user visible surface，Default printing would flood multiple lines on one startup（Three tiers: off / once / all）。
     budgetLog: ['off', 'once', 'all'].includes(c.budgetLog) ? c.budgetLog : 'off',
-    // 同一条 insight 在本会话重复注入的冷却（pre-step 步数）。0（默认）= 内容没变就不再注入
-    // （宿主不压缩历史）；>0 用于历史可能被外部裁剪的场景。
+    // Cooldown for repeated injection of same insight in this session（Pre-step steps）。0（Default）= If Content unchanged, don't reinject
+    // （Host doesn't compress history）；>0 Used forScenarios where history may be externally trimmed。
     reinjectItemsAfter: typeof c.reinjectItemsAfter === 'number' && c.reinjectItemsAfter >= 0 ? c.reinjectItemsAfter : 0,
-    // legacy `trigger.scope` 默认 **ignore**（保留历史数据、不静默改用户数据）：作者手写的值
-    // 落不进自动派生的画像 tag 空间，当收窄条件等于判死条目；显式配 'filter' 才恢复旧语义。
+    // Legacy `trigger.scope` Default **Ignore**（Retain historical data, don't silently change user data）：Author's handwritten values
+    // Don't fall into auto-derived profile tag space，When narrowing condition equals death sentence for entry；Explicitly configure 'filter' To restore old semantics。
     legacyScope: c.legacyScope === 'filter' ? 'filter' : 'ignore',
-    // 条目通道的步间隔：两次条目注入至少隔这么多步（常驻任务卡不受限——它是状态快照）。
+    // Entry channel step interval：At least this many steps between two entry injections（Resident task card unlimited——It's a state snapshot）。
     gateCooldownSteps: typeof c.gateCooldownSteps === 'number' && c.gateCooldownSteps >= 0 ? c.gateCooldownSteps : 2,
-    // 每会话条目注入上限（条数 / 字符）：这是**保险丝**，不是节流阀——节流由 maxTokens 与 gateCooldownSteps
-    // 负责，这两个数只兜住病态 runaway。旧默认 12 条 / 4000 字符实测 11/81 个会话打满后永久静默
-    // （1234 步失明），最长会话用 35 条 / 8640 字符，故取 60 / 24000。
+    // Per-session entry injection limit（Count / Characters）：This is**Fuse**，Not throttle valve——Throttling by maxTokens And gateCooldownSteps
+    // Responsible，These two numbers only guard against pathological runaway。Old default 12 Items / 4000 CharsMeasured 11/81 Sessions hit limit then go permanently silent
+    // （1234 Step blind），Longest session used 35 Items / 8640 Chars，So we set 60 / 24000。
     maxItemsPerSession: typeof c.maxItemsPerSession === 'number' && c.maxItemsPerSession >= 0 ? c.maxItemsPerSession : 60,
     maxItemCharsPerSession: typeof c.maxItemCharsPerSession === 'number' && c.maxItemCharsPerSession >= 0 ? c.maxItemCharsPerSession : 24000,
-    // 提示通道的**绝对**覆盖底线（IDF 加权覆盖率）：只有归一在 [0,1]、有真零点才谈得上下限。
-    // 0.30 的实测反例：真实 store（43 条同源洞察）上对照场景以 cov 0.32~0.35 注入 3 条无关条目
-    // （同源语料共享词多、IDF 分辨力被拉平）。0.45 落在实测空隙里（假阳性 ≤0.35、下一个真命中
-    // ≥0.49）；合成标注集在 0.6 以前 precision/recall 仍是 1.00。
+    // Hint channel**Absolute**Coverage floor（IDF-weighted Coverage）：Only when normalized to [0,1]、Has true zero point can we speak of floor。
+    // 0.30 Measured counterexample：Real store（43 ItemsSame-source insights）Test scenario at Cov 0.32~0.35 Injected 3 ItemsIrrelevant entries
+    // （Same-source corpus shares many words、IDF discriminative power flattened）。0.45 Falls in measured gap（False positives ≤0.35、Next true hit
+    // ≥0.49）；Synthetic annotated set at 0.6 Before Precision/recall still 1.00。
     hintMinCoverage: typeof c.hintMinCoverage === 'number' && c.hintMinCoverage >= 0 ? c.hintMinCoverage : 0.45,
-    // 提示通道还要求至少这么多个共同词：单个通用词（"插件"）也能拿到 coverage=1.00。
+    // Hint channel also requires at least this many common words：Single common word（"Plugin"）Can also get Coverage=1.00。
     hintMinMatched: typeof c.hintMinMatched === 'number' && c.hintMinMatched >= 0 ? c.hintMinMatched : 2,
-    // 通道级沉默：查询里能在语料中找到对应的词占比低于它时，整条提示通道本轮不出声
-    // （长句里只有一两个词碰巧命中时，coverage 会虚高到 1.00）。
+    // Channel silence：When ratio of words in query found in corpus below this，Entire hint channel silent this round
+    // （Long sentence only one or two words happen to hit，Coverage inflates to 1.00）。
     hintMinSupport: typeof c.hintMinSupport === 'number' && c.hintMinSupport >= 0 ? c.hintMinSupport : 0.15,
-    // 可选向量层（leanvec）：`vectorDir` 无默认值 = 默认纯词法；配了目录/环境变量/可选依赖才构造 rerank。
+    // Optional vector layer（leanvec）：`vectorDir` No DefaultValue = Default pure lexical；Only constructs rerank when directory/env var/optional dep configured。
     vectorDir: typeof c.vectorDir === 'string' && c.vectorDir ? c.vectorDir : null,
     vectorAlpha: typeof c.vectorAlpha === 'number' && c.vectorAlpha >= 0 && c.vectorAlpha <= 1 ? c.vectorAlpha : 0.5,
-    // 写入侧近重复检测的独立开关（默认开）。**不跟随 vectorAlpha**：后者是排序权重，设 0 只该关重排，
-    // 不该连带停掉 0.9 自动覆盖 / 0.7 近邻提示。
+    // WriteSide near-duplicate detection independent switch（Default on）。**Doesn't follow vectorAlpha**：Latter is ranking weight，Setting 0 should only disable reranking，
+    // Shouldn't also stop 0.9 Auto-merge / 0.7 Near-neighbor hint。
     vectorDedup: c.vectorDedup !== false,
-    // 两个**实验性**旋钮：没有可发布的默认值（见 scoreHints 的注释），所以不设就不启用。
+    // Two**Experimental**Knob：No publishable default values（See scoreHints comments），So unset means disabled。
     vectorItemMin: typeof c.vectorItemMin === 'number' && Number.isFinite(c.vectorItemMin) ? c.vectorItemMin : undefined,
     vectorSpeakMin: typeof c.vectorSpeakMin === 'number' && Number.isFinite(c.vectorSpeakMin) ? c.vectorSpeakMin : undefined,
   }
 }
 
 /**
- * 给写入路径（`save_lesson` / `remember`）用的向量打分器：**没装/没配就是 null**。
- * 与注入路径共用解析入口（`openEngine`），但**不共用开关**：写入去重由 `autoContext.vectorDedup`
- * 控制，不受 `vectorAlpha`（排序权重）影响。返回的函数是同步的，供 `saveInsight` 在写事务里直接调用；
- * 任何异常都降级成 null，绝不因为可选的向量层挡住写入。
- * @param {object} config - 插件配置
- * @param {{storeDir: string|null, items: object[]}} o - 持久化位置与候选池（见 vectorItemsFrom）
+ * giveWritepath（`save_lesson` / `remember`）useOfvector scorer：**not installed/unconfigured thenis null**。
+ * AndInjectedpathsharedParseentry（`openEngine`），but**not sharedswitch**：Writededupby `autoContext.vectorDedup`
+ * control，unaffected by `vectorAlpha`（sortweight）affect。ReturnOffuncnumberisSyncOf，provide `saveInsight` inwriteTransactionIndirectlycall；
+ * Any exceptionallDowngradebecome null，never becauseforOptionalOfvector layerblockWrite。
+ * @param {object} config - PluginConfig
+ * @param {{storeDir: string|null, items: object[]}} o - persistpositionAndcandidate pool（See vectorItemsFrom）
  * @returns {Promise<((text: string, items: object[]) => Map<string, number>)|null>}
  */
 export async function createWriteCosine(config, { storeDir = null, items = [] } = {}) {
@@ -118,14 +118,14 @@ export async function createWriteCosine(config, { storeDir = null, items = [] } 
 }
 
 /**
- * 从一份消息列表里取"人说的话"。
- * 只认 `role=user` **且**（`source.kind === 'user'` 或无 source 的老宿主/测试）：`agent-message`、
- * `subagent-settled`、`tool-jobs`、`time-context`、`runtime-context` 都不是人说的。实测子代理报告里的
- * "发布/渲染"曾被当成用户意图，触发 `intent:release` 与 `intent:渲染` 两条无关 procedure。
- * `agent/pre-step` 的 `messages` 是 claimed **delta**，会话中段通常没有真人消息——调用方应回退到
- * 每会话缓存（见 `InjectionSessions.humanText`）。
+ * fromonepiece infoinfoColumnTableIntake"human saysOfwords"。
+ * onlyrecognize `role=user` **and**（`source.kind === 'user'` OrNone source OfoldHost/Test）：`agent-message`、
+ * `subagent-settled`、`tool-jobs`、`time-context`、`runtime-context` allnothuman saysOf。MeasureditemProxyreportInOf
+ * "Release/render"oncebywhenbecomeUserintent，Trigger `intent:release` And `intent:render` twoItemsNoneclose procedure。
+ * `agent/pre-step` Of `messages` is claimed **delta**，Sessionmiddle usuallynonehuman infoinfo——callshouldFallback to
+ * eachSessionCache（See `InjectionSessions.humanText`）。
  * @param {object[]} messages
- * @returns {string} 人类消息正文；没有则空串
+ * @returns {string} human infoinfobody；nonethen empty string
  */
 export function lastUserText(messages) {
   if (!Array.isArray(messages)) return ''
@@ -134,7 +134,7 @@ export function lastUserText(messages) {
     if (!m || m.role !== 'user') continue
     const t = textOf(m)
     if (!t.trim()) continue
-    // 本插件注入的块也是 role=user：绝不能再拿它当查询（自激）。
+    // thisPluginInjectedOfblock alsois role=user：must never take againitwhenQuery（self-trigger）。
     if (isOwnInjection(m.source)) continue
     const kind = m.source && m.source.kind
     if (kind && kind !== 'user') continue
@@ -151,23 +151,23 @@ function linesOf(list) {
   const out = []
   for (const it of list || []) {
     if (!it || it.archived || it.draft) continue
-    const body = it.fix || it.solution || it.choice || (Array.isArray(it.steps) ? `步骤 ${it.steps.length} 条` : '')
+    const body = it.fix || it.solution || it.choice || (Array.isArray(it.steps) ? `Stepsstep ${it.steps.length} Items` : '')
     out.push(`- [${it.id}] ${it.kind}: ${it.title}${body ? ` — ${String(body).slice(0, 120)}` : ''}`)
   }
   return out
 }
 
-/** 任务卡上"编辑中"文件（写过、最近写优先，最多 max 个）。 */
+/** Taskcardup"Editing"Files（written、Most recent write first，mostmultiple max items）。 */
 export function editedFiles(task, max) {
   if (!task || !task.fileMeta) return []
   const meta = task.fileMeta
-  // task.files 已由 taskbridge 保持热序（写过在前、按 lastWriteAt 倒序）
+  // task.files alreadyby taskbridge keep hot order（writteninbefore、by lastWriteAt reverse order）
   return (task.files || []).filter((f) => meta[f] && meta[f].lastWriteAt).slice(0, max)
 }
 
 /**
- * 是否回声 resident 任务卡：最近一次推进是模型自己 todo 写步骤、且之后没有新人类消息时不回声
- * （刚写的东西再喂回去 = 噪音/浪费 token）。保留相关 insights 注入不变。
+ * isno echo resident Taskcard：recentOncepushintoisModelself todo writeStepsstep、and afternonenew human infoinfotimenot echo
+ * （justwriteOfeastwestfeed back again = noise/wavecost token）。keepkeepmutualclose insights Injectedunchanged。
  */
 export function shouldEchoTaskCard(task, cfg) {
   if (!task) return false
@@ -179,32 +179,32 @@ export function shouldEchoTaskCard(task, cfg) {
   return true
 }
 
-/** 任务卡 + 非草稿任务级 insights 摘要（常驻块主体）。
- * 去重指纹**包含**“编辑中”行：否则常驻卡会停在第一次注入时的文件列表（写文件不改变指纹）。 */
+/** Taskcard + nondraftTasklevel insights summary（constantresidentblockmainbody）。
+ * dedupfingerprint**Packagecontains**“Editing”Row：OtherwiseconstantresidentcardwillstopinnthOnceInjectedtimeOfFilesColumnTable（writeFilesnot changechangefingerprint）。 */
 export function buildEntryContent(task, cfg, { withEdited = true } = {}) {
   if (!task) return ''
   const c = cfg || {}
   const steps = (task.steps || []).map((s) => stepContent(s).slice(0, 80))
-  // 团队锚点不存步骤（宿主团队任务板才是唯一来源），别在卡上留一个空的“进度: ”。
-  const progress = steps.length ? `${steps.length} 步` : (task.teamTaskId ? '见宿主团队任务板' : '')
+  // teamanchornot storeStepsstep（HostteamTaskboardonlyisuniqueSource），otherincardupkeeponeemptyOf“progress: ”。
+  const progress = steps.length ? `${steps.length} Steps` : (task.teamTaskId ? 'SeeHostteamTaskboard' : '')
   const card = [
-    `任务: ${task.title || '(untitled)'}`,
-    `进度: ${progress}`,
+    `Task: ${task.title || '(untitled)'}`,
+    `progress: ${progress}`,
     ...steps.slice(0, 12).map((s, i) => `  ${i + 1}. ${s}`),
   ]
   const insights = linesOf(task.insights)
-  // 0 是合法值（= 不显示）：cfgEngine 已归一成数字，这里不能再用 `||` 把 0 顶回默认。
+  // 0 iscombinemethodValue（= not display）：cfgEngine alreadyreturnonebecomenumberchar，thisIncannotagainuse `||` put 0 topreturnDefault。
   const maxEdited = Number.isFinite(c.editedMax) ? c.editedMax : 3
   const maxInsights = Number.isFinite(c.entryMaxInsights) ? c.entryMaxInsights : 6
   const edited = editedFiles(task, maxEdited)
   const parts = [...card]
-  if (withEdited && edited.length) parts.push(`  编辑中: ${edited.join(', ')}`)
-  if (insights.length) parts.push(`任务记忆:`, ...insights.slice(0, maxInsights))
+  if (withEdited && edited.length) parts.push(`  Editing: ${edited.join(', ')}`)
+  if (insights.length) parts.push(`Taskmemory:`, ...insights.slice(0, maxInsights))
   return parts.join('\n')
 }
 
-/** 候选池：project + global + 绑定任务（同一 id 只取一次；归档/草稿不进注入）。
- * 候选在进入匹配前统一走旧 trigger → 新 schema 的归一（幂等，纯内存，不落盘）。 */
+/** candidate pool：project + global + bindTask（same id onlytakeOnce；archive/draftnot intoInjected）。
+ * candidateinintoenterMatchbeforestatisticsonegoold trigger → new schema Ofreturnone（idempotent，pureMemory，not write disk）。 */
 function insightCandidates(store, globalStore, task, opts) {
   const out = []
   const seen = new Set()
@@ -221,19 +221,19 @@ function insightCandidates(store, globalStore, task, opts) {
   return out
 }
 
-/** 一条 insight 的注入正文：procedure 给全步骤，其余给标题 + 结论。 */
+/** oneItems insight OfInjectedbody：procedure givefullStepsstep，remaininggivetitle + conclusion。 */
 function insightBody(it) {
   return it.kind === 'procedure' && Array.isArray(it.steps)
     ? `【${it.title}】\n${it.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}`
     : `- [${it.id}] ${it.title}${it.fix || it.solution || it.choice ? ` — ${it.fix || it.solution || it.choice}` : ''}`
 }
 
-/** 条目级去重键：注入正文的指纹（正文变了才允许再注入一次，见 cfg.reinjectItemsAfter）。 */
+/** ItemsitemleveldedupKey：InjectedbodyOffingerprint（bodychangedoneonlyallowagainInjectedOnce，See cfg.reinjectItemsAfter）。 */
 export function insightItemHash(it) {
   return createHash('sha256').update(insightBody(it)).digest('hex').slice(0, 12)
 }
 
-/** 把正文塞进剩余预算：放不下就截断；连"有用前缀"都留不下就返回 null（由调用方记 dropped）。 */
+/** putbodyfillintoremainingremainderbudget：putnot downthentruncate；connect"haveuseprefix"allkeepnot downthenReturn null（bycallsiderecord dropped）。 */
 export function fitBody(body, remaining, min = MIN_BODY_CHARS.hint) {
   if (remaining < min) return null
   if (body.length <= remaining) return body
@@ -241,9 +241,9 @@ export function fitBody(body, remaining, min = MIN_BODY_CHARS.hint) {
 }
 
 /**
- * 通道 1：authored trigger 命中（确定性、全文、优先级 1）。procedure 先于其它 kind（步骤更完整）。
- * 准入化：只有 `when`（op / 写目标 / 意图词）能触发，guard 只能收窄；
- * **没有 `when` 的条目在这里永远不命中**（降级为可发现 + 按需拉取）。
+ * channel 1：authored trigger hit（deterministic、fulltext、Priority 1）。procedure firstatitsit kind（Stepsstepmorecompletewhole）。
+ * standardentertransform：only `when`（op / writeitemmark / intentword）canTrigger，guard onlycannarrow；
+ * **none `when` OfItemsiteminthisInforevernot hit**（Downgradeforcansendpresent + on demandPull）。
  */
 function collectTriggered(cands, ctx) {
   const hits = []
@@ -259,69 +259,69 @@ function collectTriggered(cands, ctx) {
 }
 
 /**
- * 通道 2：统计信号（提示态、优先级 2）。**双门槛**：层内相对阈值 + IDF 加权覆盖率（绝对下限）。
- * 查询只用人类消息意图 + 本次写目标：原始工具参数正是 `dcterms→rm`、`*.pptx→论文笔记` 类假阳性的来源。
- * 可选的 `rerank` 只改层内排序与 `relative` 那一关，闸门（支持度/覆盖率/共同词数）仍由词法决定。
+ * channel 2：stat signal（hintstate、Priority 2）。**dualthreshold**：layerinnermutualpairthresholdValue + IDF-weighted Coverage（Absolutedownlimit）。
+ * Queryonlyusehuman infoinfointent + thistimeswriteitemmark：originalbeginToolParameterpositiveis `dcterms→rm`、`*.pptx→discusstextstrokerecord` classFalse positivesOfSource。
+ * OptionalOf `rerank` onlychangelayerinnersortAnd `relative` thatoneclose，gate（supportdegree/Coverage/commonwordnumber）stillbywordmethoddecide。
  * @param {{ score: (q: string, cands: object[]) => Map<string, number>, alpha?: number, itemMin?: number, speakMin?: number }} [rerank]
- *   `itemMin` 低于则不进提示通道（只作用于提示，不碰 trigger）；`speakMin` 达到则免于被通道级 `hintMinSupport` 静音。
- *   ⚠ 两个旋钮**都没有可发布的默认值**：itemMin 在真实交付上分辨力为零（绝对常量不可移植、尺度无关量也不行、
- *   逐条标签不稳，kappa −0.05）；speakMin 的对照与真命中只隔 0.016。
+ *   `itemMin` lowatrulenot intohintchannel（onlyworkUsed forhint，dont touch trigger）；`speakMin` reachtoruleexemptatbychannellevel `hintMinSupport` mute。
+ *   ⚠ TwoKnob**allNo publishable default values**：itemMin inrealdeliverupdividediscernmentforzero（Absoluteconstantamountnot canport、Scale-invariantamountneitherRow、
+ *   perItemsTagnot stable，kappa −0.05）；speakMin Ofpairaccording toAndtruehitonlyseparate 0.016。
  */
 function scoreHints({ cands, query, humanText, hintQuery, cfg, dropped, rerank = null }) {
   const hints = []
-  // 影子记录用：本步**全部**被评过分的候选 + 特征 + 判据结果。与 hints/dropped 分开算——
-  // 那两类只覆盖"过得了相对阈值"的部分，缺的正是离线重放阈值时要的那批。
+  // shadowitemrecorduse：thisSteps**fullpart**byevaluatepassdivideOfcandidate + feature + criteriaresult。And hints/dropped divideopencalculate——
+  // thattwoclassonlycover"passgetdonemutualpairthresholdValue"Ofpartdivide，missingOfpositiveisofflinereplaythresholdValuetimeneedOfthatbatch。
   const candidates = []
-  // 真正用于评分的查询文本。影子记录必须留下它：`query`（人类消息原文）与它不是一回事，
-  // 写目标驱动的步 `query` 为空、候选却非空。
+  // truepositiveUsed forevaluatedivideOfQuerytextthis。shadowitemrecordmustkeepdownit：`query`（human infoinfooriginaltext）Anditnotonereturnthing，
+  // writeitemmarkdriveOfSteps `query` forempty、candidatebutnonempty。
   const q = hintQueryText(hintQuery)
   if (!cands.length) return { hints, candidates, scoreQuery: q }
   if (typeof cfg.relevanceMin === 'number') {
-    // 兼容：显式 relevanceMin → 旧的绝对 overlap 判据（老 profile 行为不变）
+    // compatiblecontain：Explicit relevanceMin → oldOfAbsolute overlap criteria（old profile Rowforunchanged）
     for (const it of cands) {
       const score = normalizedTokenOverlap(humanText || query || '', insightMatchText(it))
       if (score >= cfg.relevanceMin) hints.push({ it, score, why: `overlap:${score.toFixed(3)}` })
     }
     hints.sort((a, b) => b.score - a.score)
-    return { hints, candidates, scoreQuery: q } // 旧判据路径不产出影子候选
+    return { hints, candidates, scoreQuery: q } // old criteria path does not produce shadow candidates
   }
   if (!q) return { hints, candidates, scoreQuery: q }
   const byId = new Map(cands.map((it) => [it.id, it]))
-  // 覆盖率语料必须与 BM25 排序同源（insightScoringText），否则只在 fix/solution 匹配的词
-  // df=0 → supportRatio=0 → 整条提示通道沉默，而排序明明给了高分。
+  // CoveragecorpusmustAnd BM25 sortsame origin（insightScoringText），Otherwiseonlyin fix/solution MatchOfword
+  // df=0 → supportRatio=0 → wholeItemshintchannelsilent，andsortclearcleargivedonehighdivide。
   const corpus = cands.map((it) => insightScoringText(it))
-  // 查询与覆盖率文本用**同一个**过滤后的查询：否则缩写会在 BM25 里被剔除、却仍计入覆盖率。
+  // QueryAndCoveragetextthisuse**sameone**FilterafterOfQuery：Otherwiseshrinkwritewillin BM25 Inbyremove、butstillcalculateenterCoverage。
   const scored = rankEntriesMergedScored(cands.map(insightToEntry), [q], cands.length)
-  // ---- 向量重排（可选、默认关闭）：只改**排序**与 `relative` 那一关，绝不碰 support/coverage/thin ----
-  // 实测（8 场景/24 条池）expect 为空的对照场景纯向量 top-1 = 0.38，多条真命中只有 0.20~0.38，
-  // 余弦与真值区间重叠 → 任何绝对余弦阈值要么放过对照、要么杀掉真命中；所以闸门继续由词法决定。
-  // `rerank.score` 返回 Map<insightId, cos∈[0,1]>；**查询无法编码时应返回空 Map**——排序退化回纯词法。
+  // ---- vectorrepeatqueue（Optional、DefaultClose）：onlychange**sort**And `relative` thatoneclose，absolutedont touch support/Coverage/thin ----
+  // Measured（8 fieldscene/24 Itemspool）expect foremptyOfpairaccording tofieldscenepurevector top-1 = 0.38，multipleItemstruehitonly 0.20~0.38，
+  // cosineAndtrueValuezoneintervalrepeatstack → anyAbsolutecosinethresholdValueneedwhatputpasspairaccording to、needwhat killdroptruehit；placewithgatecontinuebywordmethoddecide。
+  // `rerank.score` Return Map<insightId, cos∈[0,1]>；**QueryNonemethodEncodetimeshouldReturnempty Map**——sortreturntransformreturnpurewordmethod。
   if (rerank && typeof rerank.score === 'function') {
     const alpha = Math.max(0, Math.min(1, typeof rerank.alpha === 'number' ? rerank.alpha : 0.5))
     let cos = null
-    try { cos = rerank.score(q, cands) } catch { cos = null } // 向量层任何异常都不得影响注入
+    try { cos = rerank.score(q, cands) } catch { cos = null } // vector layer any exception must not affect injection
     const top0 = scored[0]?.score || 1
     for (const r of scored) {
       const v = cos instanceof Map ? cos.get(r.entry.insightId) : undefined
       const has = typeof v === 'number' && Number.isFinite(v)
-      // 先留一份**未融合**的 BM25 原分：影子记录的 `rel` 必须继续是词法相对分，否则离线重放会被融合分污染。
+      // firstkeeponecopy**notmergecombine**Of BM25 originaldivide：shadowitemrecordOf `rel` mustcontinueiswordmethodmutualpairdivide，Otherwiseofflinereplaywillbymergecombinedividepollution。
       r.bm25 = r.score
       r.vector = has ? v : null
-      // 有向量分的：归一后词法分与余弦按 α 混合；没有的只保留归一后词法分（缺向量不等于不相关）。
+      // havevectordivideOf：returnoneafterwordmethoddivideAndcosineby α mixcombine；noneOfKeep onlyreturnoneafterwordmethoddivide（missingvectornot waitatnot mutualclose）。
       r.score = has ? (1 - alpha) * (r.score / top0) + alpha * v : r.score / top0
     }
     scored.sort((a, b) => b.score - a.score)
   } else {
     for (const r of scored) r.vector = null
   }
-  // 语料词集合建**一次**再逐条算覆盖率：逐条 idfCoverage 是 O(C²) tokenize（实测单步 147ms → 1.3ms，109×，结果一致）。
+  // corpuswordcollectcombinebuild**Once**againperItemscalculateCoverage：perItems idfCoverage is O(C²) tokenize（MeasuredSingleSteps 147ms → 1.3ms，109×，resultConsistent）。
   const corpusSets = corpusTermSets(corpus)
   const coverage = new Map(cands.map((it, i) => [it.id, idfCoveragePrepared(q, corpus[i], corpusSets)]))
   const qStats = coverage.get(cands[0].id) || { supported: 0, terms: 0 }
   const supportRatio = qStats.terms > 0 ? qStats.supported / qStats.terms : 0
-  // 通道级沉默：查询里绝大多数词在语料里没有对应 → "覆盖率 1.00"只是假象。它是**比率**，长句在小语料上
-  // 必然低（自然语言实测只有 0.11~0.13）。因此加一条**可选**语义救援：提供了向量层且层内最高余弦达到
-  // `speakMin` 时本轮不沉默。它**不放松任何逐条闸门**（coverage/matched/relative 照旧），没有向量时行为不变。
+  // Channel silence：QueryInabsolutelargemultiplenumberwordincorpusInnonepairshould → "Coverage 1.00"onlyisfakeimage。itis**comparerate**，longsentenceinsmallcorpusup
+  // mustthenlow（selfthenlanguageMeasuredonly 0.11~0.13）。thereforeaddoneItems**Optional**semanticrescue：mentionprovidedonevector layerandlayerinnermosthighcosinereachto
+  // `speakMin` timethisroundnot silent。it**not putlooseanyperItemsgate**（Coverage/matched/relative according toold），nonevectortimeRowforunchanged。
   let vectorRescue = false
   if (rerank && typeof rerank.speakMin === 'number') {
     let topCos = 0
@@ -337,19 +337,19 @@ function scoreHints({ cands, query, humanText, hintQuery, cfg, dropped, rerank =
       dropped.push({ id: it.id, channel: 'hint', reason: `support:${supportRatio.toFixed(2)}` })
       continue
     }
-    // 绝对门槛：覆盖率下限 + 共同词数下限（查询本身很短时下限按可用词数收敛）。
+    // Absolutethreshold：Coveragedownlimit + commonwordnumberdownlimit（Querythisbodyveryshorttimedownlimitbycanusewordnumberreceivecollect）。
     if (typeof cfg.hintMinCoverage === 'number' && ev.coverage < cfg.hintMinCoverage) {
       dropped.push({ id: it.id, channel: 'hint', reason: `coverage:${ev.coverage.toFixed(2)}` })
       continue
     }
-    // 共同词数下限按**查询本身的词数**收敛（查询很短时不强求两个）：按"语料能表示的词数"会在长杂查询上退化成 1。
+    // commonwordnumberdownlimitby**QuerythisbodyOfwordnumber**receivecollect（Queryveryshorttimenot strongrequestTwo）：by"corpuscanTableshowOfwordnumber"willinlongmixedQueryupreturntransformbecome 1。
     const needMatched = Math.min(typeof cfg.hintMinMatched === 'number' ? cfg.hintMinMatched : 2, ev.terms)
     if (ev.matched < needMatched) {
       dropped.push({ id: it.id, channel: 'hint', reason: `thin:${ev.matched}` })
       continue
     }
-    // item 级余弦地板（可选）：**只作用于提示通道**——authored trigger 是确定性全文注入契约，绝不能被向量拦。
-    // 实测（24 条池）：假阳性 0.351 vs 真命中 0.530，间隔 0.179；取不到向量时不设限。
+    // item levelcosinegroundboard（Optional）：**onlyworkUsed forhintchannel**——authored trigger isdeterministicfulltextInjectedContract，absolutecannotbyvectorblock。
+    // Measured（24 Itemspool）：False positives 0.351 vs truehit 0.530，intervalseparate 0.179；takenot reachvectortimenot setlimit。
     if (rerank && typeof rerank.itemMin === 'number' && typeof r.vector === 'number' && r.vector < rerank.itemMin) {
       dropped.push({ id: it.id, channel: 'hint', reason: `vector:${r.vector.toFixed(2)}` })
       continue
@@ -357,14 +357,14 @@ function scoreHints({ cands, query, humanText, hintQuery, cfg, dropped, rerank =
     hints.push({ it, score: r.score, why: `relative:${(r.score / (scored[0].score || 1)).toFixed(2)} cov:${ev.coverage.toFixed(2)}/${ev.matched}` })
   }
 
-  // ---- 影子候选（只读、无副作用）：重放全部被评分的条目，标出它卡在哪一关 ----
-  // 真实路径是：relative 预筛（下方 `relativeHits(scored, …)`）→ 循环内 support → coverage → thin → vector。
-  // 影子为了给每条都留一行，把 relative 放到末级再判（前面的关先命中就先记），所以同一条可能
-  // 在真实路径被 relative 滤掉、影子却记成更早的关卡——按 `decision` 归因阈值时要记住这个偏差。
-  // 'cand' 不等于"真的注入了"（还要过去重/预算/冷却）。
+  // ---- shadowitemcandidate（onlyread、Nonedeputyworkuse）：replayfullpartbyevaluatedivideOfItemsitem，markoutitcardinwhichoneclose ----
+  // realpathis：relative prefilter（downside `relativeHits(scored, …)`）→ loopinner support → Coverage → thin → vector。
+  // shadowitemfordonegiveeachItemsallkeeponeRow，put relative puttoendlevelagainjudge（beforesurfaceOfclosefirsthitthenfirstrecord），placewithsameItemscancan
+  // inrealpathby relative filterdrop、shadowitembutrecordbecomemoreearlyOfclosecard——by `Decision` returncausethresholdValuetimeneedrecordholdthisbiasdiff。
+  // 'cand' not waitat"trueOfInjecteddone"（stillneedpassdedup/budget/coldbut）。
   {
-    // 两个分母必须分开：真实判据（`relative`）用**融合后**的分，而影子记录的 `rel` 承诺**词法**相对分；
-    // 共用会让 `rel` 到 5.925（应当 ≤1），离线拿它重放阈值全歪。
+    // Twodividemothermustdivideopen：realcriteria（`relative`）use**mergecombineafter**Ofdivide，andshadowitemrecordOf `rel` promise**wordmethod**mutualpairdivide；
+    // sharedwilllet `rel` to 5.925（shouldwhen ≤1），offlinetakeitreplaythresholdValuefullcrooked。
     const top = scored[0]?.score || 0
     let lexTop = 0
     for (const r of scored) {
@@ -386,7 +386,7 @@ function scoreHints({ cands, query, humanText, hintQuery, cfg, dropped, rerank =
       const cand = {
         id: it.id,
         channel: 'hint',
-        // `rel` 恒为**词法**相对分（分母是词法 top）；融合后的分另记 fused，`decision: 'relative'` 仍用融合分。
+        // `rel` constfor**wordmethod**mutualpairdivide（dividemotheriswordmethod top）；mergecombineafterOfdivideotherrecord fused，`Decision: 'relative'` stillusemergecombinedivide。
         rel: Number(((r.bm25 ?? r.score) / (lexTop || 1)).toFixed(3)),
         coverage: Number(ev.coverage.toFixed(3)),
         matched: ev.matched,
@@ -394,11 +394,11 @@ function scoreHints({ cands, query, humanText, hintQuery, cfg, dropped, rerank =
         terms: ev.terms,
         decision,
       }
-      // 只在启用重排时加字段：默认路径的记录与旧版逐字节一致（不引入 undefined 键）。
+      // onlyinEnablerepeatqueuetimeaddfield：DefaultpathOfrecordAndold versionperbyteConsistent（not refenter undefined Key）。
       if (rerank) {
         cand.fused = Number(r.score.toFixed(3))
         cand.vector = r.vector == null ? null : Number(r.vector.toFixed(3))
-        // 本轮是否靠语义救援才免于被 `support` 整条静音（0/1），离线重放靠它区分两条门。
+        // thisroundisnorelysemanticrescueonlyexemptatby `support` wholeItemsmute（0/1），offlinereplayrelyitdistinguishtwoItemsdoor。
         cand.rescue = vectorRescue ? 1 : 0
       }
       candidates.push(cand)
@@ -408,24 +408,24 @@ function scoreHints({ cands, query, humanText, hintQuery, cfg, dropped, rerank =
 }
 
 /**
- * 构建注入内容（不写盘、无副作用）。
- * 交付契约：**authored trigger（所有 kind）= 确定性全文注入，优先级 1；统计信号 = 截断提示，优先级 2**。
- * 预算排程：常驻任务卡 → trigger 命中 → 提示；每一步都记 `reasons`（为什么注入）与 `dropped`
- * （为什么没注入），让"注入/未注入"可审计。
+ * BuildInjectedinnercontain（not writedisk、Nonedeputyworkuse）。
+ * deliverContract：**authored trigger（all kind）= deterministicfulltextInjected，Priority 1；stat signal = truncatehint，Priority 2**。
+ * budgetqueueprocess：constantresidentTaskcard → trigger hit → hint；eachoneStepsallrecord `reasons`（whyInjected）And `dropped`
+ * （whyno Injected），let"Injected/notInjected"canAudit。
  * @param {object} opts { query, readiness, task, store, globalStore, projectTagsList, cfg, skipItem? }
- * @param {(it: object) => boolean} [opts.skipItem] 条目级去重：返回 true 的条目直接退出排程
- *   （本会话已注入过且正文未变）。在排程前过滤，省下的预算留给新条目。
+ * @param {(it: object) => boolean} [opts.skipItem] Itemsitemleveldedup：Return true OfItemsitemdirectlyexitqueueprocess
+ *   （thisSessionalreadyInjectedpassandbodynotchange）。inqueueprocessbeforeFilter，savedownOfbudgetkeepgivenewItemsitem。
  * @returns {{ text: string, labels: string[], reasons: object[], dropped: object[] }}
  */
 export function buildInjection(opts) {
   const { query, globalStore, cfg } = opts
-  // 归档任务不是“当前任务”：即使调用方还拿着旧绑定，也不能回声任务卡或任务级 insights。
+  // archiveTasknot“currentTask”：immediatelymakecallsidestilltakewearingoldbind，alsocannotechoTaskcardOrTasklevel insights。
   const task = opts.task && !opts.task.archived ? opts.task : null
   const store = opts.store || null
   const tags = opts.projectTagsList || []
-  // 就绪上下文可能**已经构建过**（injectForStep 先构建、再传给这里）。二次构建会把第一遍的
-  // `actions` 当成"调用方声明的动作"重新信任——散文里的 file-delete 会绕过 PRE_ACTION_OPS 过滤。
-  // 结构化标记：带 ops + intentOps 的上下文是构建产物，只补 tags，不再重新归一。
+  // thenthreadupcontextcancan**alreadyviaBuildpass**（injectForStep firstBuild、againpassgivethisIn）。twotimesBuildwillputnthonetimesOf
+  // `actions` whenbecome"callsidedeclareOfAction"retrusttask——scattertextInOf file-delete willbypasspass PRE_ACTION_OPS Filter。
+  // structuretransformmarkrecord：with ops + intentOps OfupcontextisBuildartifact，onlypatch tags，not againrereturnone。
   const built = opts.readiness && Array.isArray(opts.readiness.ops) && Array.isArray(opts.readiness.intentOps)
   const ctx = built
     ? { ...opts.readiness, tags: [...new Set([...(opts.readiness.tags || []), ...tags])] }
@@ -434,12 +434,12 @@ export function buildInjection(opts) {
   const reasons = []
   const dropped = []
   const parts = []
-  // 预算只能是上限，不是目标。两条额度分开：stepBudget 是单轮（常驻块 + 条目）共享的 maxTokens；
-  // itemBudget 是条目还受的会话字符额度，**常驻块不占这条**（它是状态快照，文档明说不受限）。
+  // budgetonlycanisuplimit，notitemmark。twoItemsquotadivideopen：stepBudget isSingleround（constantresidentblock + Itemsitem）commonshareOf maxTokens；
+  // itemBudget isItemsitemstillreceiveOfSessionCharsquota，**constantresidentblocknot occupythisItems**（It's a state snapshot，documentclearsayunaffected bylimit）。
   const quotaChars = typeof opts.maxChars === 'number' ? opts.maxChars : Infinity
   const maxItems = typeof opts.maxItems === 'number' ? opts.maxItems : Infinity
   const skipItems = opts.skipItems === true
-  // 0 是合法值（= 不给注入预算）：不能用 `|| 400` 把显式的 0 顶回默认值。
+  // 0 iscombinemethodValue（= not giveInjectedbudget）：cannotuse `|| 400` putExplicitOf 0 topreturnDefaultValue。
   const maxTokens = typeof cfg.maxTokens === 'number' && Number.isFinite(cfg.maxTokens) ? cfg.maxTokens : 400
   const stepBudget = Math.max(0, maxTokens * 3)
   const itemBudget = Math.max(0, Math.min(stepBudget, quotaChars))
@@ -447,17 +447,17 @@ export function buildInjection(opts) {
   const skipItem = typeof opts.skipItem === 'function' ? opts.skipItem : null
   const cands = insightCandidates(store, globalStore, task, cfg).filter((it) => !(skipItem && skipItem(it)))
 
-  // 两条通道：authored trigger（确定性、全文、优先级 1）→ 统计信号提示（优先级 2）。
+  // twoItemschannel：authored trigger（deterministic、fulltext、Priority 1）→ stat signalhint（Priority 2）。
   const triggered = collectTriggered(cands, ctx)
   if (skipItems) {
-    // 会话级限流命中：条目通道本轮整体沉默，但把"本该注入什么"记进 dropped——不做静默降级。
+    // Sessionlevellimitflowhit：Itemsitemchannelthisroundwholebodysilent，butput"thisthatInjectedwhat"recordinto dropped——not dosilentDowngrade。
     for (const { it } of triggered) dropped.push({ id: it.id, channel: 'trigger', reason: opts.silenceReason || 'cooldown' })
   }
-  // procedure 不进提示通道：它只走 authored trigger 全文通道。提示通道没有 trigger.scope 的画像过滤，
-  // 放进来就等于绕过作用域（将来要放宽，先把那套过滤搬进提示通道）。
+  // procedure not intohintchannel：itonlygo authored trigger fulltextchannel。hintchannelnone trigger.scope OfprofileFilter，
+  // putintocomethenwaitatbypasspassworkusedomain（willcomeneedputwide，firstputthatsetFiltermoveintohintchannel）。
   const consumed = new Set(triggered.map((t) => t.it.id))
-  // 限流命中时**照旧评分**（只算不注入，`place()` 仍按 skipItems 跳过）：影子记录要能回答"这一步
-  // 如果不限流会注入什么"——那正是限流期间最需要回答的问题。
+  // limitflowhittime**according tooldevaluatedivide**（onlycalculatenot Injected，`place()` stillby skipItems skippass）：shadowitemrecordneedcananswer"thisSteps
+  // such asresultnot limitflowwillInjectedwhat"——thatpositiveislimitflowphaseintervalmostneedneedanswerOfproblem。
   const hintCands = cands.filter((it) => !consumed.has(it.id) && it.kind !== 'procedure')
   const { hints, candidates, scoreQuery } = scoreHints({
     cands: hintCands,
@@ -469,26 +469,26 @@ export function buildInjection(opts) {
     rerank: opts.rerank || null,
   })
 
-  // 常驻块文本。去重指纹包含“编辑中”行：否则这条常驻状态只会在别的条目变化时顺带更新，
-  // 模型会一直看到旧文件列表；只有热点文件集合/顺序变化时才重发整块。
+  // constantresidentblocktextthis。dedupfingerprintPackagecontains“Editing”Row：OtherwisethisItemsconstantresidentStateonlywillinotherOfItemsitemchangetransformtimesmoothwithUpgrade，
+  // ModelwillonestraightseeoldFilesColumnTable；onlyhotpointFilescollectcombine/orderchangetransformtimeonlyrepeatsendwholeblock。
   const echo = stepBudget > 0 && cfg.entryOn !== false && shouldEchoTaskCard(task, cfg)
   const entry = echo ? buildEntryContent(task, cfg) : ''
   let used = entry.length
   let itemUsed = 0
   let itemCount = 0
 
-  /** 把一组候选按优先级放进剩余预算：放不下的进 dropped（quota / budget），不静默。 */
+  /** putoneGroupcandidatebyPriorityputintoremainingremainderbudget：putnot downOfinto dropped（quota / budget），not silent。 */
   const place = (channel, list, minChars, labelOf) => {
     for (const { it, why } of list) {
       if (itemCount >= maxItems) {
         dropped.push({ id: it.id, channel, reason: 'quota' })
         continue
       }
-      // 条目同时受"单轮剩余"与"会话字符剩余"约束；常驻块只占前者。
+      // Itemsitemsametimereceive"Singleroundremainingremainder"And"SessionCharsremainingremainder"constraint；constantresidentblockonlyoccupybeforeperson。
       const remaining = Math.min(stepBudget - used, itemBudget - itemUsed)
       const body = fitBody(insightBody(it), remaining, minChars)
       if (body === null) {
-        // 带出数字：`budget` 没有量纲，"还剩 38 字符、这条最少要 120" 与"根本没预算"在日志里长得一样。
+        // withoutnumberchar：`budget` noneamountoutline，"stillremaining 38 Chars、thisItemsmostfewneed 120" And"rootthisno budget"inlogInlonggetonesample。
         dropped.push({ id: it.id, channel, reason: 'budget', remaining, need: minChars })
         continue
       }
@@ -500,14 +500,14 @@ export function buildInjection(opts) {
       reasons.push({ id: it.id, channel, why, hash: insightItemHash(it), chars: body.length })
     }
   }
-  // 限流命中时条目通道整体沉默：triggered 已在上方记进 dropped，这里不再重复排程。
+  // limitflowhittimeItemsitemchannelwholebodysilent：triggered alreadyinupsiderecordinto dropped，thisInno longer repeatqueueprocess。
   if (!skipItems) {
     place('trigger', triggered, MIN_BODY_CHARS.trigger, (it) => it.kind)
     place('hint', hints, MIN_BODY_CHARS.hint, () => 'hint')
   }
 
-  // 预算层结局写回候选。`decision` 是**门槛层**结论，`outcome` 是**预算层**结论，两者正交：
-  // "过了全部门槛却没注入"必须能归因。
+  // budgetlayerendbureauwritereturncandidate。`Decision` is**thresholdlayer**conclusion，`Outcome` is**budgetlayer**conclusion，Both orthogonal：
+  // "passdonefullpartthresholdbutno Injected"mustcanreturncause。
   {
     const outcomeById = new Map()
     for (const r of reasons) outcomeById.set(`${r.channel}\u0000${r.id}`, 'injected')
@@ -523,54 +523,54 @@ export function buildInjection(opts) {
   }
 
   const total = [entry, ...parts].filter(Boolean)
-  // 早退也必须带上 candidates/scoreQuery：空块不等于"没有候选"（无任务卡 + 全部被预算挤掉就是这种形状）。
+  // earlyreturnalsomustwithup candidates/scoreQuery：empty blocknot waitat"nonecandidate"（NoneTaskcard + fullpartbybudgetsqueezedropthenisthiskindshape）。
   if (!total.length) {
     return { text: '', entry, labels, reasons, dropped, candidates, scoreQuery, itemChars: itemUsed }
   }
-  // 整块只受单轮预算（maxTokens）约束；会话条目额度已在 place() 里单独扣过。
-  const clamp = (t) => (t.length > stepBudget ? `${t.slice(0, stepBudget)}\n…(截断)` : t)
+  // wholeblockonlyreceiveSingleroundbudget（maxTokens）constraint；SessionItemsitemquotaalreadyin place() InSingleuniquebuttonpass。
+  const clamp = (t) => (t.length > stepBudget ? `${t.slice(0, stepBudget)}\n…(truncate)` : t)
   const dedupeText = clamp([entry, ...parts].filter(Boolean).join('\n'))
   return { text: clamp(total.join('\n')), entry, labels, reasons, dropped, candidates, scoreQuery, dedupeText, itemChars: itemUsed }
 }
 
-// 每会话状态的会话数上限：所有每会话表共用。
+// eachSessionStateOfSessionnumberuplimit：alleachSessionTableshared。
 const SESSION_STATE_MAX = 200
-// 单会话已注入条目表的条数上限。
+// SingleSessionalreadyInjectedItemsitemTableOfItemsnumberuplimit。
 const INJECTED_ITEMS_MAX = 600
-// 单会话保留的 tool/call 观察窗口（够覆盖"最近几步在做什么"）。
+// SingleSessionkeepkeepOf tool/call observation windowport（enoughcover"recentfewStepsdoing what"）。
 const OBSERVED_CALLS_MAX = 8
 
 /**
- * 注入引擎的「每会话一份」状态。
- * 全部表都由 SessionCache 管容量，容量只在这里定义一次。
+ * InjectedengineOf「eachSessiononecopy」State。
+ * fullpartTableallby SessionCache managecontainamount，containamountonlyinthisIndefineOnce。
  */
 class InjectionSessions {
   constructor() {
     const cache = (create) => new SessionCache({ maxSessions: SESSION_STATE_MAX, create })
-    // 上次注入指纹：用单个变量会让并发会话互相抑制注入。
+    // uptimesInjectedfingerprint：useSingleitemsVariablewillletConcurrencySessionmutualmutualsuppresssystemInjected。
     this.lastText = cache()
-    // 上次预算丢弃签名：预算把条目挤出去时必须留痕一次，而不是静默（degraded 可见性）。
+    // uptimesbudgetdiscardSign：budgetputItemsitemsqueezeoutgotimemustleave traceOnce，andnotsilent（degraded canSeeproperty）。
     this.lastDropped = cache()
-    // 条目级去重记忆：insightId → { hash, step }。注入的消息留在 append-only 的历史里，所以
-    // "整块指纹变了"不等于"内容都是新的"：滑动窗口 / 任务卡更新都会让同一份 procedure 被重发
-    // （实测 66 步注入 20 次，同一份 1732 字重发 3 次）。
+    // Itemsitemleveldedupmemory：insightId → { hash, step }。InjectedMessagekeepin append-only OfhistoryIn，placewith
+    // "wholeblockfingerprintchangedone"not waitat"innercontainallisnewOf"：slidemovewindowport / TaskcardUpgradeallwillletsame procedure byrepeatsend
+    // （Measured 66 StepsInjected 20 times，same 1732 charrepeatsend 3 times）。
     this.items = cache(() => new BoundedMap(INJECTED_ITEMS_MAX))
-    // 本轮注入前的 lastHitAt：宿主丢弃这条注入时要一起回滚，否则条目会留下“刚用过”的假活跃度。
+    // thisroundInjectedbeforeOf lastHitAt：HostdiscardthisItemsInjectedtimeneedonestartRollback，OtherwiseItemsitemwillkeepdown“justusepass”Offakeactivedegree。
     this.hitAt = cache(() => new Map())
-    // 会话步数：为 reinjectItemsAfter 提供时间轴。
+    // SessionStepsnumber：for reinjectItemsAfter mentionprovidetimeaxis。
     this.step = cache(() => 0)
-    // 会话级条目额度：条数 / 字符 / 上次"条目注入"的步号。常驻任务卡不占额度——
-    // 它是状态快照，被限流的是记忆条目的推送。
+    // SessionlevelItemsitemquota：Count / Characters / uptimes"ItemsitemInjected"OfStepsnumber。constantresidentTaskcardnot occupyquota——
+    // It's a state snapshot，bylimitflowOfismemoryItemsitemOfPush。
     this.quota = cache(() => ({ items: 0, chars: 0, lastStep: -Infinity }))
-    // 反应窗口：本会话最近观察到的 tool/call（参数里有 git commit / npm publish / 改动的路径）。
-    // 宿主没有"工具执行前拦截"钩子，所以这是 pre-step 之外唯一能拿到的动作事实。
+    // reverseshouldwindowport：thisSessionrecentobservetoOf tool/call（ParameterInhave git commit / npm publish / changemoveOfpath）。
+    // Hostnone"ToolExecutebeforeblockscreenshot"hookitem，placewithThis is pre-step outsideuniquecangetOfActionfact。
     this.observed = cache(() => [])
-    // 本会话最后一条**真人**消息。`agent/pre-step` 拿到的是 claimed delta，会话中段通常是子代理报告 /
-    // job 通知 / 时间快照（实测 386 步里只有 31 步有真人 query）。意图是会话状态，不是这一步恰好收到的文本。
+    // thisSessionmostafteroneItems**trueperson**infoinfo。`agent/pre-step` getOfis claimed delta，Sessionmiddle usuallyisitemProxyreport /
+    // job Notify / timesnapshot（Measured 386 StepsInonly 31 Stepshavetrueperson query）。intentisSessionState，notthisStepsjustgoodreceivetoOftextthis。
     this.humanText = cache()
-    // 本会话是否已通告"记忆根是推定的"（会话工作目录，无项目标记）。状态声明只发一次。
+    // thisSessionisnoalreadythroughtell"memoryrootispushfixOf"（Sessionworkdirectory，Noneitemitemmarkrecord）。StatedeclareonlysendOnce。
     this.rootNoticed = cache(() => false)
-    // 注入可见性（D3-2）：surface 是真相源，缓存只做 fallback。
+    // InjectedcanSeeproperty（D3-2）：surface istruemutualsource，Cacheonlydo fallback。
     this.visible = cache(() => createVisibleState())
     this._all = Object.values(this)
   }
@@ -581,11 +581,11 @@ class InjectionSessions {
 }
 
 /**
- * 记录会话里的两类事实：
- *  - `user/message`（**真人的**）→ 每会话最后一条人类消息。它是会话状态，不是本步增量；
- *  - `tool/call` → 最近 8 次调用，ops.js 从结构化参数解析 op / 写目标 / 主机。
- * 两者都只从**事件**里来，不再把任意工具的参数拼成文本再解析（那会让 subagent 提示词里的
- * "删除/迁移"变成父会话的动作）。
+ * recordSessionInOftwoclassfact：
+ *  - `user/message`（**truepersonOf**）→ eachSessionmostafteroneItemshuman infoinfo。itisSessionState，notthisStepsincreaseamount；
+ *  - `tool/call` → recent 8 timescall，ops.js fromstructuretransformParameterParse op / writeitemmark / host。
+ * twopersonallonlyfrom**Event**Income，not againputarbitraryToolOfParameterconcatbecometextthisagainParse（that timelet subagent hintwordInOf
+ * "Delete/Migrate"changebecomeparentSessionOfAction）。
  */
 function installCallObserver(ctx, sessions) {
   ctx.on('session/event', (session, event) => {
@@ -599,13 +599,13 @@ function installCallObserver(ctx, sessions) {
       if (event.type === 'user/message') {
         const data = event.data || {}
         const source = data.source
-        // 自注入块不是人话：登记可见性后返回，避免下一步拿注入正文再检索（自激）。
+        // selfInjectedblocknotpersonwords：logrecordcanSeepropertyafterReturn，avoiddownoneStepstakeInjectedbodyagainretrieve（self-trigger）。
         if (isOwnInjection(source)) {
           onSessionEvent(sessions.visible.ensure(sessionId), event)
           return
         }
         const kind = source && source.kind
-        // 通知 / relay / job / 时间快照都不是人说的；无 source 的老宿主按人话处理（与 lastUserText 同口径）。
+        // Notify / relay / job / timesnapshotallnothuman saysOf；None source OfoldHostbypersonwordsHandle（And lastUserText sameportpath）。
         if (kind && kind !== 'user') return
         const text = textOf({ content: data.content })
         if (text.trim()) sessions.humanText.set(sessionId, text.trim())
@@ -617,19 +617,19 @@ function installCallObserver(ctx, sessions) {
       calls.push({ name: String(data.name || ''), arguments: String(data.arguments || '') })
       if (calls.length > OBSERVED_CALLS_MAX) calls.shift()
     } catch {
-      // 观察失败绝不影响宿主请求
+      // observeFailAbsolutely no effectHostRequest
     }
   })
 }
 
-/** 注册 agent/pre-step 监听，向每步请求的 enter 决策追加记忆消息（默认开）。
- * 宿主瀑布事件签名是 (payload, next)：payload.agent.session 提供会话（header.cwd=项目根）。
- * 任何异常/无会话 cwd → 原样返回默认决策，零副作用，绝不让宿主请求受影响。 */
+/** Register agent/pre-step Listen，towardeachStepsRequestOf enter decidestrategytraceaddmemoryinfoinfo（Default on）。
+ * HostwaterfalllayoutEventSignis (payload, next)：payload.agent.session mentionprovideSession（header.cwd=project root）。
+ * Any exception/NoneSession cwd → originalsampleReturnDefaultdecidestrategy，zerodeputyworkuse，absolutenot letHostRequestreceiveaffect。 */
 export function installAutoInject(ctx, config) {
   const auto = (config && config.autoContext) || {}
   if (auto.enabled === false) return
   const cfg = cfgEngine(config)
-  // 审计配置同 cfg：安装时解析一次（与 autoContext 其余开关一致）。
+  // Audit configsame cfg：InstalltimeParseOnce（And autoContext remainingswitchConsistent）。
   const audit = cfgAudit(config)
   const shadow = cfgShadow(config)
   const sessions = new InjectionSessions()
@@ -639,9 +639,9 @@ export function installAutoInject(ctx, config) {
     ctx.effect(() => () => sessions.clear())
   }
   ctx.on('agent/pre-step', async (payload, next) => {
-    // 宿主契约是 waterfall(payload, next)，next 一定存在；但宿主版本漂移或事件被当普通事件调用时，
-    // next 缺失会让本监听器 reject。更致命的是返回 undefined：宿主 agent.ts 直接读 `decision.kind`，
-    // 会崩掉整步 → 无法回复。因此两种情况都退化为一个合法的 enter 决策。
+    // HostContractis waterfall(payload, next)，next onefixexists；butHostVersiondriftOrEventbywhennormalEventcalltime，
+    // next missingwillletthisListendevice reject。morecauselifeOfisReturn undefined：Host agent.ts directlyread `Decision.kind`，
+    // willcrashdropwholeSteps → Nonemethodreturnrepeat。thereforetwokindsituationallreturntransformforonecombinemethodOf enter decidestrategy。
     const fallback = () => ({ kind: 'enter', messages: (payload && payload.messages) || [] })
     const decision = typeof next === 'function' ? await next() : fallback()
     if (!decision) return fallback()
@@ -655,7 +655,7 @@ export function installAutoInject(ctx, config) {
   })
 }
 
-/** 已就「会话根不安全」提示过的目录：每个进程、每个根只提示一次。 */
+/** alreadythen「Sessionrootnot Security」hintpassOfdirectory：eachProcess、eachrootonlyhintOnce。 */
 const warnedUnsafeRoots = new Set()
 
 function warnUnsafeSessionRoot(root, rejection) {
@@ -669,15 +669,15 @@ function warnUnsafeSessionRoot(root, rejection) {
 }
 
 /**
- * 一个 pre-step 的注入决策：解析会话 → 排程 → 必要时构造消息。
- * 返回 null 表示本步无事可做（交回原决策）。
+ * one pre-step OfInjecteddecidestrategy：ParseSession → queueprocess → mustneedtimeconstructinfoinfo。
+ * Return null TableshowthisStepsNonethingcando（hand overreturnoriginaldecidestrategy）。
  */
 async function injectForStep({ payload, decision, config, cfg, audit, shadow, sessions }) {
-  // 宿主已 abort 的请求不要再做注入/记账：pre-step 之后宿主还有 abort 检查，消息可能根本不会 append。
+  // Hostalready abort OfRequestnot needagaindoInjected/recordaccount：pre-step afterHoststillhave abort Check，infoinfocancanrootthisnot will append。
   if (payload?.signal?.aborted) return null
   const session = payload && payload.agent && payload.agent.session
-  // 与工具侧同一口径的「当前工作目录」：0.2.1+ 走 workingDirectory 投影（cd 后会变），老宿主回退
-  // header.cwd。少了这一步，cd 之后审计与懒索引会落在两个不同的 store 里。
+  // AndToolsidesameportpathOf「current working directory」：0.2.1+ go workingDirectory project（cd afterwillchange），oldHostreturnreturn
+  // header.cwd。fewdonethisSteps，cd afterAuditAndlazyIndexwill fallinTwoDifferentOf store In。
   const cwd = sessionWorkingDir(session, { agent: payload?.agent })
   const sessionId = session && session.id
   if (!cwd || !sessionId) return null
@@ -690,21 +690,21 @@ async function injectForStep({ payload, decision, config, cfg, audit, shadow, se
     degraded: visibleState.degraded,
     genSupported: visibleState.genSupported,
   }
-  // 会话 cwd 命中内置名单 / roots.deny / roots.exclude 时整条链路停在这里：不读 store（历史遗留的
-  // 超大 store 光是 load() 就能 OOM），也不写审计——`appendShadowAudit` 里的 mkdirSync 正是把
-  // `.dsh-project-memory` 造进家目录、进而触发"目录自标记 → 家目录被锁成项目"的那一步。
+  // Session cwd hitinnersetnameSingle / roots.deny / roots.exclude timewholeItemschainpathstopinthisIn：not read store（historylegacykeepOf
+  // huge store lightis load() then can OOM），alsonot writeAudit——`appendShadowAudit` InOf mkdirSync positiveisput
+  // `.dsh-project-memory` makeintohomedirectory、intoandTrigger"directoryselfmarkrecord → homedirectorybyLockbecomeitemitem"OfthatoneSteps。
   const rejection = rootRejection(cwd, config)
   if (rejection) {
     warnUnsafeSessionRoot(cwd, rejection)
     return null
   }
-  // 记忆根与懒索引/工具侧同一套解析：项目标记优先，其次是安全的会话工作目录。
-  // 少了这一步，同一个会话的审计日志与懒索引会落在两个不同的 store 里。
+  // memoryrootAndlazyIndex/ToolsidesamesetParse：itemitemmarkrecordpriority，itstimesisSecurityOfSessionworkdirectory。
+  // fewdonethisSteps，sameoneSessionOfAuditlogAndlazyIndexwill fallinTwoDifferentOf store In。
   const root = resolveProjectMemoryRoot(cwd, config)
   if (!root) return null
 
-  // 意图是**会话状态**：先看本步 delta 有没有新人类消息，没有则回退本会话最后一条。claimed delta
-  // 中段通常只有 tool result / 子代理报告 / job 通知，拿它们当查询就是"这步在做什么"用错了来源。
+  // intentis**SessionState**：firstlookThis step delta havenonenew human infoinfo，nonerulereturnreturnthisSessionmostafteroneItems。claimed delta
+  // middle usuallyonly tool result / itemProxyreport / job Notify，takeitpluralwhenQuerythenis"thisStepsdoing what"useerrordoneSource。
   const deltaHuman = lastUserText(decision.messages)
   const rememberedHuman = sessions.humanText.peek(sessionId) || ''
   const query = deltaHuman || rememberedHuman
@@ -715,8 +715,8 @@ async function injectForStep({ payload, decision, config, cfg, audit, shadow, se
   const boundTaskId = store.getBoundTaskId(sessionId)
   const task = boundTaskId ? store.getTask(boundTaskId) : null
 
-  // 两个窗口合并进同一个就绪上下文：人类消息（先发）+ 已观察动作（反应）。动作平面**只**从结构化
-  // tool/call 归一，不再把全部参数拼成 actionText（那会把 subagent 提示词/remember 正文当成动作）。
+  // TwowindowportMergeintosameonethenthreadupcontext：human infoinfo（firstsend）+ alreadyobserveAction（reverseshould）。Actionplane**only**fromstructuretransform
+  // tool/call returnone，not againputfullpartParameterconcatbecome actionText（that timeput subagent hintword/remember bodywhenbecomeAction）。
   const observed = sessions.observed.ensure(sessionId)
   const activity = activityFromCalls(observed)
   const readiness = buildReadinessContext({
@@ -729,27 +729,27 @@ async function injectForStep({ payload, decision, config, cfg, audit, shadow, se
   const stepNo = sessions.step.ensure(sessionId) + 1
   sessions.step.set(sessionId, stepNo)
   const quota = sessions.quota.ensure(sessionId)
-  // 压缩/历史丢失时跳过冷却：否则注入消息刚被替换掉，还要再等 N 步才补回来。
-  // 只看“条目是否还可见”，不能把 blocks 也算进来：压缩可能只留下最后一条 card-only
-  // 注入（或 root notice），此时一个条目都没了，却因为 blocks.size>0 而永不归零。
+  // Compress/historydiscardlosetimeskippasscoldbut：OtherwiseInjectedinfoinfojustbyReplacedrop，stillneedagainwait N Stepsonlyfill back。
+  // onlylook“ItemsitemisnostillcanSee”，cannotput blocks alsocalculateintocome：CompresscancanonlykeepdownmostafteroneItems card-only
+  // Injected（Or root notice），thistimeoneItemsitemallno done，butcausefor blocks.size>0 andforevernot returnzero。
   const historyLost = surfaceReady && !visibleState.items.size && !visibleState.legacy.size
-  // 压缩把注入消息换掉了：额度也必须跟着归零。只跳过冷却不够——quota 只增不减，打满
-  // maxItemsPerSession 的会话压缩后会永久失明（条目通道一直沉默）。
+  // CompressputInjectedinfoinforeplacedropdone：quotaalsomustfollowwearingreturnzero。onlyskippasscoldbutnot enough——quota onlyincreasenot reduce，hitfull
+  // maxItemsPerSession OfSessionCompressafterwillpermanentloseclear（Itemsitemchannelonestraightsilent）。
   if (historyLost) {
     quota.items = 0
     quota.chars = 0
     quota.lastStep = null
   }
   reconcile.historyLost = historyLost
-  // 条目级去重：surface 可用时看"是否仍在可见上下文里"，否则退回进程缓存。
+  // Itemsitemleveldedup：surface canusetimelook"isnostillincanSeeupcontextIn"，Otherwisefall backProcessCache。
   const seenItems = sessions.items.ensure(sessionId)
-  // 上一步的注入没进 surface：先回滚额度/冷却/命中，再算本步的 silence——否则本步会带着
-  // 已经打满的旧额度直接沉默（回滚等于没做）。
+  // uponeStepsOfInjectedno into surface：firstRollbackquota/coldbut/hit，againcalculatethisStepsOf silence——OtherwisethisStepswillwithwearing
+  // alreadyviahitfullOfoldquotadirectlysilent（Rollbackwaitatno do）。
   const rollback = takeRollback(visibleState)
   if (rollback) {
     quota.items = Math.max(0, quota.items - rollback.ids.length)
     quota.chars = Math.max(0, quota.chars - rollback.chars)
-    // 这次注入没发生：冷却的起点也回退，否则下一步会以“冷却中”再次沉默。
+    // thistimesInjectedno sendgenerate：coldbutOfstartpointalsoreturnreturn，OtherwisedownoneStepswillwith“coldbutmid”againtimessilent。
     if (quota.lastStep === rollback.step) quota.lastStep = null
     for (const id of rollback.ids) {
       const rec = seenItems.get(id)
@@ -762,7 +762,7 @@ async function injectForStep({ payload, decision, config, cfg, audit, shadow, se
       if (store.hasContent) store.save()
       globalStore.commit()
     } catch {
-      /* 回滚失败不影响本步注入 */
+      /* rollback failure does not affect this step injection */
     }
   }
   const silence = sessionSilence({ cfg, quota, stepNo, ignoreCooldown: historyLost })
@@ -783,25 +783,25 @@ async function injectForStep({ payload, decision, config, cfg, audit, shadow, se
     silenceReason: silence.reason || 'cooldown',
     maxItems: silence.itemsLeft,
     maxChars: silence.charsLeft,
-    // 可选向量层：没装/没配就是 null → 提示通道与纯词法逐字段一致（闸门、注入条数都不变，只有层内排序
-    // 用到余弦）。构造失败也在 createVectorRerank 内部吞掉并返回 null。
+    // Optional vector layer：not installed/unconfigured thenis null → hintchannelAndpurewordmethodperfieldConsistent（gate、InjectedItemsnumberallunchanged，onlylayerinnersort
+    // usetocosine）。constructFailalsoin createVectorRerank innerpartswallowandReturn null。
     rerank: await createVectorRerank({
       storeDir: memoryRoot,
       items: vectorItemsFrom(store, globalStore),
       vectorDir: cfg.vectorDir,
       alpha: cfg.vectorAlpha,
-      // 两个实验性旋钮：不配就是 undefined → 对应的闸门整段不执行（默认路径与旧版一致）
+      // Two experimental knobs：not configthenis undefined → pairshouldOfgatewholesegmentnot Execute（DefaultpathAndold versionConsistent）
       itemMin: cfg.vectorItemMin,
       speakMin: cfg.vectorSpeakMin,
     }),
   })
 
-  // 未注入 ≠ 无事发生：因预算被挤掉的条目按 cfg.budgetLog 留痕（默认 off，见 cfgEngine）。
-  // 留痕仍然记账（去重 + 上限），只是默认不外泄到用户的终端。
+  // notInjected ≠ Nonethingsendgenerate：causebudgetbysqueezedropOfItemsitemby cfg.budgetLog leave trace（Default off，See cfgEngine）。
+  // leave tracestillthenrecordaccount（dedup + uplimit），onlyisDefaultnot externalleaktoUserOfendend。
   recordDropped({ sessions, sessionId, dropped: built.dropped, budgetLog: cfg.budgetLog })
 
-  // 影子记录：**每步**都写一行（含零注入的静默步与对照组），带全部候选的判据特征。主审计只在真的
-  // 注入时写，静默步零痕迹 → 日志无法离线重放"换个阈值会怎样"。只写盘、不进 prompt、不花 token。
+  // shadowitemrecord：**eachSteps**allwriteoneRow（containszeroInjectedOfsilentStepsAndpairaccording toGroup），withfullpartcandidateOfcriteriafeature。mainAuditonlyintrueOf
+  // Injectedtimewrite，silentStepszerotraces → logNonemethodofflinereplay"replaceitemsthresholdValuewillhowsample"。onlywritedisk、not into prompt、not flower token。
   appendShadowAudit(memoryRoot, shadowRecordFrom({
     sessionId,
     root,
@@ -819,22 +819,22 @@ async function injectForStep({ payload, decision, config, cfg, audit, shadow, se
     reconcile,
   }), shadow, root)
 
-  // 记忆根通告：根是**推定**的（会话工作目录且无任何项目标记）时，第一次注入前告诉模型"记忆存在哪、
-  // 怎么改"。它是状态声明（与常驻任务卡同类），只发一次、不占条目额度；但 maxTokens: 0
-  // 的契约是"完全不注入"，状态声明也不能绕过。
+  // memoryrootthroughtell：rootis**pushfix**Of（SessionworkdirectoryandNoneanyitemitemmarkrecord）time，nthOnceInjectedbeforetellModel"memoryexistswhich、
+  // howwhatchange"。itisStatedeclare（AndconstantresidentTaskcardsameclass），onlysendOnce、not occupyItemsitemquota；but maxTokens: 0
+  // OfContractis"fullynot Injected"，Statedeclarealsocannotbypasspass。
   const notice = cfg.maxTokens > 0 ? rootNotice({ root, sessionId, sessions, config }) : null
 
   const fp = built.text ? fingerprint(built.dedupeText ?? built.text) : fingerprint(notice || '')
   const entryHash = built.entry ? fingerprint(built.entry) : null
   const injectedText = notice ? (built.text ? `${notice}\n${built.text}` : notice) : built.text
-  // 条目级冷却（reinjectItemsAfter>0）与块级指纹必须对齐：条目级已放行、块正文没变时，
-  // 块级 fp 会把“该重发”判成“没变化”。宿主外部裁剪历史时，这个开关本来就是为了重发。
+  // Itemsitemlevelcoldbut（reinjectItemsAfter>0）Andblocklevelfingerprintmustpairaligned：ItemsitemlevelalreadyputRow、blockbodyno changetime，
+  // blocklevel fp willput“thatrepeatsend”judgebecome“no changetransform”。Hostexternalparttrimhistorytime，thisswitchthiscomethenisfordonerepeatsend。
   const reinjectDue = cfg.reinjectItemsAfter > 0 && built.reasons.some((r) => {
     const rec = seenItems.get(r.id)
     return rec && Number.isFinite(rec.step) && stepNo - rec.step >= cfg.reinjectItemsAfter
   })
   const blockSeen = surfaceReady ? isBlockVisible(visibleState, fp) : fp === sessions.lastText.peek(sessionId)
-  // 条目全被跳过时正文只剩任务卡：卡本身也要可对账，否则“条目注入的下一步/重启”会重复发一遍卡。
+  // ItemsitemfullbyskippasstimebodyonlyremainingTaskcard：cardthisbodyalsoneedcanreconcile，Otherwise“ItemsitemInjectedOfdownoneSteps/Restart”willrepeatrepeatsendonetimescard。
   const cardSeen = surfaceReady && entryHash ? isEntryVisible(visibleState, entryHash) : false
   const seenThisStep = built.reasons.length === 0 && built.entry ? (blockSeen || cardSeen) : blockSeen
   if (!injectedText || (!reinjectDue && seenThisStep)) return null
@@ -844,21 +844,21 @@ async function injectForStep({ payload, decision, config, cfg, audit, shadow, se
     ? `memory inject: ${itemCount} item(s)${built.entry ? ' + task card' : ''}`
     : built.entry ? 'memory inject: task card' : 'memory root notice'
 
-  // 构建期间也可能被 abort：在记账/写盘/审计之前再确认一次。
+  // Buildphaseintervalalsocancanby abort：inrecordaccount/writedisk/AuditofbeforeagainsurerecognizeOnce。
   if (payload?.signal?.aborted) return null
-  // 只记真的进了上下文的那几条：dropped 的没被看到，不能记账（否则以后永远不再注入）。
+  // onlyrecordtrueOfintodoneupcontextOfthatfewItems：dropped Ofno bysee，cannotrecordaccount（Otherwisewithafterforevernot againInjected）。
   for (const r of built.reasons) {
     if (r && r.id && r.hash) seenItems.set(r.id, { hash: r.hash, step: stepNo })
   }
-  // 会话额度只被"条目"消耗；任务卡不算（否则任务一多就把记忆挤没了）。
+  // Sessionquotaonlyby"Itemsitem"infoconsume；Taskcardnot calculate（OtherwiseTaskonemultiplethenputmemorysqueezeno done）。
   if (built.reasons.length) {
     quota.items += built.reasons.length
     quota.chars += typeof built.itemChars === 'number' ? built.itemChars : 0
     quota.lastStep = stepNo
   }
 
-  // 使用记账：注入进上下文 = 这条记忆被用到了。必须在这里显式落盘——注入路径不会走到任何其它
-  // save()，只标脏等于进程退出就丢。记账失败绝不影响注入（与审计同约定）。
+  // makeuserecordaccount：Injectedintoupcontext = thisItemsmemorybyusetodone。mustinthisInExplicitwrite disk——Injectedpathnot willgotoanyitsit
+  // save()，onlymarkdirtywaitatProcessexitthendiscard。recordaccountFailAbsolutely no effectInjected（AndAuditsameagreefix）。
   if (built.reasons.length) {
     try {
       const ids = built.reasons.map((r) => r.id)
@@ -867,19 +867,19 @@ async function injectForStep({ payload, decision, config, cfg, audit, shadow, se
         if (it && ids.includes(it.id)) prevHitAt.set(it.id, it.lastHitAt || null)
       }
       if (recordHit({ store, globalStore, ids })) {
-        // 若这一步的注入随后被宿主丢弃，回滚要连 lastHitAt 一起恢复到注入前。
+        // ifthisStepsOfInjectedwithafterbyHostdiscard，Rollbackneedconnect lastHitAt onestartRestoretoInjectedbefore。
         sessions.hitAt.set(sessionId, prevHitAt)
-        // 只有这个根里真有东西才落盘。否则一次**全局** insight 的命中就会为一个从没被
-        // 索引过的容器目录建出整个 store（`save()` 会 mkdir）。审计侧同样不建，见 audit.js。
+        // onlythisrootIntruehaveeastwestonlywrite disk。OtherwiseOnce**Global** insight Ofhitthenwillforonefromno by
+        // IndexpassOfcontaindevicedirectorybuildoutwholeitems store（`save()` will mkdir）。Auditsidesamenot build，See audit.js。
         if (store.hasContent) store.save()
         globalStore.commit()
       }
     } catch {
-      /* ignore：记账是旁路，不能拖累注入 */
+      /* ignore：accounting is side channel，must not burden injection */
     }
   }
 
-  // S0 观测：只记真的进了上下文的那一次（dropped 单独出现不写，否则每步刷屏）。
+  // S0 viewtest：onlyrecordtrueOfintodoneupcontextOfthatOnce（dropped Dropped alone not written，OtherwiseeachStepsspam）。
   appendInjectionAudit(memoryRoot, auditRecordFrom({
     sessionId,
     root,
@@ -899,12 +899,12 @@ async function injectForStep({ payload, decision, config, cfg, audit, shadow, se
 }
 
 /**
- * 「记忆根是推定的」一次性通告。
+ * 「memoryrootispushfixOf」Oncepropertythroughtell。
  *
- * 触发条件：根是**安全目录但自身没有任何项目标记**（来自会话工作目录，而不是 `.git`/`package.json`
- * 这类声明）。此时插件会按 cwd 建 `.dsh-project-memory`——必须让模型知道，否则它只看得到记忆来自
- * 一个自己没指定过的位置。通告只发一次，且与常驻任务卡同类：是状态声明，不占条目额度。
- * 关掉它：`autoContext.rootNotice: false`。
+ * TriggerCondition：rootis**Securitydirectorybutselfnoneanyitemitemmarkrecord**（fromSessionworkdirectory，andnot `.git`/`package.json`
+ * thisclassdeclare）。thistimePluginwillby cwd build `.dsh-project-memory`——mustletModelknow，Otherwiseitonlylookgettomemoryfrom
+ * oneselfno pointfixpassOfposition。throughtellonlysendOnce，andAndconstantresidentTaskcardsameclass：isStatedeclare，not occupyItemsitemquota。
+ * closedropit：`autoContext.rootNotice: false`。
  */
 function rootNotice({ root, sessionId, sessions, config }) {
   if (config?.autoContext?.rootNotice === false) return null
@@ -919,8 +919,8 @@ function rootNotice({ root, sessionId, sessions, config }) {
 }
 
 /**
- * 会话级限流：冷却步数 / 条目条数 / 条目字符。三个任一触顶 → 条目通道整体沉默，
- * 但本轮"本该注入什么"仍会进 dropped（不做静默降级）。
+ * Sessionlevellimitflow：coldbutStepsnumber / ItemsitemItemsnumber / ItemsitemChars。threetaskonetouchtop → Itemsitemchannelwholebodysilent，
+ * butthisround"thisthatInjectedwhat"stillwillinto dropped（not dosilentDowngrade）。
  */
 function sessionSilence({ cfg, quota, stepNo, ignoreCooldown = false }) {
   const cooling = !ignoreCooldown && Number.isFinite(quota.lastStep) && stepNo - quota.lastStep < cfg.gateCooldownSteps
@@ -933,8 +933,8 @@ function sessionSilence({ cfg, quota, stepNo, ignoreCooldown = false }) {
 }
 
 /**
- * 旧消息（无 provenance）可能的两种整行写法：任务卡的 `- [id] kind: title — body120`
- * 与注入正文的 `- [id] title — fix/solution/choice`。正文变了 → hash 变 → 允许重发。
+ * oldinfoinfo（None provenance）cancanOftwokindwholeRowwritemethod：TaskcardOf `- [id] kind: title — body120`
+ * AndInjectedbodyOf `- [id] title — fix/solution/choice`。bodychangedone → hash change → allowrepeatsend。
  */
 function legacyItemHashes(it) {
   const tail = it.fix || it.solution || it.choice
@@ -945,11 +945,11 @@ function legacyItemHashes(it) {
   ]
 }
 
-/** surface 可见时的条目去重；cooldown 到期仍允许重发。 */
+/** surface canSeetimeOfItemsitemdedup；cooldown tophasestillallowrepeatsend。 */
 function makeVisibleSkipItem(state, seen, stepNo, cooldown) {
   return (it) => {
     const visible = isItemVisible(state, it.id, insightItemHash(it), legacyItemHashes(it))
-      // 旧 procedure 正文没有 id：整块文本一致也算仍可见。
+      // old procedure bodynone id：wholeblocktextthisConsistentalsocalculatestillcanSee。
       || (it.kind === 'procedure' && isLegacyBodyVisible(state, insightBody(it)))
     if (!visible) return false
     if (cooldown === 0) return true
@@ -958,7 +958,7 @@ function makeVisibleSkipItem(state, seen, stepNo, cooldown) {
   }
 }
 
-/** 条目级去重判据：会话里注入过且正文未变 → 跳过。cooldown=0 永久有效，>0 走步数冷却。 */
+/** Itemsitemleveldedupcriteria：SessionInInjectedpassandbodynotchange → skippass。cooldown=0 permanenthaveeffect，>0 goStepsnumbercoldbut。 */
 function makeSkipItem(seen, stepNo, cooldown) {
   return (it) => {
     const rec = seen.get(it.id)
@@ -967,7 +967,7 @@ function makeSkipItem(seen, stepNo, cooldown) {
   }
 }
 
-/** 预算丢弃的留痕（cfg.budgetLog）：once=每会话首次，all=丢弃组合每变一次。 */
+/** budgetdiscardOfleave trace（cfg.budgetLog）：once=eachSessionfirsttimes，all=discardCompositeeachchangeOnce。 */
 function recordDropped({ sessions, sessionId, dropped, budgetLog }) {
   if (!dropped || !dropped.length || budgetLog === 'off') return
   const signature = dropped.map((d) => `${d.id}:${d.reason}`).join(',')
@@ -982,14 +982,14 @@ function recordDropped({ sessions, sessionId, dropped, budgetLog }) {
   }
 }
 
-/** 追加的注入消息：必须是带 source 的完整消息——裸 {role,content} 会让宿主读 message.source 时崩。 */
+/** traceaddOfInjectedinfoinfo：must bewith source Ofcompletewholeinfoinfo——bare {role,Content} willletHostread message.source timecrash。 */
 function injectionMessage(text, summary, memory) {
   const source = { kind: SOURCE_KIND, form: 'notice', summary }
   if (memory) source.memory = memory
   return createUserMessage({
     content: [{ type: 'text', text: `\n\n${INJECT_MARK} ${PLUGIN_NAME} · auto-context\n${text}` }],
-    // 宿主对第三方生产者的 `snapshot` 只做追加，不会用后一条替换前一条（只有它自己的 runtime-context
-    // 走 replace）。所以这里声明 `notice`：如实表示“这一步注入了什么”，不让 UI 承诺取代先前快照。
+    // HostpairnththreesideProductionpersonOf `snapshot` onlydotraceadd，not willuseafteroneItemsReplacebeforeoneItems（onlyitselfOf runtime-context
+    // go replace）。placewiththisIndeclare `notice`：such asrealTableshow“thisStepsInjectedWhat happened”，not let UI promisetakegenerationfirstbeforesnapshot。
     source,
   })
 }

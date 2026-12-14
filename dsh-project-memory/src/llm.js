@@ -1,5 +1,5 @@
-// 辅助 LLM 调用（**仅召回期 / 反思期，按需可选**；索引期不调用任何模型）。
-// chatText 是唯一的宿主调用出口：provider/model 必填，缺失时显式抛错，由调用方决定回退并记 degraded。
+// assist LLM call（**only recall phase / reflection phase，on demandOptional**；Indexphase calls nothingModel）。
+// chatText isuniqueOfHostcalloutport：provider/model required，missingtimeExplicitthrow error，bycallsidedecidereturnreturnandrecord degraded。
 import { BlockAssembler, createUserMessage } from '@deepseek-ai/dsh-llm'
 import { noteDegraded } from './llm-route.js'
 import { textOf } from './util/text.js'
@@ -9,8 +9,8 @@ function systemMessage(text) {
 }
 
 export async function chatText(llm, system, user, { timeoutMs = 120000, route } = {}) {
-  // provider/model 是宿主 GenerateOptions 的必填项，缺失时 LlmRuntime 抛 NO_ADAPTER。
-  // 这里显式失败（由调用方决定回退并记 degraded），不让异常悄悄消失。
+  // provider/model isHost GenerateOptions Ofrequireditem，missingtime LlmRuntime throw NO_ADAPTER。
+  // thisInExplicitFail（bycallsidedecidereturnreturnandrecord degraded），not letdifferentconstantquietlyinfolose。
   if (!route?.provider || !route?.model) {
     throw new Error('auxiliary LLM call requires an explicit provider/model route')
   }
@@ -29,9 +29,9 @@ export async function chatText(llm, system, user, { timeoutMs = 120000, route } 
   } finally {
     clearTimeout(timer)
   }
-  // 0.2.0 起 BlockAssembler.message(source) 的 source 是**必填**（Omit<ModelMessageSource,'kind'>）；
-  // 不传在运行时仍能跑（createAssistantMessage 只做 `{kind:'model', ...source}`），但得到的
-  // assistant 消息会缺 provider/model 归属。我们本来就知道路由，直接如实带上。
+  // 0.2.0 start BlockAssembler.message(source) Of source is**required**（Omit<ModelMessageSource,'kind'>）；
+  // not passinRuntimestillcanrun（createAssistantMessage onlydo `{kind:'model', ...source}`），butgettoOf
+  // assistant infoinfowillmissing provider/model returnattr。mepluralthiscomethenknowroute，directlysuch asrealwithup。
   return textOf(assembler.message({ provider: route.provider, model: route.model }))
 }
 
@@ -65,7 +65,7 @@ function parseJson(text, validate) {
   return null
 }
 
-/** 召回期可选的查询扩展（默认关；开启时才需要 provider/model 路由）。 */
+/** callreturnphaseOptionalOfQueryextend（Defaultclose；openstarttimeonlyneedneed provider/model route）。 */
 export async function expandQuery(llm, query, count = 6, { route } = {}) {
   if (!llm) return [query]
   if (!route) {

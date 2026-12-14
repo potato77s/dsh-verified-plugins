@@ -9,12 +9,12 @@ import os from 'node:os'
 import path from 'node:path'
 import { sessionWorkingDir } from './session-dir.js'
 
-/** Windows 上杀毒/索引/备份会瞬时占用的错误码：只有这些值得原样重试（见 retryTransient）。 */
+/** Windows antivirus on/Index/Backupinstantly occupiesOfErrorcode：only theseValueget as-isRetry（See retryTransient）。 */
 const TRANSIENT_FS_CODES = new Set(['EPERM', 'EBUSY', 'EACCES'])
 
 /**
- * Windows 上 rename/unlink 会被杀毒/索引/备份瞬时占用（EPERM/EBUSY），同参数重试一次通常就过。
- * 只在**瞬时错误码**上重试；真实失败（EISDIR/ENOSPC/EACCES 持续）立即抛出，保持"失败要清 .tmp 并抛出"。
+ * Windows up rename/unlink willbyantivirus/Index/Backupinstanttimeoccupyuse（EPERM/EBUSY），sameParameterRetryOncethroughconstantthenpass。
+ * onlyin**instanttimeErrorcode**upRetry；realFail（EISDIR/ENOSPC/EACCES holdcontinue）standimmediatelyThrow，keephold"Failneedclear .tmp andThrow"。
  */
 function retryTransient(op, attempts = 3) {
   let last
@@ -31,12 +31,12 @@ function retryTransient(op, attempts = 3) {
 }
 
 /**
- * 原子写 JSON：先写同目录的 `<file>.<pid>.tmp`，再 rename 覆盖目标；先建父目录，失败时只删自己的 `.tmp`。
- * 重试 rename 没有意义；崩溃（kill -9 / 断电）走不到 catch，残留由 `cleanStaleTmp()` 兜底
- * （它扫不到 `~/.config/dsh-project-memory/`）。
- * @param {string} file - 目标文件绝对路径。
- * @param {unknown} data - 要序列化的 JSON 值。
- * @throws 序列化失败或写盘/rename 失败时原样抛出（调用方决定回退策略）。
+ * originalitemwrite JSON：firstwritesamedirectoryOf `<file>.<pid>.tmp`，again rename coveritemmark；firstbuildparentdirectory，FailtimeonlydeleteselfOf `.tmp`。
+ * Retry rename nonemeaning；crashcollapse（kill -9 / breakelectric）gonot reach catch，remnantkeepby `cleanStaleTmp()` fallback
+ * （itscannot reach `~/.config/dsh-project-memory/`）。
+ * @param {string} file - itemmarkFilesAbsolutepath。
+ * @param {unknown} data - needSerializeOf JSON Value。
+ * @throws SerializeFailOrwritedisk/rename FailtimeoriginalsampleThrow（callsidedecidereturnreturnStrategy）。
  */
 export function writeJsonAtomic(file, data, { ensureDir = true } = {}) {
   const dir = path.dirname(file)
@@ -51,8 +51,8 @@ export function writeJsonAtomic(file, data, { ensureDir = true } = {}) {
     write()
   } catch (err) {
     let failure = err
-    // 目录可能在两次写之间被外部删掉；`ensureDir: false` 的快路径不能假设目录一定在——
-    // 补建后重做一次，仍失败才按原契约抛。
+    // directorycancanintwotimeswriteofintervalbyexternalpartdeletedrop；`ensureDir: false` Offastpathcannotfakesetdirectoryonefixin——
+    // patchbuildafterrepeatdoOnce，stillFailonlybyoriginalContractthrow。
     if (err?.code === 'ENOENT') {
       try {
         mkdirSync(dir, { recursive: true })
@@ -65,27 +65,27 @@ export function writeJsonAtomic(file, data, { ensureDir = true } = {}) {
     try {
       unlinkSync(tmp)
     } catch {
-      // tmp 已不在（rename 其实成功了）或不可删；两种都无需处理
+      // tmp alreadynot in（rename actuallySuccessdone）Ornot candelete；twokindallNoneneedHandle
     }
     throw failure
   }
 }
 
 /**
- * 读一个 JSON 文件，损坏文件就地隔离：**读失败**（EACCES/EISDIR/EIO…）只回调 `onReadError`，
- * 不备份也不降级成"用户清空了整库"；**解析失败**才把坏文件改名成 `<file>.<ts>.corrupt` 再返回 fallback，
- * 保住现场且不原地覆盖。ENOENT 是"真的没有"，两者都不触发。
+ * readone JSON Files，lossbadFilesin placeseparateaway：**readFail**（EACCES/EISDIR/EIO…）onlyCallback `onReadError`，
+ * not BackupneitherDowngradebecome"UserclearemptydonewholeLibrary"；**ParseFail**onlyputbadFileschangenamebecome `<file>.<ts>.corrupt` againReturn fallback，
+ * keepholdpresentfieldandnot originalgroundcover。ENOENT is"trueOfnone"，twopersonallnot Trigger。
  *
- * 这套判据原先在 `store.js`（`loadJson`：带读盘字符计数与读错误集合）与 `insight-store.js`
- * （`readJson`：带 onReadError 回调）里各抄一份，备份失败时一处打日志、一处静默 —— 同一种损坏
- * 隔离必须同源，否则同一份坏文件在两个 store 里会被不同地处置。备份失败一律打日志：那是"现场没保住"
- * 的信号，静默会让下次写入覆盖唯一的取证材料。
+ * thisset criteria originallyin `store.js`（`loadJson`：withreaddiskCharscalculatenumberAndreadErrorcollectcombine）And `insight-store.js`
+ * （`readJson`：with onReadError Callback）Ineach copyonecopy，BackupFailtimeoneplacehitlog、oneplacesilent —— samekindlossbad
+ * separateawaymustsame origin，OtherwisesamebadFilesinTwo store InwillbyDifferentgroundplaceset。BackupFailonerulehitlog：thatis"presentfieldno keephold"
+ * Oftrustnumber，silentwillletdowntimesWritecoveruniqueOftakeprovematerial。
  *
- * @param {string} filePath - JSON 文件路径（绝对路径）。
- * @param {unknown} fallback - 文件缺失 / 读失败 / 解析失败时的返回值。
+ * @param {string} filePath - JSON Filespath（Absolutepath）。
+ * @param {unknown} fallback - Filesmissing / readFail / ParseFailtimeOfReturnValue。
  * @param {{ onReadError?: (err: NodeJS.ErrnoException) => void, onChars?: (chars: number) => void }} [hooks]
- *   `onReadError`：非 ENOENT 的读盘错误（调用方决定置只读 / 记集合）；`onChars`：成功读到的字符数（体积计量）。
- * @returns {unknown} 解析结果，或 fallback。
+ *   `onReadError`：non ENOENT OfreaddiskError（callsidedecidesetonlyread / recordcollectcombine）；`onChars`：SuccessreadtoOfCharsnumber（bodyaccumulatecalculateamount）。
+ * @returns {unknown} Parseresult，Or fallback。
  */
 export function readJsonFile(filePath, fallback, { onReadError, onChars } = {}) {
   let raw
@@ -111,24 +111,24 @@ export function readJsonFile(filePath, fallback, { onReadError, onChars } = {}) 
 }
 
 /**
- * 删除文件并对 Windows 的瞬时占用（EPERM/EBUSY/EACCES）重试。
+ * DeleteFilesandpair Windows Ofinstanttimeoccupyuse（EPERM/EBUSY/EACCES）Retry。
  *
- * 为什么需要：`unlinkSync` 和 `renameSync` 一样会被杀毒/索引器短暂占用。删除失败若被当成
- * "已经没了"，删除意图（`forget` / 索引清理）会被静默丢掉，下一次 load 时旧 shard 又会复活。
- * @param {string} file - 目标文件。
- * @throws 真实失败（ENOENT 之外且重试仍失败）时原样抛出。
+ * why need：`unlinkSync` and `renameSync` onesamplewillbyantivirus/Indexdeviceshorttempoccupyuse。DeleteFailifbywhenbecome
+ * "alreadyviano done"，Deleteintent（`forget` / IndexCleanup）willbysilentdiscarddrop，downOnce load timeold shard alsowillrepeatactive。
+ * @param {string} file - itemmarkFiles。
+ * @throws realFail（ENOENT outsideandRetrystillFail）timeoriginalsampleThrow。
  */
 export function unlinkWithRetry(file) {
   return retryTransient(() => unlinkSync(file))
 }
 
-/** 本机标识：锁的存活判定只在同机可信（跨机只能退回 mtime）。 */
+/** thismachinemarkrecognize：LockOfstoreactivejudgeonlyinsamemachinecantrust（crossmachineonlycanfall back mtime）。 */
 const LOCK_HOST = os.hostname()
 const LOCK_FILE = '.write.lock'
 let lockSeq = 0
 
 /**
- * 读锁文件（不存在/读失败返回 null）。旧格式是裸 pid，新格式是 JSON（pid + host + token），两种都要能读。
+ * readLockFiles（Not exist/readFailReturn null）。oldformatstyleisbare pid，newformatstyleis JSON（pid + host + token），twokindall mustcanread。
  * @param {string} file
  * @returns {null | { text: string, meta: { pid?: number, host?: string, token?: string }, ageMs: number }}
  */
@@ -141,7 +141,7 @@ function readLockState(file) {
       const parsed = JSON.parse(text)
       if (parsed && typeof parsed === 'object') meta = parsed
     } catch {
-      // 旧格式：裸 pid
+      // oldformatstyle：bare pid
     }
     if (!meta) meta = { pid: Number.parseInt(text.trim(), 10) }
     return { text, meta, ageMs }
@@ -151,8 +151,8 @@ function readLockState(file) {
 }
 
 /**
- * 进程启动时刻（Linux：`/proc/<pid>` 的 ctime）。其它平台读不到就返回 null。
- * 只用于识别 **pid 复用**：新进程的启动时刻晚于旧锁的 `at`，就是"锁确实死了"的硬证据。
+ * Processstarttimecarve（Linux：`/proc/<pid>` Of ctime）。itsitplatformreadnot reachthenReturn null。
+ * onlyUsed forrecognizeother **pid repeatuse**：newProcessOfstarttimecarvelateatoldLockOf `at`，thenis"Locksurerealdeaddone"Ofhardevidence。
  * @param {number} pid
  * @returns {number|null}
  */
@@ -164,7 +164,7 @@ function processStartMs(pid) {
   }
 }
 
-/** 进程是否还活着。EPERM = 存在但属于别人，按活着算。 */
+/** Processisnostillactivewearing。EPERM = existsbutbelong tootherperson，byactivewearingcalculate。 */
 function pidAlive(pid) {
   if (!Number.isInteger(pid) || pid <= 0) return false
   try {
@@ -175,14 +175,14 @@ function pidAlive(pid) {
   }
 }
 
-/** 时钟抖动 / NTP 校正的容差：`at` 早于开机时刻这么多才算"上次开机的残留"。 */
+/** timeclockshakemove / NTP checkpositiveOfcontaindiff：`at` earlyatopenmachinetimecarvethiswhatmultipleonlycalculate"uptimesopenmachineOfremnantkeep"。 */
 const BOOT_SLACK_MS = 60_000
-/** 锁自带的 `boot` 标记与本次开机相差多少才算换了启动（`os.uptime()` 的取值精度远小于它）。 */
+/** LockselfwithOf `boot` markrecordAndthistimesopenmachinemutualdiffmultiplefewonlycalculatereplacedonestart（`os.uptime()` OftakeValueprecisedegreefarsmallatit）。 */
 const BOOT_MATCH_TOLERANCE_MS = 10 * 60_000
 
 /**
- * 本次开机时刻（epoch ms）。`os.uptime()` 在 Windows / macOS 上也可用，而 `/proc` 只有 Linux——
- * 判"锁是上次开机留下的"不能依赖 `/proc`（Windows 上 `processStartMs()` 恒为 null）。
+ * thistimesopenmachinetimecarve（epoch ms）。`os.uptime()` in Windows / macOS upalsocanuse，and `/proc` only Linux——
+ * judge"LockisuptimesopenmachinekeepdownOf"cannotDependency `/proc`（Windows up `processStartMs()` constfor null）。
  * @returns {number}
  */
 function bootTimeMs() {
@@ -191,15 +191,15 @@ function bootTimeMs() {
 }
 
 /**
- * 锁是否可回收（stale）。判定顺序：跨开机残留 → 跨机/无 pid（只按 mtime）→ pid 已死 → pid 复用 →
- * 显式硬上限。**同机 + pid 活着**默认绝不回收（宁可等，也不能双写），只有三条硬证据能推翻它：
- * 锁写于上次开机之前、锁自带的 boot 标记与本次不符、持有时间超过 `maxHoldMs`。
+ * Lockisnocanrecycle（stale）。judgeorder：crossopenmachineremnantkeep → crossmachine/None pid（onlyby mtime）→ pid alreadydead → pid repeatuse →
+ * Explicitharduplimit。**samemachine + pid activewearing**Defaultabsolutenot recycle（rathercanwait，alsocannotdualwrite），onlythreeItemshardevidencecanpushflipit：
+ * Lockwriteatuptimesopenmachineofbefore、LockselfwithOf boot markrecordAndthistimesnot symbol、holdhavetimeexceed `maxHoldMs`。
  *
- * 前两条是为 Windows 补的：那里没有 `/proc`，`processStartMs()` 恒为 null，重启后 pid 极易被
- * 复用（系统服务拿到旧号），旧实现于是把残留锁当成"活锁"永久拒绝写入，且落盘失败默认静默。
+ * beforetwoItemsisfor Windows patchOf：thatInnone `/proc`，`processStartMs()` constfor null，Restartafter pid extremeeasyby
+ * repeatuse（systemServicegetoldnumber），old implementationthusputremnantkeepLockwhenbecome"activeLock"permanentrejectWrite，andwrite diskFailDefaultsilent。
  * @param {{meta: object, ageMs: number}} state
  * @param {{staleMs: number, hardLimit: number, maxHoldMs?: number}} opts
- *   `hardLimit` 是跨机/无 pid 的绝对兜底；`maxHoldMs` 是"同机活锁"的持有上限（0 = 不设上限）。
+ *   `hardLimit` iscrossmachine/None pid OfAbsolutefallback；`maxHoldMs` is"samemachineactiveLock"Ofholdhaveuplimit（0 = not setuplimit）。
  * @returns {boolean}
  */
 function lockIsStale(state, { staleMs, hardLimit, maxHoldMs = 0 }) {
@@ -207,51 +207,51 @@ function lockIsStale(state, { staleMs, hardLimit, maxHoldMs = 0 }) {
   const { meta, ageMs } = state
   const at = Date.parse(meta.at || '')
   const sameHost = !meta.host || meta.host === LOCK_HOST
-  // 跨机 / 旧格式没有 pid：只能按 mtime，hardLimit 是最后兜底。
-  // 这两条**必须**先返回：开机时刻的判断只对"本机写的锁"成立——网络盘上另一台机器持锁时，
-  // 它的 `at` 早于本机本次开机是常态，拿它当证据会抢掉一台真正在写的机器（原作者在此处
-  // 刻意选了"宁可等也不能双写"，这条不能被顺手扩到跨机）。
+  // crossmachine / oldformatstylenone pid：onlycanby mtime，hardLimit ismostafterfallback。
+  // thistwoItems**must**firstReturn：openmachinetimecarveOfjudgeonlypair"thismachinewriteOfLock"becomestand——NetworkdiskupotheroneplatformmachinedeviceholdLocktime，
+  // itOf `at` earlyatthismachinethistimesopenmachineisconstantstate，takeitwhenevidencewillgrabdroponeplatformtruepositiveinwriteOfmachinedevice（originalworkpersoninthisplace
+  // deliberatechoosedone"rathercanwaitalsocannotdualwrite"，thisItemscannotbysmoothmanualexpandtocrossmachine）。
   if (!sameHost || !Number.isInteger(meta.pid)) {
     return ageMs > staleMs || ageMs > hardLimit
   }
   const boot = bootTimeMs()
-  // 新锁带 uptime：重启后当前 uptime 会小于锁里记录的 uptime。这个判据不受墙钟步进影响。
+  // newLockwith uptime：Restartaftercurrent uptime willsmallatLockInrecordOf uptime。thiscriteriaunaffected bywallclockStepsintoaffect。
   if (Number.isFinite(meta.up)) {
     if (meta.up > os.uptime() + 5) return true
   } else {
-    // 旧锁没有 up：保留原来的墙钟判断（时钟被改时会误判，但旧格式本来就没有更强的证据）。
-    // 写于本机上一次开机之前：持有者早已随重启消失，无论 pid 是否存活都是残留。
+    // oldLocknone up：keepkeeporiginalcomeOfwallclockjudge（timeclockbychangetimewillerrorjudge，butoldformatstylethiscomethennonemorestrongOfevidence）。
+    // writeatthismachineupOnceopenmachineofbefore：holdhavepersonearlyalreadywithRestartinfolose，Nonediscuss pid isnostoreactiveallisremnantkeep。
     if (Number.isFinite(at) && at < boot - BOOT_SLACK_MS) return true
     if (Number.isFinite(meta.boot) && Math.abs(boot - meta.boot) > BOOT_MATCH_TOLERANCE_MS) return true
   }
   if (!pidAlive(meta.pid)) return true
-  // 活着：正常绝不回收；例外是 pid 被复用（新进程启动晚于旧锁）。
-  // 没有 `at` 的旧锁无法判断 → 信任存活，宁可等也不能双写。
+  // activewearing：normalabsolutenot recycle；exampleexternalis pid byrepeatuse（newProcessstartlateatoldLock）。
+  // none `at` OfoldLockNonemethodjudge → trusttaskstoreactive，rathercanwaitalsocannotdualwrite。
   const started = processStartMs(meta.pid)
   if (started !== null && Number.isFinite(at) && started > at + 5000) return true
-  // 同一次启动里 pid 也可能被别的进程复用（Windows 上无从从 pid 本身看出）：持有时间远超
-  // 一次同步写盘就不再当作"有人正在写"。**只在调用方显式给了上限时生效**（默认关闭，
-  // 保持"活锁绝不回收"的既有契约）。
+  // sameOncestartIn pid alsocancanbyotherOfProcessrepeatuse（Windows upNonefromfrom pid thisbodylookout）：holdhavetimefarexceed
+  // OnceSyncwritediskthennot againwhenwork"havepersonpositiveinwrite"。**onlyincallsideExplicitgivedoneuplimittimegenerateeffect**（DefaultClose，
+  // keephold"activeLockabsolutenot recycle"OfalreadyhaveContract）。
   if (maxHoldMs > 0 && ageMs > maxHoldMs) return true
   return false
 }
 
 /**
- * 落盘锁竞争后的有限次重试间隔（两个 store 共用一份）：累计 20.6s，必须盖过 `acquireDirLock()`
- * 的 `staleMs` 默认值 10s——跨机残留锁要等它过期才可能被回收，表比它短就会在锁还在时用尽次数。
- * 单次重试的等锁上限另算 2s，所以真实覆盖窗口是 20.6s + 5×2s。
+ * write diskLockcompeteafterOflimitedtimesRetryintervalseparate（Two store sharedonecopy）：tiredcalculate 20.6s，mustcoverpass `acquireDirLock()`
+ * Of `staleMs` DefaultValue 10s——crossmachineremnantkeepLockneedwaititpassphaseonlycancanbyrecycle，TablecompareitshortthenwillinLockstillintimeuseexhausttimesnumber。
+ * SingletimesRetryOfwaitLockuplimitothercalculate 2s，placewithrealcoverwindowportis 20.6s + 5×2s。
  */
 export const LOCK_RETRY_DELAYS = Object.freeze([100, 500, 2000, 6000, 12000])
 
 /**
- * 目录级写锁（跨进程）：`.write.lock` 内容 `{pid, host, token, at}`，**释放要校验 token**，
- * 绝不 unlink 别人的锁；拿不到锁返回 null（调用方必须把这次写当成失败，而不是"等会儿会写"）。
- * `ensureDir: false` 只跳过预防性 mkdir（9p/NTFS ~4ms），ENOENT 时仍补建重试一次，否则外部删除会变成永久写失败。
- * @param {string} dir 目标目录（不存在则创建）
+ * directorylevelwriteLock（crossProcess）：`.write.lock` innercontain `{pid, host, token, at}`，**releaseputneedValidate token**，
+ * absolutenot  unlink otherpersonOfLock；takenot reachLockReturn null（callsidemustputthistimeswritewhenbecomeFail，andnot"waitwillchildwillwrite"）。
+ * `ensureDir: false` onlyskippassprepreventproperty mkdir（9p/NTFS ~4ms），ENOENT timestillpatchbuildRetryOnce，OtherwiseexternalpartDeletewillchangebecomepermanentwriteFail。
+ * @param {string} dir itemmarkdirectory（Not existruleCreate）
  * @param {{timeoutMs?: number, staleMs?: number, hardStaleMs?: number, maxHoldMs?: number, ensureDir?: boolean}} [opts]
- *   `maxHoldMs` 是"同机 + pid 存活"的持有上限（毫秒，0 = 不设）：给写路径用，避免同一次启动内
- *   pid 被别的进程复用后残留锁永远挡住写入（Windows 上无法从 pid 本身识破复用）。
- * @returns {null | (() => void)} 释放函数；拿不到锁返回 null
+ *   `maxHoldMs` is"samemachine + pid storeactive"Ofholdhaveuplimit（mssecond，0 = not set）：givewritepathuse，avoidsameOncestartinner
+ *   pid byotherOfProcessrepeatuseafterremnantkeepLockforeverblockWrite（Windows upNonemethodfrom pid thisbodyrecognizebreakrepeatuse）。
+ * @returns {null | (() => void)} releaseputfuncnumber；takenot reachLockReturn null
  */
 export function acquireDirLock(dir, { timeoutMs = 2000, staleMs = 10000, hardStaleMs = 0, maxHoldMs = 0, ensureDir = true } = {}) {
   if (ensureDir) {
@@ -269,9 +269,9 @@ export function acquireDirLock(dir, { timeoutMs = 2000, staleMs = 10000, hardSta
     host: LOCK_HOST,
     token,
     at: new Date().toISOString(),
-    // 本次开机时刻：跨重启的残留锁靠它识破（Windows 没有 /proc，pid 存活不足以证明持有者还在）。
+    // thistimesopenmachinetimecarve：crossRestartOfremnantkeepLockrelyitrecognizebreak（Windows none /proc，pid storeactivenot sufficientwithproveclearholdhavepersonstillin）。
     boot: bootTimeMs(),
-    // 开机至今的秒数：墙钟被改也不变，比 `boot` 更可靠；新锁用它判重启。
+    // openmachinetotodayOfsecondnumber：wallclockbychangealsounchanged，compare `boot` morecanrely；newLockuseitjudgeRestart。
     up: os.uptime(),
   })
   const deadline = Date.now() + timeoutMs
@@ -288,7 +288,7 @@ export function acquireDirLock(dir, { timeoutMs = 2000, staleMs = 10000, hardSta
       return () => releaseDirLock(file, token)
     } catch (err) {
       if (err?.code === 'ENOENT' && !recoveredDir) {
-        // 目录在 load 之后被外部删掉：只恢复一次，避免目录不可写时死循环。
+        // directoryin load afterbyexternalpartdeletedrop：onlyRestoreOnce，avoiddirectorynot canwritetimedeadloop。
         recoveredDir = true
         try {
           mkdirSync(dir, { recursive: true })
@@ -300,20 +300,20 @@ export function acquireDirLock(dir, { timeoutMs = 2000, staleMs = 10000, hardSta
       if (err?.code !== 'EEXIST') return null
       const state = readLockState(file)
       if (!state) {
-        // 锁文件在、但读不出来（EACCES / 同名目录）：按 deadline 放弃，不忙等。
+        // LockFilesin、butreadnot outcome（EACCES / samenamedirectory）：by deadline putdiscard，not busywait。
         if (Date.now() >= deadline) return null
         Atomics.wait(sleeper, 0, 0, 10)
         continue
       }
       if (lockIsStale(state, { staleMs, hardLimit, maxHoldMs })) {
-        // 只删"刚刚读到的那个内容"：两次读之间锁可能已被别人抢到并重写。
-        // 回收失败（只读目录、Windows 杀毒/索引器长期占用）不能无条件 continue：那会变成
-        // 无 deadline、无等待的同步自旋，timeoutMs 被完全忽略，save()/commit()/退出 flush 卡死。
+        // onlydelete"justjustreadtoOfthatitemsinnercontain"：twotimesreadofintervalLockcancanalreadybyotherpersongrabtoandrepeatwrite。
+        // recycleFail（onlyreaddirectory、Windows antivirus/Indexdevicelongphaseoccupyuse）cannotNoneCondition continue：that timechangebecome
+        // None deadline、NonewaitwaitOfSyncselfspin，timeoutMs byfullyignore，save()/commit()/exit flush carddead。
         if (Date.now() >= deadline) return null
         try {
           if (readFileSync(file, 'utf8') === state.text) unlinkWithRetry(file)
         } catch {
-          // 已被别处回收，或杀毒瞬时占用；下一轮继续判定
+          // alreadybyotherplacerecycle，Orantivirusinstanttimeoccupyuse；downoneroundcontinuejudge
         }
         Atomics.wait(sleeper, 0, 0, 10)
         continue
@@ -325,7 +325,7 @@ export function acquireDirLock(dir, { timeoutMs = 2000, staleMs = 10000, hardSta
 }
 
 /**
- * 释放锁：内容还是自己的 token 才删，旧格式（裸 pid）只在自己 pid 匹配时删——第二道闸。
+ * releaseputLock：innercontainstillisselfOf token onlydelete，oldformatstyle（bare pid）onlyinself pid Matchtimedelete——nthtwowaygate。
  * @param {string} file
  * @param {string} token
  */
@@ -337,17 +337,17 @@ function releaseDirLock(file, token) {
       const parsed = JSON.parse(text)
       if (parsed && typeof parsed === 'object') meta = parsed
     } catch {
-      // 旧格式
+      // oldformatstyle
     }
     if (meta && typeof meta.token === 'string') {
       if (meta.token !== token) return
     } else if (text.trim() !== String(process.pid)) {
       return
     }
-    // 释放失败不能静默：锁文件还在、pid 又是自己，下一次 acquire 会把自己当成活锁
-    // （同机 pid 存活默认不回收，save 的 maxHoldMs 是 10 分钟），后续写入会被堵住。
-    // 先对 Windows 的 EPERM/EBUSY 做瞬时重试；仍删不掉就把内容改成 pid 0（死进程），
-    // 下一次 acquire 能立即判 stale，而不是等 10 分钟。
+    // releaseputFailcannotsilent：LockFilesstillin、pid alsoisself，downOnce acquire willputselfwhenbecomeactiveLock
+    // （samemachine pid storeactiveDefaultnot recycle，save Of maxHoldMs is 10 divideclock），aftercontinueWritewillbyblockhold。
+    // firstpair Windows Of EPERM/EBUSY doinstanttimeRetry；stilldeletenot dropthenputinnercontainchangebecome pid 0（deadProcess），
+    // downOnce acquire canstandimmediatelyjudge stale，andnotwait 10 divideclock。
     try {
       unlinkWithRetry(file)
     } catch {
@@ -359,16 +359,16 @@ function releaseDirLock(file, token) {
           at: new Date().toISOString(),
         }))
       } catch {
-        // 连覆盖也失败：只能等 staleMs 兜底，不能因此抛给调用方
+        // connectcoveralsoFail：onlycanwait staleMs fallback，cannotthereforethrowgivecallside
       }
     }
   } catch {
-    // 已被回收或目录不可写：不影响调用方
+    // alreadybyrecycleOrdirectorynot canwrite：not affectcallside
   }
 }
 
 /**
- * 读锁状态（诊断/测试用）：谁持有、多久了、是否会被当成 stale。
+ * readLockState（diagnose/Testuse）：whoholdhave、multiplelongdone、isnowillbywhenbecome stale。
  * @param {string} dir
  * @param {{staleMs?: number, hardStaleMs?: number, maxHoldMs?: number}} [opts]
  * @returns {null | { pid: number|undefined, host: string|undefined, token: string|undefined, ageMs: number, stale: boolean }}
@@ -413,9 +413,9 @@ export function assertReadableFile(filePath, maxFileSizeMb) {
 const WINDOWS_ABSOLUTE_PATH = /^[A-Za-z]:[\\/]/
 
 /**
- * 校验索引根目录：必须存在且是目录，写盘前拒绝。Linux/macOS 上传入 `D:\project\foo` 会被
- * 解析成 `<cwd>/D:\project\foo`，并被 mkdirSync 真的建出来。
- * `requested` 只用于在报错里点明"这看起来是 Windows 路径"。
+ * ValidateIndexrootdirectory：mustexistsandisdirectory，writediskbeforereject。Linux/macOS Uploadenter `D:\project\foo` willby
+ * Parsebecome `<cwd>/D:\project\foo`，andby mkdirSync trueOfbuildoutcome。
+ * `requested` onlyUsed forinerrorInpointclear"thislookstartcomeis Windows path"。
  */
 export function assertIndexRoot(root, requested = root) {
   let stats
@@ -443,9 +443,9 @@ export async function sha256OfFile(filePath) {
 }
 
 /**
- * 单次同步读：同一 buffer 同时供内容哈希与正文解码使用，替代二次读盘。逐文件 `async readFile`
- * 的线程池往返是批量索引的主要开销（实测 2000 文件 260ms → 单次同步读 ~6ms）；
- * 未变更文件无需解码。
+ * SingletimesSyncread：same buffer sametimeprovideinnercontainhashAndbodyDecodemakeuse，replacegenerationtwotimesreaddisk。perFiles `async readFile`
+ * OfThreadpooltowardsreturnisbatchIndexOfmainneedopeneliminate（Measured 2000 Files 260ms → SingletimesSyncread ~6ms）；
+ * notchangemoreFilesNoneneedDecode。
  */
 export function readFileForIndex(filePath) {
   const buffer = readFileSync(filePath)
@@ -453,14 +453,14 @@ export function readFileForIndex(filePath) {
 }
 
 export async function readTextFile(filePath, maxBytes = 2 * 1024 * 1024) {
-  // 先 stat 再读：上限的意义是"别把整个文件读进内存"。先读后判会把 127 MB 拉进 RSS 再抛错，
-  // 而 watch/lazy 每轮重试会让它反复发生。
+  // first stat againread：uplimitOfmeaningis"otherputwholeitemsFilesreadintoMemory"。firstreadafterjudgewillput 127 MB pullinto RSS againthrow error，
+  // and watch/lazy eachroundRetrywillletitreverserepeatsendgenerate。
   if (Number.isFinite(maxBytes)) {
     let size = 0
     try {
       size = statSync(filePath).size
     } catch {
-      size = 0 // 交给下面的 readFile 报真实错误（不存在 / 无权限）
+      size = 0 // pass to below readFile report real error（not exist / no permission）
     }
     if (size > maxBytes) {
       throw new Error(`File too large to index as text (${(size / 1024 / 1024).toFixed(1)} MB)`)
@@ -468,14 +468,14 @@ export async function readTextFile(filePath, maxBytes = 2 * 1024 * 1024) {
   }
   const buf = await readFile(filePath)
   if (buf.length > maxBytes) {
-    // stat 与 read 之间文件被改大：兜底再判一次
+    // stat And read ofintervalFilesbychangelarge：fallbackagainjudgeOnce
     throw new Error(`File too large to index as text (${(buf.length / 1024 / 1024).toFixed(1)} MB)`)
   }
   return buf.toString('utf8')
 }
 
-// 逐目录名排除。除构建产物外，收了 macOS/Homebrew 的巨型噪音目录（家目录 `Library`/`Applications`、
-// `/opt/homebrew` 下的 `Cellar`/`Caskroom`/`Frameworks`），它们是吃满内存的那批（issue #5）。
+// perdirectorynameexclude。exceptBuildartifactexternal，receivedone macOS/Homebrew Ofhugetypenoisedirectory（homedirectory `Library`/`Applications`、
+// `/opt/homebrew` downOf `Cellar`/`Caskroom`/`Frameworks`），itpluraliseatfullMemoryOfthatbatch（issue #5）。
 const DEFAULT_IGNORE = new Set([
   '.git', 'node_modules', 'dist', 'build', '.next', 'venv', '.venv',
   '__pycache__', '.idea', '.vscode', '.dsh-project-memory', '.cache',
@@ -484,13 +484,13 @@ const DEFAULT_IGNORE = new Set([
   'Pods', 'bower_components', 'jspm_packages', 'logs',
 ])
 
-/** 项目相对路径是否落在默认忽略目录下；只查目录段（根下的 `build` 文件仍收）。 */
+/** itemitemmutualpairpathisnofallinDefaultignoredirectorydown；onlyquerydirectorysegment（rootdownOf `build` Filesstillreceive）。 */
 export function isDefaultIgnoredRel(rel) {
   const segs = String(rel || '').split(/[\\/]/)
   return segs.slice(0, -1).some((seg) => DEFAULT_IGNORE.has(seg))
 }
 
-/** git 清单可疑为空 / git 不可用：每个根只告警一次。 */
+/** git clearSinglecandoubtforempty / git not canuse：eachrootonlyalertOnce。 */
 const warnedGitListing = new Set()
 
 function warnGitListing(root, message) {
@@ -499,11 +499,11 @@ function warnGitListing(root, message) {
   console.error(`[dsh-project-memory] ${message}`)
 }
 
-/** 单次扫描的默认上限。0 / 负数 / 非数字 = 不限制。 */
+/** SingletimesScanOfDefaultuplimit。0 / negative / nonnumberchar = not limitsystem。 */
 export const DEFAULT_SCAN_FILES = 20000
 export const DEFAULT_SCAN_DEPTH = 12
 
-/** 从 config 解析扫描上限：0 / 负数 / 非数值一律回落到出厂值，上限只能放宽不能取消。 */
+/** from config ParseScanuplimit：0 / negative / nonnumberValueonerulereturnfalltooutfactoryValue，uplimitonlycanputwidecannotCancel。 */
 export function scanLimits(config) {
   const files = Number(config?.maxScanFiles)
   const depth = Number(config?.maxScanDepth)
@@ -514,23 +514,23 @@ export function scanLimits(config) {
 }
 
 /**
- * 遍历目录，返回 `{ files, truncated, capped, skipped, unreadable }`。
- * `truncated` 必须分开报告两个来源：`capped`（撞到 maxFiles/maxDepth）与 `unreadable`
- * （某目录 readdirSync 失败）。读不到 ≠ 不存在：不置 truncated，调用方会把未见到的文件当
- * "已删除"清掉（派生索引静默丢失）；后者也绝不能拿本轮未见到的文件去删旧条目。
+ * timeshistorydirectory，Return `{ files, truncated, capped, skipped, unreadable }`。
+ * `truncated` mustdivideopenreportTwoSource：`capped`（collisionto maxFiles/maxDepth）And `unreadable`
+ * （certaindirectory readdirSync Fail）。readnot reach ≠ Not exist：not set truncated，callsidewillputnotSeetoOfFileswhen
+ * "alreadyDelete"cleardrop（deriveIndexsilentdiscardlose）；latteralsoabsolutecannottakethisroundnotSeetoOfFilesgodeleteoldItemsitem。
  */
 
 /**
- * 一个目录是否**自带 store**。判据用 `format.json`：走过一次 `save()` 的 store 必有它，
- * 误建/刚建的空 `.dsh-project-memory` 没有——那种不能作为跳过的依据，否则内容两头都没了。
+ * onedirectoryisno**selfwith store**。criteriause `format.json`：gopassOnce `save()` Of store musthaveit，
+ * errorbuild/justbuildOfempty `.dsh-project-memory` none——thatkindcannotasskippassOfbasis，Otherwiseinnercontaintwoheadallno done。
  */
 export function hasOwnStore(dir, memoryDirName) {
   return existsSync(path.join(dir, memoryDirName, 'format.json'))
 }
 
 /**
- * 列出 `root` 下**自带 store** 的子目录（有独立索引）。用于查询未命中时给模型指路：
- * BFS、限深 3 层、最多列 8 个、最多看 300 个目录，且不往已知的子根里下探。
+ * Columnout `root` down**selfwith store** Ofitemdirectory（haveindependentIndex）。Used forQuerynothittimegiveModelpointpath：
+ * BFS、limitdeep 3 layer、mostmultipleColumn 8 items、mostmultiplelook 300 itemsdirectory，andnot towardsalreadyknowOfitemrootIndownprobe。
  */
 export function nestedStoreRoots(root, memoryDirName, { maxDepth = 3, maxEntries = 8, maxVisited = 300 } = {}) {
   const found = []
@@ -552,7 +552,7 @@ export function nestedStoreRoots(root, memoryDirName, { maxDepth = 3, maxEntries
       const full = path.join(dir, entry.name)
       if (hasOwnStore(full, memoryDirName)) {
         found.push(full)
-        continue // 已知的子根不再往里下探
+        continue // known subroots no longer probe deeper
       }
       if (depth + 1 <= maxDepth) queue.push([full, depth + 1])
     }
@@ -564,10 +564,10 @@ export function walkDir(root, opts = {}) {
   const ignoreNames = opts.ignoreNames || DEFAULT_IGNORE
   const maxFiles = Number.isFinite(opts.maxFiles) && opts.maxFiles > 0 ? opts.maxFiles : Infinity
   const maxDepth = Number.isFinite(opts.maxDepth) && opts.maxDepth > 0 ? opts.maxDepth : Infinity
-  // 传 memoryDir 名即开启「嵌套根不重复索引」，与 findProjectRoot 对子树返回子根的规则一致；
-  // 否则父 store 会把子项目内容再存一份（实测 9075/9081 个文件是重复副本）。
+  // pass memoryDir nameimmediatelyopenstart「embedsetrootnot repeatrepeatIndex」，And findProjectRoot pairitemtreeReturnitemrootOfRuleConsistent；
+  // Otherwiseparent store willputsub-itemiteminnercontainagainstoreonecopy（Measured 9075/9081 itemsFilesisrepeatrepeatdeputythis）。
   const nestedStoreName = opts.nestedStoreName || null
-  // `roots.exclude` 是子树级前缀匹配：命中的目录整棵剪掉，命中的文件直接不收。
+  // `roots.exclude` isitemtreelevelprefixMatch：hitOfdirectorywholetreecutdrop，hitOfFilesdirectlynot receive。
   const policy = resolveRootPolicy(opts.policy || opts.config)
   const out = []
   const skipped = []
@@ -582,14 +582,14 @@ export function walkDir(root, opts = {}) {
     try {
       entries = readdirSync(dir, { withFileTypes: true })
     } catch {
-      // 读不到 ≠ 不存在：置 unreadable/truncated 让调用方跳过清理，否则这片子树被当"已删除"。
+      // readnot reach ≠ Not exist：set unreadable/truncated letcallsideskippassCleanup，Otherwisethissliceitemtreebywhen"alreadyDelete"。
       unreadable.push(dir)
       truncated = true
       continue
     }
     for (const entry of entries) {
-      // 隐藏路径一律不进语料（与 listProjectFiles 的 git 分支同一口径）：配置/状态/密钥
-      // （`.env`、`.ssh`）默认落在点文件里；作者真要索引就显式 `index_doc`。
+      // hidepathonerulenot intocorpus（And listProjectFiles Of git Branchsameportpath）：Config/State/Key
+      // （`.env`、`.ssh`）DefaultfallinpointFilesIn；workpersontrueneedIndexthenExplicit `index_doc`。
       if (entry.name.startsWith('.')) continue
       const full = path.join(dir, entry.name)
       if (entry.isDirectory()) {
@@ -625,10 +625,10 @@ export function walkDir(root, opts = {}) {
 }
 
 /**
- * git 工作区文件（已跟踪 + 未跟踪且未被忽略）；git 不可用/不是仓库时返回 null。
- * `--exclude-standard` 让嵌套 `.gitignore` 也生效。
- * @param {string} root 项目根
- * @returns {string[]|null} 仓库相对路径（`/` 分隔）
+ * git workzoneFiles（alreadyfollowtrace + notfollowtraceandnotbyignore）；git not canuse/notrepoLibrarytimeReturn null。
+ * `--exclude-standard` letembedset `.gitIgnore` alsogenerateeffect。
+ * @param {string} root project root
+ * @returns {string[]|null} repoLibrarymutualpairpath（`/` divideseparate）
  */
 function gitListedFiles(root) {
   try {
@@ -636,7 +636,7 @@ function gitListedFiles(root) {
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
       stdio: ['ignore', 'pipe', 'ignore'],
-      // GUI 宿主（Electron 打包的 dsh）从 Windows 起子进程时，不隐藏就会闪一个控制台窗口。
+      // GUI Host（Electron hitPackageOf dsh）from Windows startitemProcesstime，not hidethenwillflashonecontrolplatformwindowport。
       windowsHide: true,
     })
     return out.split('\0').filter(Boolean)
@@ -645,7 +645,7 @@ function gitListedFiles(root) {
   }
 }
 
-/** git 清单里所有“自带 store 的祖先目录”（相对路径）；不再受 nestedStoreRoots 的深度/300 目录预算限制。 */
+/** git clearSingleInall“selfwith store Ofancestorfirstdirectory”（mutualpairpath）；not againreceive nestedStoreRoots Ofdeepdegree/300 directorybudgetlimitsystem。 */
 function nestedStoreDirsFor(root, rels, memoryDirName) {
   const found = new Set()
   const checked = new Map()
@@ -667,10 +667,10 @@ function nestedStoreDirsFor(root, rels, memoryDirName) {
 }
 
 /**
- * 项目文件清单：git 仓库走 `git ls-files`（尊重 `.gitignore`），非 git 目录回退 {@link walkDir}；
- * 返回形状与 walkDir 一致，调用方无需分支。
- * @param {string} root 项目根
- * @param {object} [opts] 同 walkDir，另加 `gitAware: false` 强制走 walkDir
+ * itemitemFilesclearSingle：git repoLibrarygo `git ls-files`（respectrepeat `.gitIgnore`），non git directoryreturnreturn {@link walkDir}；
+ * ReturnshapeAnd walkDir Consistent，callsideNoneneedBranch。
+ * @param {string} root project root
+ * @param {object} [opts] same walkDir，otheradd `gitAware: false` forcego walkDir
  * @returns {{files: string[], truncated: boolean, capped: boolean, skipped: string[], unreadable: string[]}}
  */
 export function listProjectFiles(root, opts = {}) {
@@ -678,14 +678,14 @@ export function listProjectFiles(root, opts = {}) {
   const listed = opts.gitAware === false ? null : gitListedFiles(root)
   const workTree = findGitWorkTree(root)
   if (listed === null) {
-    // `gitAware: false` 是调用方**要求**走 walk（测试 / 非 git 语义），不是 git 失败：两者后果相同
-    // （本轮不应用 .gitignore，按 truncated 抑制清理），但只有真失败才该刷告警。
+    // `gitAware: false` iscallside**require**go walk（Test / non git semantic），not git Fail：twopersonafterresultmutualsame
+    // （thisroundnot shoulduse .gitIgnore，by truncated suppresssystemCleanup），butonlytrueFailonlythatbrushalert。
     if (workTree && opts.gitAware !== false) {
       warnGitListing(root, `${root}: git could not list the work tree (${workTree}); .gitignore is not applied this pass and deletions are suppressed`)
     }
     return workTree ? { ...walkDir(root, opts), truncated: true } : walkDir(root, opts)
   }
-  // 祖先仓的 .gitignore 可能把整棵子树全忽略：空清单不等于“文件都被删了”，不能触发 unseen 清理。
+  // ancestorfirstrepoOf .gitIgnore cancanputwholetreeitemtreefullignore：emptyclearSinglenot waitat“Filesallbydeletedone”，cannotTrigger unseen Cleanup。
   if (listed.length === 0 && workTree && path.resolve(workTree) !== path.resolve(root) && opts.maxFiles !== 0) {
     warnGitListing(root, `${root}: git listed no files but a parent work tree exists (${workTree}); .gitignore may hide everything — deletions suppressed`)
     return { files: [], truncated: true, capped: false, skipped: [], unreadable: [] }
@@ -701,20 +701,20 @@ export function listProjectFiles(root, opts = {}) {
     const rel = String(raw).split(path.sep).join('/')
     if (!rel) continue
     const segs = rel.split('/')
-    // 与 walkDir 同一口径：隐藏路径（任一段以 `.` 开头）与内置忽略名单都不进语料。
-    // 两份清单必须一致，否则同一棵树在 `git init` 前后索引内容会变；隐藏路径默认是
-    // 配置/状态/密钥（`.env`、`.ssh`），非 git 目录没有"被跟踪=作者同意"这层信号。
-    // 真要索引某个隐藏文件，走显式 `index_doc`（它不受扫描清单限制）。
+    // And walkDir sameportpath：hidepath（taskonesegmentwith `.` openhead）AndinnersetignorenameSingleallnot intocorpus。
+    // twoclear copySinglemustConsistent，Otherwisesametreetreein `git init` beforeafterIndexinnercontainwillchange；hidepathDefaultis
+    // Config/State/Key（`.env`、`.ssh`），non git directorynone"byfollowtrace=workpersonsameintent"thislayertrustnumber。
+    // trueneedIndexcertainitemshideFiles，goExplicit `index_doc`（itunaffected byScanclearSinglelimitsystem）。
     if (segs.some((s) => s.startsWith('.'))) continue
-    // 与 walkDir 同口径：`DEFAULT_IGNORE` 只作用于**目录段**，根目录下一个叫 `build`
-    // 的普通文件仍然要收（此前对文件名也判，`git init` 前后语料会变）。
+    // And walkDir sameportpath：`DEFAULT_IGNORE` onlyworkUsed for**directorysegment**，rootdirectorydownonecall `build`
+    // OfnormalFilesstillthenneedreceive（PreviouslypairFilesnamealsojudge，`git init` beforeaftercorpuswillchange）。
     if (isDefaultIgnoredRel(rel)) continue
     const abs = path.join(root, rel)
-    // 与 walkDir 同一判据：exclude 是子树级前缀。必须在 maxDepth 之前——被排除文件不该把
-    // 扫描标成 truncated（否则本轮不清理"未见到的旧条目"）。
+    // And walkDir samecriteria：exclude isitemtreelevelprefix。mustin maxDepth ofbefore——byexcludeFilesnot thatput
+    // Scanmarkbecome truncated（Otherwisethisroundnot Cleanup"notSeetoOfoldItemsitem"）。
     if (excludedEntryForAbs(abs, policy)) continue
-    // 文件的“目录深度”是 segs.length - 1；walkDir 的 maxDepth 也按目录层数计，
-    // 此前用 segs.length 会让 git 分支少收浅一层，并在同一棵树上报不同的 capped。
+    // FilesOf“directorydeepdegree”is segs.length - 1；walkDir Of maxDepth alsobydirectorylayernumbercalculate，
+    // Previouslyuse segs.length willlet git Branchfewreceiveshallowonelayer，andinsametreetreeupreportDifferentOf capped。
     if (segs.length - 1 > maxDepth) {
       capped = true
       continue
@@ -745,7 +745,7 @@ export function listProjectFiles(root, opts = {}) {
   return { files, truncated: capped, capped, skipped: [...skipped].sort(), unreadable: [] }
 }
 
-/** 向上找最近的 .git（目录或 worktree 文件）；纯 fs，非 git 根不 spawn。 */
+/** towardupfindrecentOf .git（directoryOr worktree Files）；pure fs，non git rootnot  spawn。 */
 function findGitWorkTree(dir) {
   if (typeof dir !== 'string' || !dir) return null
   let cur
@@ -762,7 +762,7 @@ function findGitWorkTree(dir) {
   }
 }
 
-/** 单个文件是否被 git 忽略（仅 git 仓库；非 git 目录返回 false）。 */
+/** SingleitemsFilesisnoby git ignore（only git repoLibrary；non git directoryReturn false）。 */
 export function isGitIgnored(root, filePath) {
   if (!root || !filePath || !findGitWorkTree(root)) return false
   try {
@@ -777,26 +777,26 @@ export function isGitIgnored(root, filePath) {
 }
 
 /**
- * 批量版 `isGitIgnored`：一次 `git check-ignore --stdin` 判定一批相对路径。
- * 逐个判定的成本几乎全在**起进程**上（9p 实测 30ms/次、ext4 2.7ms/次，Windows 上更高），
- * 一次懒索引 flush 里往往十几个文件，必须并成一次。
+ * batchversion `isGitIgnored`：Once `git check-Ignore --stdin` judgeonebatchmutualpairpath。
+ * peritemsjudgeOfbecomethisfewalmostfullin**startProcess**up（9p Measured 30ms/times、ext4 2.7ms/times，Windows upmorehigh），
+ * OncelazyIndex flush IntowardstowardstenfewitemsFiles，mustandbecomeOnce。
  *
- * @param {string} root 项目根
- * @param {string[]} rels 项目相对路径（`relativePath()` 的形状，`/` 分隔）
- * @returns {Set<string>} 被忽略的那些 rel（原样返回，便于与调用方的 rel 对齐）
+ * @param {string} root project root
+ * @param {string[]} rels itemitemmutualpairpath（`relativePath()` Ofshape，`/` divideseparate）
+ * @returns {Set<string>} byignoreOfthatsome rel（originalsampleReturn，facilitateAndcallsideOf rel pairaligned）
  */
 export function isGitIgnoredBatch(root, rels) {
   const ignored = new Set()
   if (!root || !rels || rels.length === 0) return ignored
-  // 只判 `.git` 在不在：项目根可能是仓库的子目录（`.gitignore` 在父仓），此时
-  // `git -C root` 会向上找仓库；先做纯 fs 的向上查找，避免非 git 目录每批起一个进程。
+  // onlyjudge `.git` innot in：project rootmayberepoLibraryOfitemdirectory（`.gitIgnore` inparentrepo），thistime
+  // `git -C root` willtowardupfindrepoLibrary；firstdopure fs OftowardupFind，avoidnon git directoryper batchstartoneProcess。
   if (!findGitWorkTree(root)) return ignored
   if (rels.length === 1) {
     if (isGitIgnored(root, path.join(root, rels[0]))) ignored.add(rels[0])
     return ignored
   }
   try {
-    // `-z` 让输入输出都以 NUL 分隔：文件名里带换行/空格也不会错位。
+    // `-z` letioenteriooutallwith NUL divideseparate：FilesnameInwithreplaceRow/spaceneitherwillerrorpos。
     const out = execFileSync('git', ['-C', root, 'check-ignore', '--stdin', '-z'], {
       input: rels.join('\0') + '\0',
       windowsHide: true,
@@ -806,9 +806,9 @@ export function isGitIgnoredBatch(root, rels) {
     for (const p of String(out).split('\0')) if (p) ignored.add(p)
     return ignored
   } catch (err) {
-    // status 1 = 正常：一条都没被忽略（check-ignore 用退出码表达"有/没有"）。
+    // status 1 = normal：oneItemsallno byignore（check-Ignore useexitcodeTablereach"have/none"）。
     if (err?.status === 1) return ignored
-    // 其它失败（老 git 不支持 --stdin、输入过长、非仓目录）：退回逐条判定，语义不变，只是慢。
+    // itsitFail（old git not support --stdin、ioenterpasslong、nonrepodirectory）：fall backperItemsjudge，semanticunchanged，onlyisslow。
     for (const rel of rels) if (isGitIgnored(root, path.join(root, rel))) ignored.add(rel)
     return ignored
   }
@@ -840,10 +840,10 @@ export function relativePath(root, filePath) {
 }
 
 /**
- * 路径里是否有以 `.` 开头的段（与扫描口径一致）：隐藏路径默认是配置/状态/密钥，
- * 不进入自动索引面（显式 `index_doc` 仍可索引）。按 `/` 切分后逐段判断，
- * 因此 `.env`、`.github/x.md`、`src/.cache/y.js` 都算隐藏。
- * @param {string} relOrAbs 项目相对或绝对路径
+ * pathInisnohavewith `.` openheadOfsegment（AndScanportpathConsistent）：hidepathDefaultisConfig/State/Key，
+ * not intoenterselfmoveIndexsurface（Explicit `index_doc` stillcanIndex）。by `/` cutdivideafterpersegmentjudge，
+ * therefore `.env`、`.github/x.md`、`src/.cache/y.js` allcalculatehide。
+ * @param {string} relOrAbs itemitemmutualpairOrAbsolutepath
  * @returns {boolean}
  */
 export function isHiddenPath(relOrAbs) {
@@ -851,12 +851,12 @@ export function isHiddenPath(relOrAbs) {
 }
 
 /**
- * `insight.files` 的写入期归一：schema 承诺「项目相对路径」，不校验就会让项目外绝对路径原样落盘。
- * 规则：反斜杠 → `/`、去掉 `./`、去重；项目内绝对路径转相对；其余（项目外绝对、
- * `..` 逃出根、无根时无法判定）**丢弃**并回报，调用方负责把丢弃数量说出来。
- * @param {unknown} files - 原始 files（工具参数 / 编辑表单）。
- * @param {string} root - 目标项目根（`save_lesson` 的 root 参数即权威）。
- * @returns {{files: string[], dropped: string[]}} 归一后的相对路径，以及被丢弃的原值。
+ * `insight.files` OfWritephasereturnone：schema promise「itemitemmutualpairpath」，not Validatethenwillletoutside projectAbsolutepathoriginalsamplewrite disk。
+ * Rule：reverseslash → `/`、godrop `./`、dedup；itemiteminnerAbsolutepathturnmutualpair；remaining（outside projectAbsolute、
+ * `..` escape root、NoneroottimeNonemethodjudge）**discard**andreport，callsideResponsibleputdiscardnumberamountsayoutcome。
+ * @param {unknown} files - originalbegin files（ToolParameter / editTableSingle）。
+ * @param {string} root - itemmarkproject root（`save_lesson` Of root Parameterimmediatelyweightprestige）。
+ * @returns {{files: string[], dropped: string[]}} returnoneafterOfmutualpairpath，AndbydiscardOforiginalValue。
  */
 export function normalizeCitationFiles(files, root) {
   const kept = []
@@ -867,9 +867,9 @@ export function normalizeCitationFiles(files, root) {
     const value = raw.trim().replace(/\\/g, '/')
     if (!value) continue
     const looksAbsolute = value.startsWith('/') || /^[A-Za-z]:\//.test(value)
-    // Windows 盘符路径在 POSIX 上 `path.isAbsolute()` 是 false：不能把它当项目内相对路径
-    // 落成 `C:/...`（那会生成一个永远不存在的引用）。真正的 POSIX 绝对路径仍走下面的
-    // base/relative 判定，项目外的照常丢弃。
+    // Windows disksymbolpathin POSIX up `path.isAbsolute()` is false：cannotputitwhenitemiteminnermutualpairpath
+    // fallbecome `C:/...`（that timegeneratebecomeoneforeverNot existOfrefuse）。truepositiveOf POSIX AbsolutepathstillgodownsurfaceOf
+    // base/relative judge，outside projectOfaccording toconstantdiscard。
     if (looksAbsolute && !path.isAbsolute(value)) {
       dropped.push(raw)
       continue
@@ -901,10 +901,10 @@ export function storeKey(rel, platform = process.platform) {
   return platform === 'win32' || platform === 'darwin' ? rel.toLowerCase() : rel
 }
 
-/** store 目录名（配置项 `memoryDir`；调用方可能来自工具参数，缺省时兜底成默认值）。 */
+/** store directoryname（Configitem `memoryDir`；callsidecancanfromToolParameter，missingsavetimefallbackbecomeDefaultValue）。 */
 export const DEFAULT_MEMORY_DIR = '.dsh-project-memory'
 
-/** 已经告过警的 `memoryDir` 值：同一个坏值在进程里只吵一次。 */
+/** alreadyviatellpasswarnOf `memoryDir` Value：sameonebadValueinProcessInonlynoisyOnce。 */
 const warnedMemoryDir = new Set()
 
 function defaultMemoryDirWarning(value) {
@@ -917,12 +917,12 @@ function defaultMemoryDirWarning(value) {
 }
 
 /**
- * `memoryDir` → 真正使用的目录名（读写两侧唯一的归一入口）。
+ * `memoryDir` → truepositivemakeuseOfdirectoryname（readwritetwosideuniqueOfreturnoneentry）。
  *
- * 合法值 = **项目根内的一段相对路径**。会让 store 落到根外、或落到根上（`save()` 的自我忽略
- * 随后把整个仓库从 git 视角隐藏）的形态一律回落到默认目录并告警一次：空/空白、`.`、`..`、
- * 含 `..` 段（`a/../b`）、绝对路径（POSIX `/x`、Windows `C:\\x`）。嵌套目录（`a/b`）仍允许——
- * 它仍在根内。空串的兜底在这里收口，`memoryRootFor()` 与 `memoryDirName()` 不再各写一遍。
+ * combinemethodValue = **project rootinnerOfonesegmentmutualpairpath**。willlet store falltorootexternal、Orfalltorootup（`save()` Ofselfmeignore
+ * withafterputwholeitemsrepoLibraryfrom git viewcornerhide）OfformonerulereturnfalltoDefaultdirectoryandalertOnce：empty/emptywhite、`.`、`..`、
+ * contains `..` segment（`a/../b`）、Absolutepath（POSIX `/x`、Windows `C:\\x`）。embedsetdirectory（`a/b`）stillallow——
+ * itstillinrootinner。emptystringOffallbackinthisInreceiveport，`memoryRootFor()` And `memoryDirName()` not againeachwriteonetimes。
  */
 export function safeMemoryDirName(raw, warn = defaultMemoryDirWarning) {
   const value = typeof raw === 'string' ? raw.trim() : ''
@@ -940,11 +940,11 @@ export function safeMemoryDirName(raw, warn = defaultMemoryDirWarning) {
 }
 
 /**
- * store 目录的自我忽略。目录不存在时不创建（是否建目录由调用方决定），存在则保证 `.gitignore` 在。
- * 审计日志会先建目录再写盘，若不在这里补自我忽略，全新项目里 `git add -A` 会把含人类消息原文的
- * 影子日志一起提交。
- * @param {string} dir store 目录
- * @returns {boolean} 本次是否新写了 `.gitignore`
+ * store directoryOfselfmeignore。directoryNot existtimenot Create（isnobuilddirectorybycallsidedecide），existsruleguarantee `.gitIgnore` in。
+ * Auditlogwillfirstbuilddirectoryagainwritedisk，ifnot inthisInpatchselfmeignore，fullnewitemitemIn `git add -A` willputcontainshuman infoinfooriginaltextOf
+ * shadowitemlogonestartCommit。
+ * @param {string} dir store directory
+ * @returns {boolean} thistimesisnonewwritedone `.gitIgnore`
  */
 export function ensureSelfIgnoreDir(dir) {
   if (!dir || !existsSync(dir)) return false
@@ -954,17 +954,17 @@ export function ensureSelfIgnoreDir(dir) {
     writeFileSync(file, '# dsh-project-memory: local by default. `git add -f` to commit it.\n*\n')
     return true
   } catch {
-    // 旁路：写不进去不影响存储本身
+    // sidepath：writenot intogonot affectstoragethisbody
     return false
   }
 }
 
 /**
- * 项目根 → store 目录。
+ * project root → store directory。
  *
- * 空串/空白必须回落到默认目录：`path.join(root, '')` 等于项目根本身，而 `save()` 的自我忽略
- * 会在那里写一个内容为 `*` 的 `.gitignore`（把整个仓库从 git 的视角隐藏），`format.json` /
- * `shards/` 也会污染源码树。`.`, `..` 与绝对路径同理。
+ * emptystring/emptywhitemustreturnfalltoDefaultdirectory：`path.join(root, '')` waitatproject rootthisbody，and `save()` Ofselfmeignore
+ * willinthatInwriteoneinnercontainfor `*` Of `.gitIgnore`（putwholeitemsrepoLibraryfrom git Ofviewcornerhide），`format.json` /
+ * `shards/` alsowillpollutionsourcecodetree。`.`, `..` AndAbsolutepathsamereason。
  */
 export function memoryRootFor(indexRoot, memoryDir) {
   return path.join(indexRoot, safeMemoryDirName(memoryDir))
@@ -974,7 +974,7 @@ export function memoryDirName(config) {
   return safeMemoryDirName(config?.memoryDir)
 }
 
-/** `os.homedir()` 的安全包装：拿不到（容器 / 无 HOME）时返回 null，调用方跳过家目录那一组。 */
+/** `os.homedir()` OfSecurityPackageinstall：takenot reach（containdevice / None HOME）timeReturn null，callsideskippasshomedirectorythatoneGroup。 */
 function safeHomedir() {
   try {
     return os.homedir()
@@ -984,22 +984,22 @@ function safeHomedir() {
 }
 
 /**
- * POSIX 的**共享/系统**临时目录。刻意与 `os.tmpdir()` 分开：macOS 上它是 `/var/folders/…/T`
- * 这个每用户私有目录，共享的 `/tmp`（→ `/private/tmp`）根本不在名单里。
+ * POSIX Of**commonshare/system**temporarytimedirectory。deliberateAnd `os.tmpdir()` divideopen：macOS upitis `/var/folders/…/T`
+ * thiseachUserprivatedirectory，commonshareOf `/tmp`（→ `/private/tmp`）rootthisnot innameSingleIn。
  */
 const POSIX_SHARED_TEMP = ['/tmp', '/var/tmp', '/private/tmp', '/private/var/tmp', '/var/folders', '/dev/shm']
 
 /**
- * 危险根集合（判定用，`isUnsafeRoot` 的底座）：整体扫描/监听它们会直接吃满内存（家目录、
- * `/opt/homebrew`）。判定是**精确匹配**：只拒绝这些目录**本身**，子目录照常可用
- * （`~/Library` 拒绝，`~/Library/…/MyProj` 可用）。四类：文件系统根（含 Windows 盘符根）；
- * 家目录及所有祖先 + 系统型子目录；每用户私有与共享/系统临时目录（macOS 的 os.tmpdir() 与
- * 共享 /tmp 是两个路径）；系统/包管理器前缀（按平台分组）。
+ * dangerrootcollectcombine（judgeuse，`isUnsafeRoot` Ofbottomseat）：wholebodyScan/ListenitpluralwilldirectlyeatfullMemory（homedirectory、
+ * `/opt/homebrew`）。judgeis**precisesureMatch**：onlyrejectthissomedirectory**thisbody**，itemdirectoryaccording toconstantcanuse
+ * （`~/Library` reject，`~/Library/…/MyProj` canuse）。fourclass：Filessystemroot（contains Windows disksymbolroot）；
+ * homedirectoryandallancestorfirst + systemtypeitemdirectory；eachUserprivateAndcommonshare/systemtemporarytimedirectory（macOS Of os.tmpdir() And
+ * commonshare /tmp isTwopath）；system/Packagemanagereasondeviceprefix（byplatformdivideGroup）。
  *
- * 参数化是为了能在任意平台验证各平台分支（测试用 `path.win32` 模拟 Windows）；生产路径只调用
- * 无参形式。系统前缀按平台分组：`C:\opt`、`C:\usr` 在 Windows 上是正常用户目录，跨平台套用会误伤。
- * @returns {{ unsafe: Set<string>, sharedTemp: Set<string> }} `sharedTemp` 单独返回，只为让拒绝
- *   文案能说清"是共享临时目录"；两套集合由同一次调用产出，不会漂移。
+ * ParametertransformisfordonecaninarbitraryplatformVerifyeachplatformBranch（Testuse `path.win32` modeldraft Windows）；Productionpathonlycall
+ * Nonerefshapestyle。systemprefixbyplatformdivideGroup：`C:\opt`、`C:\usr` in Windows upisnormalUserdirectory，crossplatformsetusewillerrorinjury。
+ * @returns {{ unsafe: Set<string>, sharedTemp: Set<string> }} `sharedTemp` SingleuniqueReturn，onlyforletreject
+ *   textcasecansayclear"iscommonsharetemporarytimedirectory"；twosetcollectcombinebysameOncecallproduceout，not willdrift。
  */
 export function collectUnsafeRootSets({
   platform = process.platform,
@@ -1023,7 +1023,7 @@ export function collectUnsafeRootSets({
   const add = push(set)
   const addTemp = push(sharedTemp)
 
-  // 每用户私有临时目录 + 共享/系统临时目录，都算"共享临时目录"（拒绝文案上同类）。
+  // eachUserprivatetemporarytimedirectory + commonshare/systemtemporarytimedirectory，allcalculate"commonsharetemporarytimedirectory"（rejecttextcaseupsameclass）。
   addTemp(tmp)
   if (platform === 'win32') {
     addTemp(env.TEMP)
@@ -1042,7 +1042,7 @@ export function collectUnsafeRootSets({
     homeAbs = null
   }
   if (homeAbs) {
-    // 家目录 + 它的所有祖先：往上任何一级当根都会把整台机器扫进来。
+    // homedirectory + itOfallancestorfirst：towardsupanyonelevelwhenrootallwillputwholeplatformmachinedevicescanintocome。
     let dir = homeAbs
     for (;;) {
       add(dir)
@@ -1060,8 +1060,8 @@ export function collectUnsafeRootSets({
       add(env[name])
     }
   } else {
-    // POSIX 系统前缀 + 工具链前缀。ARM Mac 的 Homebrew 是 git clone 到 `/opt/homebrew` 的，
-    // 那里**有 `.git`**，单靠"只认项目标记"仍会把整个 Homebrew 判成项目根。
+    // POSIX systemprefix + Toolchainprefix。ARM Mac Of Homebrew is git clone to `/opt/homebrew` Of，
+    // thatIn**have `.git`**，Singlerely"onlyrecognizeitemitemmarkrecord"stillwillputwholeitems Homebrew judgebecomeproject root。
     for (const p of [
       '/usr', '/usr/local', '/usr/local/Homebrew', '/usr/local/Cellar',
       '/opt', '/opt/homebrew', '/opt/local',
@@ -1075,7 +1075,7 @@ export function collectUnsafeRootSets({
   return { unsafe: set, sharedTemp }
 }
 
-/** 兼容入口：只要判定集合。 */
+/** compatiblecontainentry：onlyneedjudgecollectcombine。 */
 export function collectUnsafeRoots(opts) {
   return collectUnsafeRootSets(opts).unsafe
 }
@@ -1085,15 +1085,15 @@ const UNSAFE_DIRS = UNSAFE.unsafe
 const SHARED_TEMP_DIRS = UNSAFE.sharedTemp
 
 // ---------------------------------------------------------------------------
-// 用户可配置的根名单（`roots.allow` / `roots.deny` / `roots.exclude`）。三个字段口径不同：
-//   - allow / deny：**精确匹配**，只针对目录本身（`/srv/shared` 不拒 `/srv/shared/myproj`）；
-//   - exclude：**路径边界前缀匹配**，整棵子树不进索引，也不能在子树里推出新根。
-// 优先级：exclude > deny > allow > 内置名单（allowUnsafeRoots 只放开内置名单）；文件系统根永不为根。
+// UsercanConfigOfrootnameSingle（`roots.allow` / `roots.deny` / `roots.exclude`）。threefieldportpathDifferent：
+//   - allow / deny：**precisesureMatch**，onlyneedlepairdirectorythisbody（`/srv/shared` not reject `/srv/shared/myproj`）；
+//   - exclude：**pathedgeboundaryprefixMatch**，wholetreeitemtreenot intoIndex，alsocannotinitemtreeInpushoutnewroot。
+// Priority：exclude > deny > allow > innersetnameSingle（allowUnsafeRoots onlyputopeninnersetnameSingle）；Filessystemrootforevernot forroot。
 // ---------------------------------------------------------------------------
 
 const ROOT_POLICY_FIELDS = ['allow', 'deny', 'exclude']
 
-/** 每条告警只打一次：配置在进程内是静态的，重复刷屏没有信息量。 */
+/** eachItemsalertonlyhitOnce：ConfiginProcessinnerisstaticOf，repeatrepeatspamnoneInfoamount。 */
 const warnedRootPolicyEntries = new Set()
 
 function warnRootPolicyOnce(key, message, warn) {
@@ -1172,12 +1172,12 @@ function isCompiledRootPolicy(value) {
 }
 
 /**
- * 把插件 config 编译成一份可复用的根判定策略。参数化（platform / pathApi / home / env）
- * 是为了在任意平台验证 Windows 语义，与 `collectUnsafeRootSets()` 一致；生产路径只用无参形式。
- * @param {object} [config] 插件 config（只读 `config.roots` 与 `config.allowUnsafeRoots`）
+ * putPlugin config compilebecomeonecopycanrepeatuseOfrootjudgeStrategy。Parametertransform（platform / pathApi / home / env）
+ * isfordoneinarbitraryplatformVerify Windows semantic，And `collectUnsafeRootSets()` Consistent；ProductionpathonlyuseNonerefshapestyle。
+ * @param {object} [config] Plugin config（onlyread `config.roots` And `config.allowUnsafeRoots`）
  * @param {{platform?: string, pathApi?: object, home?: string|null, env?: object, warn?: Function,
  *   allowUnsafe?: boolean, unsafeDirs?: Set<string>, sharedTemp?: Set<string>}} [opts]
- * @returns {object} 策略对象（内部结构，调用方应通过 rootRejection/isUnsafeRoot/excludedEntryForPath 使用）
+ * @returns {object} Strategypairimage（innerpartstructure，callshouldthroughpass rootRejection/isUnsafeRoot/excludedEntryForPath makeuse）
  */
 export function compileRootPolicy(config, opts = {}) {
   const platform = opts.platform || process.platform
@@ -1202,8 +1202,8 @@ export function compileRootPolicy(config, opts = {}) {
   let builtin = opts.unsafeDirs || null
   let sharedTemp = opts.sharedTemp || null
   if (!builtin || !sharedTemp) {
-    // 只有完全没传模拟参数时才复用模块级集合；显式给了 platform/pathApi/home/tmp/env 任一个
-    // 就按参数重算，否则模拟结果会悄悄沿用当前机器那份名单。
+    // onlyfullyno passmodeldraftParametertimeonlyrepeatuseModulelevelcollectcombine；Explicitgivedone platform/pathApi/home/tmp/env taskone
+    // thenbyParameterrepeatcalculate，OtherwisemodeldraftresultwillquietlyalongusecurrentmachinedevicethatcopynameSingle。
     const simulated = ['platform', 'pathApi', 'home', 'tmp', 'env'].some((key) =>
       Object.prototype.hasOwnProperty.call(opts, key),
     )
@@ -1242,19 +1242,19 @@ export function compileRootPolicy(config, opts = {}) {
 }
 
 /**
- * 把「插件 config / 已编译策略」归一成一份根策略 —— 全文件唯一的编译入口。
+ * put「Plugin config / alreadycompileStrategy」returnonebecomeonecopyrootStrategy —— fullFilesuniqueOfcompileentry。
  *
- * 已编译策略直接复用：`compileRootPolicy()` 每次都要展开 `roots.*` 名单，遍历期热路径
- * （`walkDir` / 根推导逐级向上）不该反复编译。
+ * alreadycompileStrategydirectlyrepeatuse：`compileRootPolicy()` eachtimesall mustexpand `roots.*` nameSingle，timeshistoryphasehotpath
+ * （`walkDir` / root derivationperleveltowardup）not thatreverserepeatcompile。
  *
- * `allowUnsafe` 是 `assertSafeRoot` 的旧兼容参数，对已编译策略也必须生效 —— 否则同一份策略
- * 经由不同入口放行的目录不一致：根推导那条路径此前就忽略了 `allowUnsafe`，只因为没人同时传
- * `policy` + `allowUnsafe` 才没被观测到。空配置返回空名单策略（`excludedEntryForAbs` 对它早退），
- * 调用方不必再判 null。
+ * `allowUnsafe` is `assertSafeRoot` OfoldcompatiblecontainParameter，pairalreadycompileStrategyalsomustgenerateeffect —— OtherwisesameStrategy
+ * viabyDifferententryputRowOfdirectorynot Consistent：root derivationthatItemspathPreviouslythenignoredone `allowUnsafe`，onlycauseforno personsametimepass
+ * `policy` + `allowUnsafe` onlyno byviewtestto。emptyConfigReturnemptynameSingleStrategy（`excludedEntryForAbs` pairitearlyreturn），
+ * callsideneed notagainjudge null。
  *
- * @param {object|null} [configOrPolicy] 插件 config，或 `compileRootPolicy()` 的返回值
- * @param {{allowUnsafe?: boolean}} & object [opts] 其余字段原样传给 `compileRootPolicy`
- * @returns {object} 策略对象
+ * @param {object|null} [configOrPolicy] Plugin config，Or `compileRootPolicy()` OfReturnValue
+ * @param {{allowUnsafe?: boolean}} & object [opts] remainingfieldoriginalsamplepassgive `compileRootPolicy`
+ * @returns {object} Strategypairimage
  */
 function resolveRootPolicy(configOrPolicy, opts = {}) {
   if (!isCompiledRootPolicy(configOrPolicy)) return compileRootPolicy(configOrPolicy, opts)
@@ -1263,8 +1263,8 @@ function resolveRootPolicy(configOrPolicy, opts = {}) {
 }
 
 /**
- * 根判定的物理键：符号链接别名必须和被 deny/exclude 的目录同键，否则 `ln -s denied safe` 就能绕过。
- * 只在真实平台 + 真实 path 模块上做 realpath；参数化模拟（Windows 语义测试）没有真实文件系统。
+ * rootjudgeOfobjectreasonKey：symbolchainconnectothernamemustandby deny/exclude OfdirectorysameKey，Otherwise `ln -s denied safe` then canbypasspass。
+ * onlyinrealplatform + real path Moduleupdo realpath；Parametertransformmodeldraft（Windows semanticTest）nonerealFilessystem。
  */
 function physicalKey(abs, policy) {
   if (policy.platform !== process.platform || policy.pathApi !== path) return null
@@ -1275,7 +1275,7 @@ function physicalKey(abs, policy) {
   }
 }
 
-/** `parent` 是否等于 `child` 或它的祖先（按路径分隔符，含子树）。 */
+/** `parent` isnowaitat `child` OritOfancestorfirst（bypathdivideseparatesymbol，containsitemtree）。 */
 function isInsideKey(parentKey, childKey, sep) {
   if (parentKey === childKey) return true
   const prefix = parentKey.endsWith(sep) ? parentKey : `${parentKey}${sep}`
@@ -1298,8 +1298,8 @@ function excludedEntryForAbs(abs, policy) {
 }
 
 /**
- * 某个文件/目录是否落在 `roots.exclude` 的子树里。
- * @returns {{abs: string, key: string, raw: string}|null} 命中的条目（用于报告），否则 null
+ * certainitemsFiles/directoryisnofallin `roots.exclude` OfitemtreeIn。
+ * @returns {{abs: string, key: string, raw: string}|null} hitOfItemsitem（Used forreport），Otherwise null
  */
 export function excludedEntryForPath(filePath, configOrPolicy, opts) {
   if (typeof filePath !== 'string' || !filePath) return null
@@ -1313,7 +1313,7 @@ export function excludedEntryForPath(filePath, configOrPolicy, opts) {
   return excludedEntryForAbs(abs, policy)
 }
 
-/** 文案用的「为什么是它」。 */
+/** textcaseuseOf「whyisit」。 */
 function unsafeReason(abs, policy = {}) {
   const platform = policy.platform || process.platform
   const pathApi = policy.pathApi || path
@@ -1324,13 +1324,13 @@ function unsafeReason(abs, policy = {}) {
     try {
       if (key === storeKey(pathApi.resolve(policy.home), platform)) return 'your home directory'
     } catch {
-      // 家目录不可解析：继续按临时/系统目录归类
+      // homedirectorynot canParse：continuebytemporarytime/systemdirectoryreturnclass
     }
   } else {
     try {
       if (key === storeKey(path.resolve(os.homedir()), platform)) return 'your home directory'
     } catch {
-      // 同上
+      // sameup
     }
   }
   const shared = policy.sharedTemp || SHARED_TEMP_DIRS
@@ -1339,11 +1339,11 @@ function unsafeReason(abs, policy = {}) {
 }
 
 /**
- * 根判定的**唯一实现**：返回 null（可用）或一条命中记录（`kind`/`field`/`entry`/`reason`），
- * 调用方据此生成"是哪条命中的、该改哪个字段"的拒绝文案。
- * 优先级：exclude → deny → 内置（allow 与 allowUnsafeRoots 只作用于内置名单）→ 文件系统根永远拒绝。
- * @param {string} root 候选根
- * @param {object} [configOrPolicy] 插件 config，或 `compileRootPolicy()` 的返回值
+ * rootjudgeOf**unique implementation**：Return null（canuse）OroneItemshitrecord（`kind`/`field`/`entry`/`reason`），
+ * callsideevidencethisgeneratebecome"iswhichItemshitOf、thatchangewhichitemsfield"Ofrejecttextcase。
+ * Priority：exclude → deny → innerset（allow And allowUnsafeRoots onlyworkUsed forinnersetnameSingle）→ Filessystemrootforeverreject。
+ * @param {string} root candidateroot
+ * @param {object} [configOrPolicy] Plugin config，Or `compileRootPolicy()` OfReturnValue
  */
 export function rootRejection(root, configOrPolicy, opts) {
   const policy = resolveRootPolicy(configOrPolicy, opts)
@@ -1391,14 +1391,14 @@ export function rootRejection(root, configOrPolicy, opts) {
   return null
 }
 
-/** 这个目录能否当项目记忆根？纯判定，无副作用。 */
+/** thisdirectorycannowhenproject memoryroot？purejudge，Nonedeputyworkuse。 */
 export function isUnsafeRoot(root, configOrPolicy, opts) {
   return rootRejection(root, configOrPolicy, opts) !== null
 }
 
 const CONFIG_LOCATION = 'under `- id: project-memory` → `config:`'
 
-/** 把命中记录变成一句可执行的拒绝文案。 */
+/** puthitrecordchangebecomeonesentencecanExecuteOfrejecttextcase。 */
 function rootRejectionMessage(target, rejection) {
   const head = `Refusing to use ${target} as a project memory root: `
   switch (rejection.kind) {
@@ -1448,9 +1448,9 @@ export class UnsafeRootError extends Error {
 }
 
 /**
- * 校验「这个根可以当项目记忆根」：所有把目录当根写盘的入口都必须先过这一关（写盘前拒绝）。
- * `allowUnsafe` 是旧的内部兼容参数，等同 `allowUnsafeRoots: true`——只放开内置名单，
- * 绝不会越过 `roots.deny` / `roots.exclude`。
+ * Validate「thisrootcanwithwhenproject memoryroot」：allputdirectorywhenrootwritediskOfentryallmustfirst passthisclose（writediskbeforereject）。
+ * `allowUnsafe` isoldOfinnerpartcompatiblecontainParameter，waitsame `allowUnsafeRoots: true`——onlyputopeninnersetnameSingle，
+ * absolutenot willmorepass `roots.deny` / `roots.exclude`。
  */
 export function assertSafeRoot(root, { requested = root, allowUnsafe = false, config } = {}) {
   const policy = resolveRootPolicy(config, { allowUnsafe })
@@ -1460,15 +1460,15 @@ export function assertSafeRoot(root, { requested = root, allowUnsafe = false, co
 }
 
 /**
- * 解析「当前工作目录」：显式 root 优先，但**相对路径按会话工作目录解析**，而不是宿主的
- * `process.cwd()`——web profile 里一个进程会服务多个会话，cd 之后两者的 cwd 不是一回事。
- * 没有显式 root 时返回会话工作目录本身；会话信息缺失（测试 / 老宿主）才退回进程 cwd。
- * @param {object|null} exec 宿主工具执行上下文（`exec.agent.session`）
- * @param {string|null} [explicitRoot] 工具参数里的 root，可为绝对或相对路径
- * @returns {string} 绝对路径
+ * Parse「current working directory」：Explicit root priority，but**relative path bySessionworkdirectoryParse**，andnotHostOf
+ * `process.cwd()`——web profile InoneProcesswillServicemultipleSession，cd aftertwopersonOf cwd notonereturnthing。
+ * noneExplicit root timeReturnSessionworkdirectorythisbody；SessionInfomissing（Test / oldHost）onlyfall backProcess cwd。
+ * @param {object|null} exec HostToolExecuteupcontext（`exec.agent.session`）
+ * @param {string|null} [explicitRoot] ToolParameterInOf root，canforAbsoluteOrmutualpairpath
+ * @returns {string} Absolutepath
  */
 export function resolveIndexRoot(exec, explicitRoot) {
-  // 会话当前工作目录：0.2.1+ 读 workingDirectory 投影（cd 后会变），老宿主回退 header.cwd。
+  // Sessioncurrent working directory：0.2.1+ read workingDirectory project（cd afterwillchange），oldHostreturnreturn header.cwd。
   const sessionCwd = sessionWorkingDir(exec?.agent?.session, { agent: exec?.agent })
   const base = sessionCwd ? path.resolve(sessionCwd) : path.resolve(process.cwd())
   if (explicitRoot && String(explicitRoot).trim()) return path.resolve(base, String(explicitRoot))
@@ -1476,18 +1476,18 @@ export function resolveIndexRoot(exec, explicitRoot) {
 }
 
 // ---------------------------------------------------------------------------
-// 项目根推导 —— 全插件唯一的策略实现。顺序（前两者"声明"，后两者"推定"）：
-//   1. 显式传入的 root；2. 显式登记过的根（watch_repo / watchManager）；
-//   3. 最近的含 VCS 或构建/清单标记的祖先；4. 会话工作目录本身 —— 只要它是安全目录。
-// 都没有 → null（该文件不落任何记忆）。cwd 是人选择的工作位置；兜底 dirname(file) 会把家目录锁成项目（#5）。
+// project rootpushguide —— fullPluginuniqueOfStrategyimplement。order（beforetwoperson"declare"，aftertwoperson"pushfix"）：
+//   1. Explicitpass inOf root；2. ExplicitlogrecordpassOfroot（watch_repo / watchManager）；
+//   3. recentOfcontains VCS OrBuild/clearSinglemarkrecordOfancestorfirst；4. Sessionworkdirectorythisbody —— onlyneeditisSecuritydirectory。
+// allnone → null（thatFilesnot fallanymemory）。cwd ispersonchoosechooseOfworkposition；fallback dirname(file) willputhomedirectoryLockbecomeitemitem（#5）。
 // ---------------------------------------------------------------------------
 
-/** VCS 边界：最强的项目根信号（`.git` 在 worktree 里是文件，existsSync 同样命中）。 */
+/** VCS edgeboundary：moststrongOfproject roottrustnumber（`.git` in worktree InisFiles，existsSync samehit）。 */
 export const VCS_MARKERS = ['.git', '.hg', '.svn']
 
 /**
- * 构建/清单标记。**刻意不含 `.dsh-project-memory`**：那是插件自己创建的，算作标记会自我固化——
- * 在会话 cwd 建出它之后，读该目录下任意文件都会把根解析回该目录。
+ * Build/clearSinglemarkrecord。**deliberateDoes not contain `.dsh-project-memory`**：thatisPluginselfCreateOf，calculateworkmarkrecordwillselfmesolidtransform——
+ * inSession cwd buildoutitafter，readthatdirectorydownarbitraryFilesallwillputrootParsereturnthatdirectory。
  */
 export const PROJECT_MARKERS = [
   'package.json', 'tsconfig.json', 'deno.json', 'deno.jsonc',
@@ -1496,10 +1496,10 @@ export const PROJECT_MARKERS = [
   'CMakeLists.txt', 'Makefile', 'composer.json', 'Gemfile', 'mix.exs', 'Package.swift',
 ]
 
-/** 探针文件名：findProjectRoot 期望文件路径，用目录内的探针路径问"这个目录的根是谁"。 */
+/** probeneedleFilesname：findProjectRoot phasehopeFilespath，usedirectoryinnerOfprobeneedlepathask"thisdirectoryOfrootiswho"。 */
 export const PROJECT_PROBE = '__dsh-project-memory__.probe'
 
-/** 该目录**自身**是否带项目标记（不向上找）。用于判断根是"声明的"还是"推定的"。 */
+/** thatdirectory**self**isnoWith project marker（not towardupfind）。Used forjudgerootis"declareOf"stillis"pushfixOf"。 */
 export function hasProjectMarker(dir) {
   if (typeof dir !== 'string' || !dir) return false
   let abs
@@ -1518,7 +1518,7 @@ function isInside(parent, child) {
   return rel === '' || (rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel))
 }
 
-/** 显式登记的根里，包含该文件的**最深**那一个（最长前缀匹配）。 */
+/** ExplicitlogrecordOfrootIn，PackagecontainsthatFilesOf**mostdeep**thatone（mostlongprefixMatch）。 */
 function longestRootContaining(roots, absPath) {
   let best = null
   for (const root of roots) {
@@ -1544,8 +1544,8 @@ function resolveDir(dir) {
 }
 
 /**
- * 根来源：显式登记的根 / VCS 标记 / 项目标记 / 会话工作目录兜底。
- * 调用方（懒索引的根缓存）据此区分"看到的标记"与"还没有标记时的推断"——只有前者能缓存。
+ * rootSource：ExplicitlogrecordOfroot / VCS markrecord / itemitemmarkrecord / Sessionworkdirectoryfallback。
+ * callside（lazyIndexOfrootCache）evidencethisdistinguish"seeOfmarkrecord"And"stillnonemarkrecordtimeOfpushbreak"——onlybeforepersoncanCache。
  */
 export const ROOT_SOURCES = Object.freeze({
   EXTRA: 'extra',
@@ -1555,16 +1555,16 @@ export const ROOT_SOURCES = Object.freeze({
 })
 
 /**
- * 自底向上找最近的根标记。**一次遍历同时看 VCS 与 PROJECT**，语义仍是 VCS 优先：
- * 先命中的 VCS 直接返回（它一定最深的）；没有 VCS 就返回最深的 PROJECT。每层只 readdir
- * 一次（两组标记各走一遍祖先链、每个 marker 一次 existsSync 在 WSL/NTFS 上实测 ~119ms/次）。
+ * selfbottomtowardupfindrecentOfrootmarkrecord。**Oncetimeshistorysametimelook VCS And PROJECT**，semanticstillis VCS priority：
+ * firsthitOf VCS directlyReturn（itonefixmostdeepOf）；none VCS thenReturnmostdeepOf PROJECT。eachlayeronly readdir
+ * Once（twoGroupmarkrecordeachgoonetimesancestorfirstchain、each marker Once existsSync in WSL/NTFS upMeasured ~119ms/times）。
  * @returns {{dir: string, source: 'vcs'|'project'}|null}
  */
 function nearestRootByMarkers(absPath, vcsMarkers, projectMarkers, isUnsafe) {
   let project = null
   let dir = path.dirname(absPath)
   for (;;) {
-    // 撞到危险根边界就停：不把边界当根，也不再向上。已记录的 PROJECT 命中仍有效（在边界下方）。
+    // collisiontodangerrootedgeboundarythenstop：not putedgeboundarywhenroot，neitheragaintowardup。alreadyrecordOf PROJECT hitStill haseffect（inedgeboundarydownside）。
     if (isUnsafe(dir)) return project ? { dir: project, source: ROOT_SOURCES.PROJECT } : null
     let names = null
     try {
@@ -1583,16 +1583,16 @@ function nearestRootByMarkers(absPath, vcsMarkers, projectMarkers, isUnsafe) {
 }
 
 /**
- * 项目根推导（**只认标记与显式声明，绝不从文件路径兜底**）。`roots.exclude` 是最强的否定：
- * 文件落在被排除子树里 → 直接 null，不再向上找标记，也不退回会话工作目录。
+ * project rootpushguide（**onlyrecognizemarkrecordAndExplicitdeclare，absolutenot fromFilespathfallback**）。`roots.exclude` ismoststrongOfnofix：
+ * FilesfallinbyexcludeitemtreeIn → directly null，not againtowardupfindmarkrecord，neitherfall backSessionworkdirectory。
  *
- * 比 `findProjectRoot` 多返回 `source`：调用方需要区分"看到的标记"和"没有标记时的会话目录兜底"，
- * 二者不能同等缓存（见 `src/lazy.js` 的根缓存：兜底是"这一带还没有标记"的推断，项目可能刚建出来）。
+ * compare `findProjectRoot` multipleReturn `source`：callsideneedneeddistinguish"seeOfmarkrecord"and"nonemarkrecordtimeOfSessiondirectoryfallback"，
+ * twopersoncannotsamewaitCache（See `src/lazy.js` OfrootCache：fallbackis"thiswithstillnonemarkrecord"Ofpushbreak，itemitemcancanjustbuildoutcome）。
  *
- * @param {string} filePath 目标文件（也接受目录内探针文件路径）
+ * @param {string} filePath itemmarkFiles（alsoacceptdirectoryinnerprobeneedleFilespath）
  * @param {{ extraRoots?: Iterable<string>, sessionRoot?: string|null, isUnsafe?: (dir: string) => boolean,
- *   config?: object, policy?: object, allowUnsafe?: boolean }} [opts] `extraRoots` 显式登记的根；
- *   `sessionRoot` 作为**最后**一级推定；`policy`（`compileRootPolicy()` 的产物）优先于 `config`。
+ *   config?: object, policy?: object, allowUnsafe?: boolean }} [opts] `extraRoots` ExplicitlogrecordOfroot；
+ *   `sessionRoot` as**mostafter**onelevelpushfix；`policy`（`compileRootPolicy()` Artifact）priorityat `config`。
  * @returns {{root: string|null, source: 'extra'|'vcs'|'project'|'session'|null}}
  */
 export function findProjectRootWithSource(filePath, opts = {}) {
@@ -1613,7 +1613,7 @@ export function findProjectRootWithSource(filePath, opts = {}) {
     return isUnsafe(explicit) ? { root: null, source: null } : { root: explicit, source: ROOT_SOURCES.EXTRA }
   }
 
-  // 标记优先于会话根兜底；VCS 优先于 PROJECT（"a marker above the cwd still wins" 是既有契约）。
+  // markrecordpriorityatSessionrootfallback；VCS priorityat PROJECT（"a marker above the cwd still wins" isalreadyhaveContract）。
   const byMarker = nearestRootByMarkers(abs, VCS_MARKERS, PROJECT_MARKERS, isUnsafe)
   if (byMarker) return { root: byMarker.dir, source: byMarker.source }
 
@@ -1623,8 +1623,8 @@ export function findProjectRootWithSource(filePath, opts = {}) {
 }
 
 /**
- * 项目根推导：只要根，语义与 `findProjectRootWithSource` 完全一致。
- * @param {string} filePath 目标文件（也接受目录内探针文件路径）
+ * project rootpushguide：onlyneedroot，semanticAnd `findProjectRootWithSource` fullyConsistent。
+ * @param {string} filePath itemmarkFiles（alsoacceptdirectoryinnerprobeneedleFilespath）
  * @param {{ extraRoots?: Iterable<string>, sessionRoot?: string|null, isUnsafe?: (dir: string) => boolean,
  *   config?: object, policy?: object, allowUnsafe?: boolean }} [opts]
  * @returns {string|null}
@@ -1634,8 +1634,8 @@ export function findProjectRoot(filePath, opts = {}) {
 }
 
 /**
- * **会话记忆根**：声明优先（标记）→ 会话工作目录（安全时）→ null（家目录/系统目录且无标记）。
- * `config` 里的 `roots.*` 与 `allowUnsafeRoots` 与工具侧共用同一套判定。
+ * **Sessionmemoryroot**：declarepriority（markrecord）→ Sessionworkdirectory（Securitytime）→ null（homedirectory/systemdirectoryandNonemarkrecord）。
+ * `config` InOf `roots.*` And `allowUnsafeRoots` AndToolsidesharedsamesetjudge。
  */
 export function resolveProjectMemoryRoot(cwd, config) {
   const base = resolveDir(cwd) || resolveDir(process.cwd())
@@ -1644,27 +1644,27 @@ export function resolveProjectMemoryRoot(cwd, config) {
 }
 
 /**
- * 工具侧的根解析：显式 root 优先（并校验安全），否则取会话记忆根；都拿不到抛 `UnsafeRootError`。
+ * ToolsideOfrootParse：Explicit root priority（andValidateSecurity），OtherwisetakeSessionmemoryroot；alltakenot reachthrow `UnsafeRootError`。
  */
 export function resolveSafeIndexRoot(exec, explicitRoot, config) {
   const allowUnsafe = config?.allowUnsafeRoots === true
   const explicit = explicitRoot && String(explicitRoot).trim() ? String(explicitRoot) : null
-  // 显式 root 也走 resolveIndexRoot：相对路径必须按**会话**工作目录解析（见该函数注释）。
+  // Explicit root alsogo resolveIndexRoot：mutualpairpathmustby**Session**workdirectoryParse（Seethatfuncnumbercomment）。
   const cwd = resolveIndexRoot(exec, explicit)
   if (explicit) {
     return assertSafeRoot(cwd, { requested: explicit, allowUnsafe, config })
   }
   const root = resolveProjectMemoryRoot(cwd, config)
   if (root) return root
-  // allowUnsafeRoots 只放开内置名单；cwd 被 deny / exclude / 文件系统根命中时仍然拒绝。
+  // allowUnsafeRoots onlyputopeninnersetnameSingle；cwd by deny / exclude / Filessystemroothittimestillthenreject。
   if (allowUnsafe && !rootRejection(cwd, config)) return cwd
   throw new UnsafeRootError(cwd, cwd, { config })
 }
 
-/** 尽力而为的会话记忆根：拿不到就返回 null（用于审计镜像这类旁路，不抛错）。 */
+/** exhaustforceandforOfSessionmemoryroot：takenot reachthenReturn null（Used forAuditmirrorlikethisclasssidepath，not throw error）。 */
 export function sessionMemoryRootOrNull(exec, config) {
-  // 没有会话信息时不要退回进程 cwd：那会把「没有会话」的工具调用（测试 / 脚本）
-  // 当成以 cwd 为根的会话，在仓库里镜像 watchlist、甚至改写开发者的真实 store。
+  // noneSessionInfotimenot needfall backProcess cwd：that timeput「noneSession」OfToolcall（Test / Script）
+  // whenbecomewith cwd forrootOfSession，inrepoLibraryInmirrorlike watchlist、evenchangewriteDevelopmentpersonOfReal store。
   if (!sessionWorkingDir(exec?.agent?.session, { agent: exec?.agent })) return null
   try {
     return resolveSafeIndexRoot(exec, null, config)

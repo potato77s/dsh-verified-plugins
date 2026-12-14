@@ -22,9 +22,9 @@ export function watchRepoTool(watchManager, config) {
     output: TEXT_OUTPUT,
     async execute(args, exec) {
       const root = resolveIndexRoot(exec, args.root)
-      // 不存在的根不写进 watchlist：watch 每轮会 commit → save → mkdirSync，把它重新造出来。
-      // 根是**文件**时同样要拦：否则 save() 的 mkdirSync 会抛裸 ENOTDIR。
-      // 家目录 / 系统目录 / Homebrew 前缀也不监听：整体轮询扫描会吃满内存（issue #5）。
+      // Not existOfroot not written into watchlist：watch each round will commit → save → mkdirSync，recreate it。
+      // rootis**Files**also block：Otherwise save() Of mkdirSync will throw bare ENOTDIR。
+      // homedirectory / systemdirectory / Homebrew prefixneitherListen：overall pollScanwilleatfullMemory（issue #5）。
       if (args.watch !== false) {
         try {
           assertIndexRoot(root, args.root)
@@ -34,15 +34,15 @@ export function watchRepoTool(watchManager, config) {
         }
       }
       const memoryDir = memoryRootFor(root, config.memoryDir)
-      // 会话记忆根与工具侧同一套解析（标记优先 → 会话 cwd）；拿不到就跳过镜像。
+      // SessionmemoryrootAndToolsidesamesetParse（markrecordpriority → Session cwd）；takenot reachthenskip mirror。
       const sessionRoot = sessionMemoryRootOrNull(exec, config)
       const sessionMemoryDir = sessionRoot ? memoryRootFor(sessionRoot, config.memoryDir) : null
 
       const mirrorSessionWatchlist = async (present) => {
-        // 会话根不可用（家目录/系统目录且无标记）时跳过镜像：那会在不该有项目记忆的目录里
-        // 造出 watch.json，而 watch.json 一旦落在那里，下次以该目录为 cwd 启动又会把它读回来。
+        // Sessionrootnot canuse（homedirectory/systemdirectoryandNonemarkrecord）timeskip mirror：that timeinnot thathaveproject memoryOfdirectoryIn
+        // create watch.json，and watch.json onedawnfallinthatIn，downtimeswiththatdirectoryfor cwd startalsowillputitreadreturncome。
         if (!sessionRoot || !sessionMemoryDir) return true
-        // Windows/macOS 大小写不敏感：同一目录的两种写法不能当成两个 store 互相镜像。
+        // Windows/macOS largesmallwritenot sensitive：samedirectoryOftwokindwritemethodcannotwhenbecomeTwo store mutualmutualmirrorlike。
         if (storeKey(path.resolve(sessionMemoryDir)) === storeKey(path.resolve(memoryDir))) return true
         const sessionStore = new ProjectMemoryStore(sessionMemoryDir).load()
         const removed = sessionStore.removeWatch(root)
@@ -53,12 +53,12 @@ export function watchRepoTool(watchManager, config) {
 
       if (args.watch === false) {
         watchManager.removeRoot(root)
-        // 危险根的 store 一律不读不写：load() 一个历史遗留的超大 store 光读盘就能 OOM
-        // （这正是要修的场景），而写它会在家目录里造出 .dsh-project-memory。那份
-        // watch.json 现在也没有任何启动路径会读取（restorePersisted 只认会话 cwd），
-        // 留着即可；会话侧的镜像条目照常摘掉。
-        // 根可能早已被删除：这时**不能** load/commit，否则 save() 的 mkdirSync 会把
-        // watch_repo 刚停掉的路径重新创建出来。watch.json 的清理只对仍存在的根有意义。
+        // dangerrootOf store onerulenot readnot write：load() onehistorylegacykeepOfhuge store lightreaddiskthen can OOM
+        // （thispositiveisneedfixOffieldscene），andwriteitwillinhomedirectoryIncreate .dsh-project-memory。thatcopy
+        // watch.json presentinalsononeanystartpathwillRead（restorePersisted onlyrecognizeSession cwd），
+        // keepwearingimmediatelycan；SessionsideOfmirrorlikeItemsitemaccording toconstantremove。
+        // rootcancanearlyalreadybyDelete：thistime**cannot** load/commit，Otherwise save() Of mkdirSync willput
+        // watch_repo juststopdropOfpathreCreateoutcome。watch.json OfCleanuponlypairstillexistsOfroothavemeaning。
         if (existsSync(root) && !rootRejection(root, config)) {
           new ProjectMemoryStore(memoryDir).load().commit((s) => s.removeWatch(root))
         }
@@ -71,7 +71,7 @@ export function watchRepoTool(watchManager, config) {
       watchManager.addRoot(root)
       const intervalMs = normalizeWatchIntervalMs(Number(cfgValue(config, 'watchInterval')) * 1000)
       watchManager.start(intervalMs)
-      // 进程内已经在监听，但 watch.json 没写成功时重启会静默丢失：必须让调用方看见。
+      // ProcessinneralreadyviainListen，but watch.json no writeSuccesstimeRestartwillsilentdiscardlose：mustletcallsidelookSee。
       const persisted = rootStore.lastSaveOk !== false && mirrored
       const warning = persisted
         ? ''

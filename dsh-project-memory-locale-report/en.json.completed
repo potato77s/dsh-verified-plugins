@@ -1,0 +1,14 @@
+{
+  "ui": {
+    "chchchchch": "[TODO: Translate \"工作流任务\"]",
+    "chchch": "[TODO: Translate \"进行中\"]",
+    "chch": "[TODO: Translate \"总计\"]",
+    "chchchchchchchch": "[TODO: Translate \"收起为顶部迷你条\"]",
+    "chchchch": "[TODO: Translate \"关闭面板\"]",
+    "chchchchchch": "[TODO: Translate \"同步最新任务\"]",
+    "chchchchchchchchchch": "[TODO: Translate \"让模型开始工作并维护\"]",
+    "chchchchchchch": "[TODO: Translate \"数据通道不可用\"]",
+    "chchchchchchchchch": "[TODO: Translate \"需绑定任务后可降级\"]"
+  },
+  "title": "[TODO: Translate \"重新渲染任务面板\"]"
+}

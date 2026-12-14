@@ -54,7 +54,7 @@ export function lessonTool(config) {
             description: 'narrowing conditions: all must hold.',
           },
           prevents: { type: 'string', description: 'what breaks without this entry' },
-          // 旧字段：历史条目与旧调用仍可能带它们，保留形状但不占描述预算。
+          // old field：historyItemsitemAndold calls may still bring them，keep shape but not description budget。
           keywords: { type: 'array', items: { type: 'string' } },
           symbols: { type: 'array', items: { type: 'string' } },
           actions: { type: 'array', items: { type: 'string' } },
@@ -72,7 +72,7 @@ export function lessonTool(config) {
     output: TEXT_OUTPUT,
     async execute(args, exec) {
       const { root, memoryDir, store, cfg } = openProjectContext(exec, args, config)
-      // 写入期约束：files 只收项目内相对路径（schema 早就这么承诺，此前没有校验）。
+      // Writephaseconstraint：files only collect project internal relative paths（schema long agothispromise，PreviouslynoneValidate）。
       const citationFiles = normalizeCitationFiles(args.files, root)
       const raw = {
         id: args.id,
@@ -88,92 +88,92 @@ export function lessonTool(config) {
         symbols: args.symbols,
         confidence: args.confidence,
       }
-      // 内容与密文校验放在"懒建团队锚点"之前：被拒绝的写入不该在任务树里留下没人写过的空锚点。
-      // 用 saveInsight 同一个 containsSecretFields 判据预检（它内部仍会再查一次，防御）。
+      // innercontainAndciphertextValidateplace in"lazybuildteamanchor"ofbefore：byrejectOfWritenot thatinTasktreeInkeepdownno personwrittenOfemptyanchor。
+      // use saveInsight sameone containsSecretFields criteriapre-check（itinnerpartstillwillagainqueryOnce，defense）。
       if (!args.id && !raw.title && !raw.pattern && !raw.choice) {
-        return truncate(JSON.stringify({ success: false, error: '需要 title / pattern / choice 之一（或给 id 做就地更新）' }), config.maxOutputChars || 8000)
+        return truncate(JSON.stringify({ success: false, error: 'needneed title / pattern / choice ofone（Orgive id doin placeUpgrade）' }), config.maxOutputChars || 8000)
       }
       const secretField = containsSecretFields(raw)
       if (secretField) {
-        // 保持与 saveInsight 拒绝时同一条输出形状（`Failed: …`），别让预检改变旧调用的可解析性。
-        return truncate(`Failed: 内容疑似包含密钥/token/私钥形态数据（字段: ${secretField}），已拒绝写入`, config.maxOutputChars || 8000)
+        // keepholdAnd saveInsight rejecttimesameItemsiooutshape（`Failed: …`），otherletpre-checkchangechangeoldcallOfcanParseproperty。
+        return truncate(`Failed: innercontaindoubtsimilarPackagecontainsKey/token/private keyformData（field: ${secretField}），alreadyrejectWrite`, config.maxOutputChars || 8000)
       }
-      // 只有新建才补默认 kind；带 id 的就地更新必须“只覆盖传了的字段”，
-      // 否则一次改 fix/reason 会把 decision/procedure 静默降级成 lesson。
+      // onlynewbuildonlypatchDefault kind；with id Ofin placeUpgrademust“onlycoverpassdoneOffield”，
+      // OtherwiseOncechange fix/reason willput Decision/procedure silentDowngradebecome lesson。
       if (!args.id && !INSIGHT_KINDS.includes(raw.kind)) raw.kind = 'lesson'
 
       const sid = sessionIdOf(exec)
       const now = new Date().toISOString()
       const boundTaskId = sid ? store.getBoundTaskId(sid) : undefined
-      // 空白 task_id 等同没给：否则它会被当成合法 id 一路走到"任务不存在"，或者（读路径）
-      // 把会话绑定顶掉。任务 id 的形状是 tsk_… / task-<n> / team:…，都不含空白。
+      // emptywhite task_id waitsameno give：Otherwiseitwillbywhenbecomecombinemethod id onepathgoto"TaskNot exist"，Orperson（readpath）
+      // putSessionbindtopdrop。Task id Ofshapeis tsk_… / task-<n> / team:…，allDoes not containemptywhite。
       const explicitTaskId = typeof args.task_id === 'string' ? args.task_id.trim() : args.task_id
-      // 团队树只解析一次：下面的准入判定、按 id 更新与跨任务去重共用同一份可见性。
+      // teamtreeonlyParseOnce：downsurfaceOfstandardenterjudge、by id UpgradeAndcrossTaskdedupsharedsamecanSeeproperty。
       const taskVisible = taskVisibility(exec)
       let taskId = explicitTaskId || boundTaskId
       let anchorNote = ''
-      // 本次调用是否已经问过宿主这个团队任务还在不在：team id 的解析/懒建本身会问一次，
-      // 原始锚点 id 与会话绑定这两条路径没问过，后面统一补一次复核。
+      // thistimescallisnoalreadyviaaskpassHostthisteamTaskstillinnot in：team id OfParse/lazybuildthisbodywillaskOnce，
+      // originalbeginanchor id AndSessionbindthistwoItemspathno askpass，aftersurfacestatisticsonepatchOncerepeatcore。
       let hostChecked = false
-      // 团队任务 id（task-<n>）不是本地任务 id：已有锚点就复用，没有就按宿主视图**懒建**。
-      // 显式 task_id 本身已经表达了"要写这条任务"，不再要求先 select_task —— 队友 claim 后
-      // 直接按宿主 id 写，lead 也能按同一个 id 读（读路径见 query_memory 的 task_id）。
-      // 只有"确实要写任务级"时才解析/建锚点：显式 project/global 或带 id 的就地更新不碰任务树，
-      // 否则一次 project 写入会顺手建出一条没人写的任务记录。
+      // teamTask id（task-<n>）notthisgroundTask id：alreadyhaveanchorthenrepeatuse，nonethenbyHostView**lazybuild**。
+      // Explicit task_id thisbodyalreadyviaTablereachdone"needwritethisItemsTask"，not againrequirefirst select_task —— queuefriend claim after
+      // directlybyHost id write，lead alsocanbysameone id read（readpathSee query_memory Of task_id）。
+      // only"surerealneedwriteTasklevel"timeonlyParse/buildanchor：Explicit project/global Orwith id Ofin placeUpgradedont touchTasktree，
+      // OtherwiseOnce project WritewillsmoothmanualbuildoutoneItemsno personwriteOfTaskrecord。
       const wantsTaskScope = !args.id && (!args.scope || args.scope === 'task')
       if (taskId && wantsTaskScope && isTeamTaskId(taskId)) {
         const teamId = teamIdOf(exec)
         const existing = memoryTaskIdFor(store, taskId, teamId)
         if (existing !== taskId) {
-          // 锚点可能比宿主的删除事件活得久（team/task 只追加到 lead 会话）：软删 / 换了团队时
-          // 不能再往旧锚点写。unavailable / no-caller 是离线降级，允许继续用已有锚点。
+          // anchorcancancompareHostOfDeleteEventactivegetlong（team/task onlytraceaddto lead Session）：softdelete / replacedoneteamtime
+          // cannotagaintowardsoldanchorwrite。unavailable / no-caller isofflineDowngrade，allowcontinueusealreadyhaveanchor。
           const resolved = resolveTeamTask(exec, taskId)
           hostChecked = true
           if (!resolved.ok && resolved.reason === 'not-found') {
-            return truncate(JSON.stringify({ success: false, error: `Task not found: ${taskId}（团队任务不存在或不属于本团队）` }), config.maxOutputChars || 8000)
+            return truncate(JSON.stringify({ success: false, error: `Task not found: ${taskId}（teamTaskNot existOrnot belong tothisteam）` }), config.maxOutputChars || 8000)
           }
           taskId = existing
         } else {
           const resolved = resolveTeamTask(exec, taskId)
           hostChecked = true
           if (!resolved.ok) {
-            // 宿主 RPC 失败不是"任务不存在"：分开报，模型才知道该重试而不是改写 id。
+            // Host RPC Failnot"TaskNot exist"：divideopenreport，ModelonlyknowthatRetryandnotchangewrite id。
             if (resolved.reason === 'error') {
-              return truncate(JSON.stringify({ success: false, error: `读取团队任务失败: ${resolved.error}` }), config.maxOutputChars || 8000)
+              return truncate(JSON.stringify({ success: false, error: `ReadteamTaskFail: ${resolved.error}` }), config.maxOutputChars || 8000)
             }
             const why = resolved.reason === 'unavailable'
-              ? '当前宿主没有团队服务；团队任务只在安装了团队插件的会话里可写'
+              ? 'currentHostnoneteamService；teamTaskonlyinInstalldoneteamPluginOfSessionIncanwrite'
               : resolved.reason === 'no-caller'
-                ? '这次调用没有 agent 上下文，无法解析团队任务'
-                : '团队任务不存在或不属于本团队'
+                ? 'thistimescallnone agent upcontext，NonemethodParseteamTask'
+                : 'teamTaskNot existOrnot belong tothisteam'
             return truncate(JSON.stringify({ success: false, error: `Task not found: ${taskId}（${why}）` }), config.maxOutputChars || 8000)
           }
-          // 团队任务编号只在团队内唯一：拿不到团队树就拒绝，别写出可能串台的锚点。
+          // teamTaskcompilenumberonlyinteaminnerunique：takenot reachteamtreethenreject，otherwriteoutcancanstringplatformOfanchor。
           if (!teamId) {
             return truncate(JSON.stringify({
               success: false,
-              error: `Task not found: ${taskId}（无法确定所属团队树：subagents 服务不可用，团队任务无法写入）`,
+              error: `Task not found: ${taskId}（Nonemethodsurefixbelong toteamtree：subagents Servicenot canuse，teamTaskNonemethodWrite）`,
             }), config.maxOutputChars || 8000)
           }
           const ensured = ensureTeamTaskRecord(store, resolved.view, { teamId, root, sid, now })
           taskId = ensured.task.id
-          anchorNote = '；已新建团队任务记忆锚点（未绑定会话）'
-          // 去重若把条目并到 project / 别的任务，这条锚点会以空 insights 落盘。不删：它是宿主任务的
-          // 镜像（select_task 也会建），且按 id 删盘可能误删并发进程刚写进同一锚点的条目；
-          // 输出侧只在 created 且落进本任务时才说"已新建"，不会骗模型。
+          anchorNote = '；alreadynewbuildteamTaskmemoryanchor（notbindSession）'
+          // dedupifputItemsitemandto project / otherOfTask，thisItemsanchorwillwithempty insights write disk。not delete：itisHostTaskOf
+          // mirrorlike（select_task alsowillbuild），andby id deletediskcancanerrordeleteConcurrencyProcessjustwriteintosameanchorOfItemsitem；
+          // iooutsideonlyin created andfallintothisTasktimeonlysay"alreadynewbuild"，not willdeceiveModel。
         }
       }
 
-      // 任务级写入的准入：可见性对所有来源（显式 id / 原始锚点 / 会话绑定）一致；
-      // 原始锚点与绑定不经过宿主视图，还要补一次宿主复核——删除事件不一定能到达每个进程。
-      // 归档守卫 saveInsight 里也会查，但那里拿到的是解析后的锚点键（team:…）；对调用方要报
-      // 它传进来的 id，模型才知道该解归档哪一条。
+      // TasklevelWriteOfstandardenter：canSeepropertypairallSource（Explicit id / originalbeginanchor / Sessionbind）Consistent；
+      // originalbeginanchorAndbindnot viapassHostView，stillneedpatchOnceHostrepeatcore——DeleteEventnot onedefinitely reacheachProcess。
+      // archiveguard saveInsight Inalsowillquery，butthatIngetOfisParseafterOfanchorKey（team:…）；paircallsideneedreport
+      // itpassintocomeOf id，ModelonlyknowthatsolvearchivewhichoneItems。
       if (!args.id && wantsTaskScope && taskId) {
         const target = store.getTask(taskId)
         if (target && !taskVisible(target)) {
           return truncate(JSON.stringify({
             success: false,
-            error: `Task not found: ${explicitTaskId || taskId}（团队任务不存在或不属于本团队）`,
+            error: `Task not found: ${explicitTaskId || taskId}（teamTaskNot existOrnot belong tothisteam）`,
           }), config.maxOutputChars || 8000)
         }
         if (target && !hostChecked) {
@@ -181,54 +181,54 @@ export function lessonTool(config) {
           if (!check.ok && check.reason === 'not-found') {
             return truncate(JSON.stringify({
               success: false,
-              error: `Task not found: ${explicitTaskId || taskId}（团队任务不存在或不属于本团队）`,
+              error: `Task not found: ${explicitTaskId || taskId}（teamTaskNot existOrnot belong tothisteam）`,
             }), config.maxOutputChars || 8000)
           }
           if (!check.ok) {
-            return truncate(JSON.stringify({ success: false, error: `读取团队任务失败: ${check.error}` }), config.maxOutputChars || 8000)
+            return truncate(JSON.stringify({ success: false, error: `ReadteamTaskFail: ${check.error}` }), config.maxOutputChars || 8000)
           }
         }
         if (target && target.archived) {
-          // 与 saveInsight / 密文预检同一条失败形状：`Failed:`，别让归档提示变成另一种可解析性。
-          return truncate(`Failed: 任务已归档: ${explicitTaskId || taskId}（先 select_task 解归档再写入）`, config.maxOutputChars || 8000)
+          // And saveInsight / ciphertextpre-checksameItemsFailshape：`Failed:`，otherletarchivehintchangebecomeotheronekindcanParseproperty。
+          return truncate(`Failed: Taskalreadyarchive: ${explicitTaskId || taskId}（first select_task solvearchiveagainWrite）`, config.maxOutputChars || 8000)
         }
       }
 
       let scope = args.scope
       if (!scope) scope = taskId ? 'task' : 'project'
       if (!args.id && scope === 'task' && !taskId) {
-        return truncate(JSON.stringify({ success: false, error: 'task 级写入需要 task_id（或先 select_task 绑定会话）' }), config.maxOutputChars || 8000)
+        return truncate(JSON.stringify({ success: false, error: 'task levelWriteneedneed task_id（Orfirst select_task bindSession）' }), config.maxOutputChars || 8000)
       }
 
-      ensureGlobalInit(config) // 幂等确保 global 文件结构就绪
+      ensureGlobalInit(config) // idempotent ensure global file structure ready
       const globalStore = new GlobalStore(cfg.globalFile || defaultGlobalFile()).load()
 
-      // 可选向量层：**没装/没配就是 null**，此时 saveInsight 逐字段退回原来的纯词法行为。
-      // 就地更新（给了 id）不需要比对，跳过它可以省掉一次模型加载（~118ms / ~120MB）。
+      // Optional vector layer：**not installed/unconfigured thenis null**，thistime saveInsight perfieldfall backoriginalcomeOfpurewordmethodRowfor。
+      // in placeUpgrade（givedone id）not needneedcomparepair，skippassitcanwithsavedropOnceModelLoad（~118ms / ~120MB）。
       let cosine = null
       if (!args.id) {
         cosine = await createWriteCosine(config, { storeDir: memoryDir, items: vectorItemsFrom(store, globalStore) })
       }
 
       let result
-      // 就地更新按 id 找条目、跨任务去重扫任务池，都要过同一道团队可见性：别队的私有条目
-      // 既不能被这条写入改写，也不能在 hint 里被回显出来。
+      // in placeUpgradeby id findItemsitem、crossTaskdedupscanTaskpool，all mustpasssamewayteamcanSeeproperty：other teamOfprivateItemsitem
+      // alreadycannotbythisItemsWritechangewrite，alsocannotin hint Inbyreturnshowoutcome。
       store.commit((s) => {
         result = saveInsight({ store: s, globalStore, raw, scope, taskId, cfg, source: 'agent', cosine, taskVisible })
         return result
       })
-      // global 变更（global scope 直写或 project 自动提升）单独落盘
+      // global changemore（global scope straightwriteOr project selfmovepromote）Singleuniquewrite disk
       globalStore.commit()
-      if (!result) result = { ok: false, error: '写入未完成' }
+      if (!result) result = { ok: false, error: 'WritenotComplete' }
       const body = result.ok
         ? `Saved insight ${result.id} [scope=${result.scope || scope}] action=${result.action}${result.hint ? ` — ${result.hint}` : ''}`
         : `Failed: ${result.error}`
-      // 丢弃必须说出来：静默少几行引用，事后只能靠审计发现"查不到"。
+      // discardmustsayoutcome：silentfewfewRowrefuse，thingafteronlycanrelyAuditsendpresent"querynot reach"。
       const note = citationFiles.dropped.length
-        ? `\n（${citationFiles.dropped.length} 个 files 既不是项目内相对路径也不是项目内绝对路径，已丢弃：${citationFiles.dropped.slice(0, 3).join(', ')}${citationFiles.dropped.length > 3 ? ' …' : ''}）`
+        ? `\n（${citationFiles.dropped.length} items files alreadynotitemiteminnermutualpairpathalsonotitemiteminnerAbsolutepath，alreadydiscard：${citationFiles.dropped.slice(0, 3).join(', ')}${citationFiles.dropped.length > 3 ? ' …' : ''}）`
         : ''
-      // 只在写入确实落进这条任务时才报告建锚点：密钥/校验失败、或去重把条目并到 project /
-      // 别的任务时，说"已新建锚点"会让模型以为任务级记忆已经写好（实际没有）。
+      // onlyinWritesurerealfallintothisItemsTasktimeonlyreportbuildanchor：Key/ValidateFail、OrdedupputItemsitemandto project /
+      // otherOfTasktime，say"alreadynewbuildanchor"willletModelwithforTasklevel memoryalreadyviawritegood（realboundarynone）。
       const anchorSuffix = result.ok && result.action === 'created' && result.taskId === taskId ? anchorNote : ''
       return truncate(body + anchorSuffix + note + persistenceNote(store, globalStore), config.maxOutputChars || 8000)
     },

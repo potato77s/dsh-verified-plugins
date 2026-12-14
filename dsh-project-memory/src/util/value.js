@@ -1,5 +1,5 @@
-// 值判定与 ISO 时间：磁盘 JSON 的形状校验、排序键比较在各层共用同一套语义。
-// 时间戳只认非空字符串，缺失/非法/数字一律 0（`Date.parse('0')` 会得到 2000-01-01）。
+// ValuejudgeAnd ISO time：Disk JSON OfshapeValidate、sortKeycomparison shared same semantics across layers。
+// timepokeonlyverify non-emptyCharsstring，missing/illegal/numbercharonerule 0（`Date.parse('0')` willgetto 2000-01-01）。
 
 export function isRecord(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value)

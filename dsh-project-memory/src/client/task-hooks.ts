@@ -1,6 +1,6 @@
 /**
- * Task Panel Hooks — 步骤拖拽交互逻辑（useTaskDrag）。
- * 只依赖 react + task-data-store 类型，不碰数据/UI store。
+ * Task Panel Hooks — Stepsstep drag interaction logic（useTaskDrag）。
+ * onlyDependency react + task-data-store type，dont touchData/UI store。
  */
 import { useEffect, useRef, useState, useCallback } from 'react'
 
@@ -13,15 +13,15 @@ interface DragState {
 }
 
 /**
- * useTaskDrag — 步骤拖拽重排（绑定任务内，同一任务卡的步骤行间移动）。
+ * useTaskDrag — Stepsstep drag reorder（bindTaskinner，sameTaskcardOfStepsstepRowmove between）。
  *
- * 交互模型（拖动全程按住鼠标）：
- *  - 步骤行上按下（左键、非按钮/输入区域）→ 进入预览；
- *  - 按住 350ms 不松，或按住后移动超过 6px → 唤起跟随鼠标的浮动幽灵卡片；
- *  - 幽灵悬停到本任务卡内的步骤行时显示蓝色插入线（上半=插到该行前，下半=插到该行后）；
- *  - 松手（mouseup）：落在有效位置 → onReorder 落子；落在卡外/别的任务卡/原行
- *    （插入自身前后）/按钮输入等控件上 → 取消；
- *  - 350ms 内原地松手 = 普通点击，不产生幽灵；Esc → 取消。
+ * interactionModel（dragfullprocessbyhold mousemark）：
+ *  - StepsstepRowupbydown（leftKey、nonbybutton/input area）→ intoenterprebrowse；
+ *  - byhold 350ms not loose，Orbyholdaftermoveexceed 6px → wakestartfollowwithmousemarkOffloatghostcard；
+ *  - ghost hovertothisTaskcardinnerOfStepsstepRowtimedisplayblue insertenterline（uphalf=insertto thatRowbefore，downhalf=insertto thatRowafter）；
+ *  - loosemanual（mouseup）：fallinhaveeffectposition → onReorder fallitem；fallincardexternal/otherOfTaskcard/originalRow
+ *    （insertenterselfbeforeafter）/bybuttonioenterwaitcontrolup → Cancel；
+ *  - 350ms inneroriginalgroundloosemanual = normalpointhit，not producegenerateghost；Esc → Cancel。
  */
 export function useTaskDrag(
   taskId: string,
@@ -31,8 +31,8 @@ export function useTaskDrag(
   const [dragState, setDragState] = useState<DragState | null>(null)
   const [dropTargetIndex, setDropTargetIndex] = useState<number | null>(null)
 
-  // 最新值镜像：拖拽期间 window 监听只在“会话开始/结束”时挂载/卸载，
-  // 避免每次 mousemove 更新状态导致监听器重挂、连 350ms 定时器都被清掉。
+  // mostnewValuemirrorlike：dragphaseinterval window Listenonlyin“SessionStart/End”timeMount/Uninstall，
+  // avoideachtimes mousemove UpgradeStatecauseListendevicerepeathang、connect 350ms fixtimedeviceallbycleardrop。
   const dragRef = useRef(dragState)
   dragRef.current = dragState
   const longPressTimer = useRef<number | undefined>(undefined)
@@ -59,7 +59,7 @@ export function useTaskDrag(
     e: React.MouseEvent
   ) => {
     if (!isBound || e.button !== 0) return
-    if (dragRef.current) return // 已有预览/拖拽会话
+    if (dragRef.current) return // already has preview/drag session
     e.preventDefault()
     e.stopPropagation()
     document.body.style.userSelect = 'none'
@@ -69,12 +69,12 @@ export function useTaskDrag(
     clearTimer()
     longPressTimer.current = window.setTimeout(() => {
       longPressTimer.current = undefined
-      // 350ms 长按 → 唤起幽灵卡片
+      // 350ms longby → wakestartghostcard
       setDragState(prev => (prev ? { ...prev, dragging: true } : null))
     }, 350)
   }, [isBound, clearTimer])
 
-  /** 计算某行上 y 坐标对应的插入位（行数下标：上半=该行前，下半=该行后）；非本任务卡返回 null */
+  /** calculatecalculatecertainRowup y sitmarkpairshouldOfinsertenterpos（Rownumberdownmark：uphalf=thatRowbefore，downhalf=thatRowafter）；nonthisTaskcardReturn null */
   const dropIndexAt = useCallback((row: Element, clientY: number): number | null => {
     const parentOl = row.closest('ol')
     if (!parentOl || !parentOl.closest(`article[data-task-id="${taskId}"]`)) return null
@@ -83,18 +83,18 @@ export function useTaskDrag(
     return clientY < rect.top + rect.height / 2 ? index : index + 1
   }, [taskId])
 
-  /** 在 (x,y) 处结算：命中有效落点则重排，否则取消；并结束本次拖拽 */
+  /** in (x,y) placeendcalculate：hithaveeffectfallpointrulerepeatqueue，OtherwiseCancel；andEndthistimesdrag */
   const commitDrop = useCallback((x: number, y: number) => {
     const cur = dragRef.current
     if (!cur || !cur.dragging) return
     const el = document.elementFromPoint(x, y) as HTMLElement | null
-    // 松手点在按钮/输入等交互控件上：不落子，直接取消
+    // loosemanualpointinbybutton/ioenterwaitinteractioncontrolup：not fallitem，directlyCancel
     if (el && !el.closest('button, input, textarea, a')) {
       const row = el.closest('[data-step-row]')
       if (row) {
         const drop = dropIndexAt(row, y)
         if (drop !== null) {
-          // 行下标形式的落点：插到目标行前/后；落在自身原位视为取消（不产生空推送）
+          // RowdownmarkshapestyleOffallpoint：inserttoitemmarkRowbefore/after；fallinselforiginalposviewforCancel（not producegenerateemptyPush）
           const effective = drop > cur.fromIndex ? drop - 1 : drop
           if (effective !== cur.fromIndex) onReorder(cur.fromIndex, drop)
         }
@@ -112,7 +112,7 @@ export function useTaskDrag(
       const cur = dragRef.current
       if (!cur) return
       if (!cur.dragging) {
-        // 未到 350ms：移动超过阈值视为拖拽开始（不必死等长按）
+        // notto 350ms：moveexceedthresholdValueviewfordragStart（need notdeadwaitlongby）
         const origin = dragOrigin.current
         if (!origin) return
         if (Math.hypot(e.clientX - origin.x, e.clientY - origin.y) < 6) return
@@ -129,16 +129,16 @@ export function useTaskDrag(
       const cur = dragRef.current
       if (!cur) return
       if (cur.dragging) {
-        // 拖拽中松手 = 落子/取消
+        // dragmidloosemanual = fallitem/Cancel
         commitDrop(e.clientX, e.clientY)
       } else {
-        // 350ms 内原地松手 = 普通点击
+        // 350ms inneroriginalgroundloosemanual = normalpointhit
         cancelDrag()
       }
     }
 
     const onClick = (e: MouseEvent) => {
-      // 兜底：mouseup 发生在窗口外等情况时，下一次点击直接结算
+      // fallback：mouseup sendgenerateinwindowportexternalwaitsituationtime，downOncepointhitdirectlyendcalculate
       const cur = dragRef.current
       if (!cur || !cur.dragging) return
       commitDrop(e.clientX, e.clientY)

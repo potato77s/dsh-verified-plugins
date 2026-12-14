@@ -33,12 +33,12 @@ export function rememberTool(config) {
     output: TEXT_OUTPUT,
     async execute(args, exec) {
       const { root, memoryDir, store, cfg } = openProjectContext(exec, args, config)
-      // 与 save_lesson 同一条约束：files 只收项目内相对路径，项目外/逃出根的丢弃并回报。
+      // And save_lesson sameItemsconstraint：files only collect project internal relative paths，outside project/escape rootOfdiscard and report。
       const citation = normalizeCitationFiles(args.source_file ? [args.source_file] : [], root)
-      ensureGlobalInit(config) // 幂等：project 写入可能被自动提升到 global
+      ensureGlobalInit(config) // idempotent：project write may be auto promoted to global
       const globalStore = new GlobalStore(cfg.globalFile || defaultGlobalFile()).load()
-      // 与 save_lesson 同一条写入路径 ⇒ 同一套去重/自动覆盖/近邻提示；没装 leanvec 时 `cosine` 为 null，
-      // 退回纯词法（与旧版经验层行为一致）。
+      // And save_lesson sameItemsWritepath ⇒ samesetdedup/Auto-merge/Near-neighbor hint；not installed leanvec time `cosine` for null，
+      // fall backpurewordmethod（Andold versionexperiencelayerRowforConsistent）。
       const cosine = await createWriteCosine(config, { storeDir: memoryDir, items: vectorItemsFrom(store, globalStore) })
       const raw = {
         title: args.problem,
@@ -54,10 +54,10 @@ export function rememberTool(config) {
         return result
       })
       globalStore.commit()
-      if (!result || !result.ok) return `Failed: ${result?.error || '写入未完成'}`
+      if (!result || !result.ok) return `Failed: ${result?.error || 'WritenotComplete'}`
       const verb = result.action === 'created' ? 'Saved' : 'Updated existing'
       const dropped = citation.dropped.length
-        ? `\n（${citation.dropped.length} 个 source_file 不是项目内路径，已丢弃）`
+        ? `\n（${citation.dropped.length} items source_file notitemiteminnerpath，alreadydiscard）`
         : ''
       return `${verb} experience note (${result.id}).${result.hint ? ` ${result.hint}` : ''}${dropped}${persistenceNote(store, globalStore)}`
     },

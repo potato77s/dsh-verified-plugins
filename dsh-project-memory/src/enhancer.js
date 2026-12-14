@@ -13,7 +13,7 @@ let tsVersion = null
 
 function acceptTsVersion(mod) {
   if (mod && mod.version && mod.version.startsWith('7.')) {
-    console.warn(`[dsh-project-memory] TypeScript ${mod.version} 不受支持，回退到 L1 正则。请使用 TS 5.x/6.x 获得增强类型。`)
+    console.warn(`[dsh-project-memory] TypeScript ${mod.version} Not supported，Fallback to L1 regex。Please use TS 5.x/6.x For enhanced types。`)
     return null
   }
   return mod
@@ -21,8 +21,8 @@ function acceptTsVersion(mod) {
 
 export function initTypeScript(config) {
   if (config?.enableTypeScript === false) {
-    // 显式关闭要把已解析的模块放掉：否则 enqueueEnhance 的 `if (!ts)` 仍会放行，
-    // 配置上关了、增强器照跑。
+    // Explicit close must release already resolved module：Otherwise enqueueEnhance's `if (!ts)` Would still pass through，
+    // Config says off but enhancer still runs。
     ts = null
     tsPath = null
     tsVersion = null
@@ -30,7 +30,7 @@ export function initTypeScript(config) {
   }
   if (ts) return ts
 
-  // 1. 配置指定路径
+  // 1. Config-specified path
   if (config?.tsPath) {
     try {
       const req = createRequire(config.tsPath)
@@ -42,11 +42,11 @@ export function initTypeScript(config) {
         return ts
       }
     } catch (e) {
-      console.warn(`[dsh-project-memory] tsPath 无效: ${config.tsPath}`)
+      console.warn(`[dsh-project-memory] tsPath invalid: ${config.tsPath}`)
     }
   }
 
-  // 2. 从用户项目 cwd 向上查找 node_modules/typescript
+  // 2. Search upward from user project cwd node_modules/typescript
   try {
     const req = createRequire(process.cwd() + '/')
     const mod = acceptTsVersion(req('typescript'))
@@ -58,7 +58,7 @@ export function initTypeScript(config) {
     }
   } catch {}
 
-  // 3. 全局（从插件自身位置解析）
+  // 3. Global（Resolve from plugin's own location）
   try {
     const mod = acceptTsVersion(require('typescript'))
     if (mod) {
@@ -85,16 +85,16 @@ const PRIORITY = {
 }
 
 /**
- * TS 增强队列的上界：`index_repo` 会对全部 TS/JS 一次性入队，队列里每条只剩元数据
- * （≈ 几百字节）。取成与 `maxScanFiles`（20000）同量级：正常仓库够不到，它只是
- * 防御"被抬高的 maxScanFiles / 异常调用方"的兜底阀。
+ * TS enhanceQueueOfupper bound：`index_repo` will for all TS/JS Onceproperty enqueue，QueueIneachItemsonlyremainingData
+ * （≈ few hundred bytes）。takebecomeAnd `maxScanFiles`（20000）same order of magnitude：normalrepoLibraryenoughnot reach，itonlyis
+ * defense"byraiseOf maxScanFiles / differentconstantcallside"Offallback valve。
  */
 const ENHANCE_QUEUE_MAX = 20000
 
 const enhanceQueue = []
 let enhanceQueueMax = ENHANCE_QUEUE_MAX
 let processing = false
-/** `dropped` 计数两类丢弃：被挤掉的旧任务与被拒的新任务；`parsed` 是"出队后才解析"的证据。 */
+/** `dropped` calculatenumbertwoclassdiscard：bysqueezedropOfoldTaskAndbyrejectOfnewTask；`parsed` is"outqueueafteronlyParse"Ofevidence。 */
 const enhanceStats = { dropped: 0, parsed: 0 }
 let droppedWarned = false
 
@@ -110,17 +110,17 @@ export function isTypeScriptFile(filePath) {
 }
 
 /**
- * 路径归一化：TS 内部一律走 `normalizePath`（`\`→`/`、消解 `.`/`..`、绝对化），
- * 而 `path.join` 给的是平台原生形态（Windows 反斜杠），字符串不同会让 `getSourceFile`
- * 返回 undefined、`deepParseWithTS` 静默返回 `[]`（2026-09-26 Windows CI 就是这样挂的）。
- * 用 TS 自己的 `normalizePath` 才是权威口径；它只在运行时导出、d.ts 无声明，必须 `typeof` 兜底。
+ * pathnormalize：TS innerpartonerulego `normalizePath`（`\`→`/`、infosolve `.`/`..`、Absolutetransform），
+ * and `path.join` giveOfisplatformnativeform（Windows reverseslash），CharsstringDifferentwilllet `getSourceFile`
+ * Return undefined、`deepParseWithTS` silentReturn `[]`（2026-09-26 Windows CI thenisthissamplehangOf）。
+ * use TS selfOf `normalizePath` onlyisweightprestigeportpath；itonlyinRuntimeExport、d.ts Nonedeclare，must `typeof` fallback。
  */
 function canonicalTsPath(fileName) {
   const s = String(fileName)
   return typeof ts?.normalizePath === 'function' ? ts.normalizePath(s) : s.replace(/\\/g, '/')
 }
 
-/** 跟随 ts.sys 的实际大小写语义；拿不到时按平台回落。 */
+/** followwith ts.sys Ofrealboundarylargesmallwritesemantic；takenot reachtimebyplatformreturnfall。 */
 function tsPathCaseSensitive() {
   if (ts && ts.sys && typeof ts.sys.useCaseSensitiveFileNames === 'boolean') {
     return ts.sys.useCaseSensitiveFileNames
@@ -137,7 +137,7 @@ export function deepParseWithTS(filePath, content) {
     const a = canonicalTsPath(fileName)
     return (caseSensitive ? a : a.toLowerCase()) === target
   }
-  // 预建唯一的 SourceFile：它就是"这个文件"的真身，host 只负责交出去；后面按对象身份确认 TS 收下了它。
+  // prebuilduniqueOf SourceFile：itthenis"thisFiles"Oftruebody，host onlyResponsiblehand overoutgo；aftersurfacebypairimageidentitysurerecognize TS receivedowndoneit。
   const sourceFile = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true)
 
   const host = {
@@ -153,16 +153,16 @@ export function deepParseWithTS(filePath, content) {
     getDirectories: () => [],
   }
 
-  // 刻意不加载默认 lib（`noLib: true`）：host 手里只有这一个文件，加载 lib 需要读盘并重解析
-  // lib.d.ts 及引用的 6 个文件（~2.1MB）；实测每 program 重解析 p50=102ms/文件。
-  // 代价是全局类型（Promise/Array/DOM）在 typeSig 里塌成 any/unknown（见 CHANGELOG 已知限制）。
+  // deliberatenot LoadDefault lib（`noLib: true`）：host manualInonlythisoneFiles，Load lib needneedreaddiskandrepeatParse
+  // lib.d.ts andrefuseOf 6 itemsFiles（~2.1MB）；Measuredeach program repeatParse p50=102ms/Files。
+  // costisGlobaltype（Promise/Array/DOM）in typeSig Incollapsebecome any/unknown（See CHANGELOG alreadyknowlimitsystem）。
   const program = ts.createProgram([filePath], { allowJs: true, noLib: true }, host)
-  // 按对象身份确认 TS 收下了这个 SourceFile：`program.getSourceFile(filePath)` 内部用
-  // `toPath(name, cwd, ...)` 拼 key，正是上面那条脆弱路径；`sourceFile.parent` 恒为 undefined。
+  // bypairimageidentitysurerecognize TS receivedowndonethis SourceFile：`program.getSourceFile(filePath)` innerpartuse
+  // `toPath(name, cwd, ...)` concat key，positiveisupsurfacethatItemsfragilepath；`sourceFile.parent` constfor undefined。
   if (program.getSourceFileByPath(sourceFile.path) !== sourceFile) {
-    // host 没认出 root path。刻意不写终端：watch 每 15s 一轮会把"每个文件一条"刷成刷屏，
-    // 而返回 [] 不会产出错误结果，调用方本来就按空处理。
-    // 不变量由 test/enhancer.test.mjs（「路径形态」+ 末尾静默契约）看护。
+    // host no recognizeout root path。deliberatenot writeendend：watch each 15s oneroundwillput"eachFilesoneItems"brushbecomespam，
+    // andReturn [] not willproduceoutErrorresult，callsidethiscomethenbyemptyHandle。
+    // not Variableby test/enhancer.test.mjs（「pathform」+ endtailsilentContract）lookprotect。
     return []
   }
   const checker = program.getTypeChecker()
@@ -202,17 +202,17 @@ export function deepParseWithTS(filePath, content) {
   }
 
   /**
-   * 参数列表的渲染：用源码文本，不是 checker 的类型串。旧实现拼 `name: type` 把无注解
-   * 参数一律写成 `: any`，还丢掉 `= 默认值` / `?` / `...rest` / 解构模式；源码文本都保得住，
-   * 还省掉每参数一次 checker 调用。单参数限长 80，整行仍由 oneLineDeclaration 收到 200。
+   * ParameterColumnTableOfrender：usesourcecodetextthis，not checker Oftypestring。old implementationconcat `name: type` putNonenotesolve
+   * Parameteronerulewritebecome `: any`，stilldiscarddrop `= DefaultValue` / `?` / `...rest` / solvebuildmodelstyle；sourcecodetextthisallkeepgethold，
+   * stillsavedropeachParameterOnce checker call。SingleParameterlimitlong 80，wholeRowstillby oneLineDeclaration receiveto 200。
    */
   function renderParams(node) {
     return node.parameters.map((p) => oneLineDeclaration(p.getText(), 80)).join(', ')
   }
 
   /**
-   * 返回类型只在有信息量时落进文本：`any`（无注解 JS 的常态）、`unknown`（未载 lib 时的
-   * async 推导）、`{}` 只会把一行声明撑长；`void` 保留——它至少说明"没有返回值"。
+   * ReturntypeonlyinhaveInfoamounttimefallintotextthis：`any`（Nonenotesolve JS Ofconstantstate）、`unknown`（notload lib timeOf
+   * async pushguide）、`{}` onlywillputoneRowdeclaresupportlong；`void` keepkeep——ittofewdescription"noneReturnValue"。
    */
   function renderReturn(type) {
     const s = getTypeStr(type)
@@ -220,8 +220,8 @@ export function deepParseWithTS(filePath, content) {
   }
 
   /**
-   * 函数表达式/箭头函数的名字。白名单必须覆盖 `module.exports.foo = function () {}`：
-   * 它的父节点是 BinaryExpression，漏了它 `.cjs`（isTypeScriptFile 明确支持）就产不出符号。
+   * funcnumberTablereachstyle/arrowheadfuncnumberOfnamechar。whitenameSinglemustcover `module.exports.foo = function () {}`：
+   * itOfparentnodeis BinaryExpression，leakdoneit `.cjs`（isTypeScriptFile clearsuresupport）thenproducenot outsymbol。
    */
   function callableName(node) {
     const parent = node.parent
@@ -232,7 +232,7 @@ export function deepParseWithTS(filePath, content) {
     if (ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
       const left = parent.left
       if (ts.isPropertyAccessExpression(left)) {
-        // `module.exports = function () {}`（CJS 默认导出）：只取 "exports" 既看不出是默认导出，也易与 exports.foo 混淆，保留全名。
+        // `module.exports = function () {}`（CJS DefaultExport）：onlytake "exports" alreadylooknot outisDefaultExport，alsoeasyAnd exports.foo confusion，keepkeepfullname。
         if (ts.isIdentifier(left.expression) && left.expression.text === 'module' && left.name.text === 'exports') {
           return 'module.exports'
         }
@@ -246,7 +246,7 @@ export function deepParseWithTS(filePath, content) {
     return null
   }
 
-  /** 三个 callable 分支共用：名字与种类由调用方给，类型串的渲染只此一处。 */
+  /** three callable Branchshared：namecharAndkindclassbycallsidegive，typestringOfrenderonlythisoneplace。 */
   function pushCallable(node, name, kind) {
     const typeParams = node.typeParameters?.map((tp) => tp.getText()) || []
     const generics = typeParams.length ? `<${typeParams.join(', ')}>` : ''
@@ -283,7 +283,7 @@ export function deepParseWithTS(filePath, content) {
         const type = m.type ? getTypeStr(checker.getTypeAtLocation(m.type)) : 'any'
         return `${m.name.getText()}: ${type}`
       }).filter(Boolean)
-      // 成员列表必须有界：一个大 interface 全拼能到几 KB；只留前 6 个，其余记数量。
+      // becomememberColumnTablemustBounded：onelarge interface fullconcatcantofew KB；onlykeepbefore 6 items，remainingrecordnumberamount。
       const shown = members.slice(0, 6)
       symbols.push({
         name: node.name.getText(),
@@ -292,7 +292,7 @@ export function deepParseWithTS(filePath, content) {
         line: getLine(node)
       })
     } else if (ts.isTypeAliasDeclaration(node)) {
-      // checker.getTypeAtLocation 对别名返回别名自身（`type X = {...}` → `X = X`），直接用类型节点的源码文本。
+      // checker.getTypeAtLocation pairothernameReturnothernameself（`type X = {...}` → `X = X`），directlyusetypenodeOfsourcecodetextthis。
       const typeStr = node.type ? node.type.getText().replace(/\s+/g, ' ').slice(0, 200) : 'any'
       symbols.push({
         name: node.name.getText(),
@@ -305,18 +305,18 @@ export function deepParseWithTS(filePath, content) {
     }
   }
 
-  // 用预建的那个（已按对象身份确认进了 program），不再按名字回查——回查依赖 TS 内部命名。
+  // useprebuildOfthatitems（alreadybypairimageidentitysurerecognizeintodone program），not againbynamecharreturnquery——returnqueryDependency TS innerpartnaming。
   visit(sourceFile)
   return symbols
 }
 
 /**
- * 入队一个 TS 增强任务。两条不变式：
- * 1. 任务体在出队时才跑：入队只读一次文件算 cacheKey，正文与解析结果不留在队列里；
- *    否则 `index_repo` 对整棵 TS 树入队 = 同时持有所有正文与符号数组（RSS 单调爬升）。
- * 2. 有界：超了先挤队尾（最不紧急），挤不动就丢新来的；被丢的 promise 立刻 resolve，
- *    丢弃计数由 `enhanceQueueStats()` 暴露、`index_repo` 写进报告——不静默。
- * 去重：同 relPath 同内容复用，内容变了换掉；已开始跑的任务不在队列里，不受影响。
+ * enterqueueone TS enhanceTask。twoItemsunchangedstyle：
+ * 1. Taskbodyinoutqueuetimeonlyrun：enterqueueonlyreadOnceFilescalculate cacheKey，bodyAndParseresultnot keepinQueueIn；
+ *    Otherwise `index_repo` pairwholetree TS treeenterqueue = sametimeholdhaveallbodyAndsymbolnumberGroup（RSS Singletunecrawlupgrade）。
+ * 2. Bounded：exceeddonefirstsqueezequeuetail（mostnot urgent），squeezenot movethendiscardnewcomeOf；bydiscardOf promise immediately resolve，
+ *    discardcalculatenumberby `enhanceQueueStats()` expose、`index_repo` writeintoreport——not silent。
+ * dedup：same relPath sameinnercontainrepeatuse，innercontainchangedonereplacedrop；alreadyStartrunOfTasknot inQueueIn，unaffected byaffect。
  */
 export function enqueueEnhance(store, relPath, filePath, priority = PRIORITY.BATCH, config, root) {
   if (!ts) return Promise.resolve()
@@ -325,15 +325,15 @@ export function enqueueEnhance(store, relPath, filePath, priority = PRIORITY.BAT
   try {
     content = readFileSync(filePath, 'utf8')
   } catch {
-    // 文件在"检测到变化"和"入队"之间消失（原子保存 = 写临时文件 + rename）。刻意不写终端：
-    // 这是常态，watch 每 15s 一轮会反复重试，而这轮不增强不产出错误结果（返回 resolved）。
+    // Filesin"checktesttochangetransform"and"enterqueue"ofintervalinfolose（originalitemsave = writetemporarytimeFiles + rename）。deliberatenot writeendend：
+    // This isconstantstate，watch each 15s oneroundwillreverserepeatRetry，andthisroundnot enhancenot produceoutErrorresult（Return resolved）。
     return Promise.resolve()
   }
   const cacheKey = getCacheKey(content)
 
-  // 去重：同一 store + 同 relPath + 同内容 → 复用队列里那条 promise。
-  // **必须带 store 身份**：web 进程同时服务多个项目时，两个项目都有 `src/api.ts` 很正常；
-  // 只比 relPath 会让后入队的顶掉前一个（promise 被 resolve、任务却从未增强）。
+  // dedup：same store + same relPath + sameinnercontain → repeatuseQueueInthatItems promise。
+  // **mustwith store identity**：web ProcesssametimeServicemultipleitemitemtime，Twoitemitemallhave `src/api.ts` verynormal；
+  // onlycompare relPath willletafterenterqueueOftopdropbeforeone（promise by resolve、Taskbutfromnotenhance）。
   const existingIdx = enhanceQueue.findIndex(q => q.store === store && q.relPath === relPath)
   if (existingIdx >= 0) {
     const existing = enhanceQueue[existingIdx]
@@ -344,7 +344,7 @@ export function enqueueEnhance(store, relPath, filePath, priority = PRIORITY.BAT
       }
       return existing.promise
     }
-    // 内容变了：那条还没开始跑 → 换掉并让它 promise 立刻 resolve，否则调用方永远悬着。
+    // innercontainchangedone：thatItemsstillno Startrun → replacedropandletit promise immediately resolve，Otherwisecallsideforeverhoverwearing。
     existing.resolve()
     enhanceQueue.splice(existingIdx, 1)
   }
@@ -353,8 +353,8 @@ export function enqueueEnhance(store, relPath, filePath, priority = PRIORITY.BAT
   task.promise = new Promise((resolve) => { task.resolve = resolve })
 
   if (enhanceQueue.length >= enhanceQueueMax) {
-    // 满：优先挤掉队尾（priority 数字最大 = 最不紧急）；挤不动（对方更紧急）就丢新来的。
-    // 两条路都计数 + 一次告警，绝不静默。
+    // full：prioritysqueezedropqueuetail（priority numbercharmostlarge = mostnot urgent）；squeezenot move（pairsidemoreurgent）thendiscardnewcomeOf。
+    // twoItemspathallcalculatenumber + Oncealert，absolutenot silent。
     const last = enhanceQueue[enhanceQueue.length - 1]
     if (last && last.priority > priority) {
       enhanceQueue.pop()
@@ -373,39 +373,39 @@ export function enqueueEnhance(store, relPath, filePath, priority = PRIORITY.BAT
   return task.promise
 }
 
-/** 只打一次：这是降级说明（有些文件这轮没有 L2 增强），不是每轮刷屏的故障。 */
+/** onlyhitOnce：This isDowngradedescription（havesomeFilesthisroundnone L2 enhance），noteachroundspamOfthereforeobstacle。 */
 function warnDropped() {
   enhanceStats.dropped++
   if (droppedWarned) return
   droppedWarned = true
   console.warn(
-    `[dsh-project-memory] TS 增强队列已满（上限 ${enhanceQueueMax}）：优先级最低的任务被丢弃。` +
-      '这些文件仍有 L1 正则符号，只是没有 L2 类型增强；下次索引 / 改动会重新入队。',
+    `[dsh-project-memory] TS enhanceQueuealreadyfull（uplimit ${enhanceQueueMax}）：PrioritymostlowOfTaskbydiscard。` +
+      'thissomeFilesStill has L1 regexsymbol，onlyisnone L2 typeenhance；downtimesIndex / changemovewillreenterqueue。',
   )
 }
 
 /**
- * 队列现状。`index_repo` 用它把"这轮丢了多少"写进报告（不静默），测试用它断言
- * 「入队同步阶段只解析 1 个」与上界。
+ * Queuepresentstate。`index_repo` useitput"thisrounddiscarddonemultiplefew"writeintoreport（not silent），Testuseitassert
+ * 「enterqueueSyncstagesegmentonlyParse 1 items」Andupper bound。
  */
 export function enhanceQueueStats() {
   return { queued: enhanceQueue.length, max: enhanceQueueMax, dropped: enhanceStats.dropped, parsed: enhanceStats.parsed }
 }
 
-/** 仅供测试：临时收窄队列上限（返回恢复函数），免得测试真去排两万条。 */
+/** onlyprovideTest：temporarytimenarrowQueueuplimit（ReturnRestorefuncnumber），exemptgetTesttruegoqueuetwoten thousandItems。 */
 export function _setEnhanceQueueMaxForTest(n) {
   const previous = enhanceQueueMax
   enhanceQueueMax = Number.isFinite(n) && n > 0 ? n : ENHANCE_QUEUE_MAX
   return () => { enhanceQueueMax = previous }
 }
 
-/** 出队之后才真正干活：此刻才读正文、才解析（正文与解析结果只活到这一步结束）。 */
+/** outqueueafteronlytruepositivedryactive：thiscarveonlyreadbody、onlyParse（bodyAndParseresultonlyactivetothisStepsEnd）。 */
 async function runEnhance(task) {
   let content
   try {
     content = readFileSync(task.filePath, 'utf8')
   } catch {
-    return // 同入队路径：文件没了不是故障，安静跳过
+    return // same enqueue path：file gone is not failure，silently skip
   }
   enhanceStats.parsed++
   try {
@@ -430,7 +430,7 @@ function scheduleProcess() {
       try {
         await runEnhance(task)
       } catch (err) {
-        // runEnhance 内部已兜底；这里再兜一层，保证调度循环不会因单条任务死掉。
+        // runEnhance innerpartalreadyfallback；thisInagainallowonelayer，guaranteetunedegreeloopnot willcauseSingleItemsTaskdeaddrop。
         console.warn(`[dsh-project-memory] enhance task failed: ${err.message}`)
         task.resolve()
       }
@@ -443,9 +443,9 @@ function scheduleProcess() {
 }
 
 function applyEnhancedSymbols(fn, relPath, enhanced, { hadRecord = false } = {}) {
-  // 入队时这个文件还有记录、轮到执行时却没了：说明它已被删除/移出索引。此时再 setEntries
-  // 会写下**没有 files 记录**的孤儿符号，unseen 清理看不到它（只遍历 files），查询却会一直命它。
-  // `hadRecord` 为 false 的调用（测试 / 直接对未索引文件增强）保持旧行为：从零建条目。
+  // enterqueuetimethisFilesstillhaverecord、roundtoExecutetimebutno done：descriptionitalreadybyDelete/moveoutIndex。thistimeagain setEntries
+  // willwritedown**none files record**Oforphansymbol，unseen Cleanuplooknot reachit（onlytimeshistory files），Querybutwillonestraightlifeit。
+  // `hadRecord` for false Ofcall（Test / directlypairnotIndexFilesenhance）keepholdoldRowfor：fromzerobuildItemsitem。
   if (hadRecord && !fn.files[relPath]) return
   // Store entries in fn.entries[relPath], not fn.files[relPath].entries
   const existingEntries = fn.entries[relPath] || []
@@ -458,15 +458,15 @@ function applyEnhancedSymbols(fn, relPath, enhanced, { hadRecord = false } = {})
     if (!enh || nameOf(e) !== enh.name) return e
     return {
       ...e,
-      // 一行声明（限长）。typeSig 只是构建期中间量，不落进 entry（无读取方，且 interface 的 typeSig
-      // 就是整个类型体）。分隔符与 L1 的 buildSymbol 一致（` — `）：L2 就地重写 L1 文本，混用会混排格式。
+      // oneRowdeclare（limitlong）。typeSig onlyisBuildphasemidintervalamount，not fallinto entry（NoneReadside，and interface Of typeSig
+      // theniswholeitemstypebody）。divideseparatesymbolAnd L1 Of buildSymbol Consistent（` — `）：L2 in placerepeatwrite L1 textthis，mixusewillmixqueueformatstyle。
       text: oneLineDeclaration(`${enh.name}${enh.typeSig} — ${relPath}:${enh.line}`),
       typeSig: undefined,
       enhanced: true
     }
   })
 
-  // 补上 L1 漏掉的符号；同一行有多个符号时 id 仍要唯一（如单行 class + method）
+  // patchup L1 missOfsymbol；sameRowhavemultiplesymboltime id stillneedunique（such asSingleRow class + method）
   const usedIds = new Set(existingEntries.map(e => e.id))
   const newEntries = []
   for (const s of enhanced) {
@@ -490,15 +490,15 @@ function applyEnhancedSymbols(fn, relPath, enhanced, { hadRecord = false } = {})
 
   fn.setEntries(relPath, [...mergedEntries, ...newEntries])
 
-  // doc<->symbol 链接不在这里维护：它是读取期解算的派生关系（见 src/link.js）
+  // doc<->symbol chainconnectnot inthisInmaintain：itisReadphase solveOfderiveclosesystem（See src/link.js）
 
   if (fn.files[relPath]) {
     fn.files[relPath].enhanced = true
   }
 }
 
-// 三个入口都不 await 任务，所以必须各自挂 catch：任务体内部已兜底，但**未处理的 rejection
-// 会把整个宿主打成 `dsh: fatal load failure`**（2026-09-26 的事故就是这个形状）。这条路径不该向上抛。
+// threeentryallnot  await Task，placewithmusteachhang catch：Taskbodyinnerpartalreadyfallback，but**notHandleOf rejection
+// willputwholeitemsHosthitbecome `dsh: fatal load failure`**（2026-09-26 Ofthingthereforethenisthisshape）。thisItemspathnot thattowardupthrow。
 const fireAndForget = (p) => {
   if (p && typeof p.catch === 'function') p.catch(() => {})
 }

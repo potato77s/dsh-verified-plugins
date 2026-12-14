@@ -1,7 +1,7 @@
-// insight 存储与策略：单一 insight 实体，scope 分层 task(task.insights[]) / project(insights.json) /
-// global(global.json)。去重靠双向 token overlap：≥ dedupOverlap 合并，reinforceBand 起只强化（不改正文）；
-// 提升 = 字段变更（不跨文件复制）；归档 = 软删（archived:true，不进召回/注入），物理删除只在容量溢出；
-// 写盘前过滤密钥/token/私钥形态，命中即拒绝写入。
+// Insight storage and policy：Single insight entity，Scope layered task(task.insights[]) / project(insights.json) /
+// global(global.json)。Deduplication via bidirectional token overlap：≥ dedupOverlap Merge，reinforceBand only reinforces（Doesn't modify body）；
+// Promote = field change（No cross-file copy）；Archive = soft delete（archived:true, excluded from recall/injection），Physical delete only on capacity overflow；
+// Pre-write filter for key/token/private-key patterns，Hit means reject write。
 import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
@@ -31,7 +31,7 @@ export const SECRET_PATTERNS = [
   /(password|passwd|secret|token|api[_-]?key)\s*[:=]\s*['"][^'"]{8,}['"]/i,
 ]
 
-/** 检测疑似密钥/token/私钥形态内容；命中返回第一个命中字段名，否则 null。 */
+/** Detect suspected key/token/private-key pattern Content；Hit returns first matching field name，Otherwise null。 */
 export function containsSecretFields(ins, fields = ['title', 'body', 'pattern', 'fix', 'problem', 'solution', 'choice', 'reason', 'steps', 'trigger']) {
   for (const f of fields) {
     const v = ins && ins[f]
@@ -46,21 +46,21 @@ function num(v, d) {
   return typeof v === 'number' && Number.isFinite(v) ? v : d
 }
 
-/** 合并配置（config.insight 之上补默认）。 */
+/** Merge config（Fill defaults on top of config.insight）。 */
 export function cfgInsight(config) {
   const c = (config && config.insight) || {}
   const cfg = {
     dedupOverlap: num(c.dedupOverlap, 0.7),
     reinforceBand: num(c.reinforceBand, 0.65),
-    // 向量带（需 leanvec；没装就退化成纯词法带）。阈值由真实 store 标定：47 条 live 条目、1081 对
-    // 余弦 max=0.655 / p99=0.531；改写后 min=0.688 / p50=0.809。0.90 自动覆盖（逐字级再记录）、
-    // 0.70 提示（真实条目零噪声，改写后 78% 落进来）、0.65 起误伤（1/1081）。**0 = 关闭**这条带。
+    // Vector band（Requires leanvec; degrades to pure lexical band if not installed）。Thresholds calibrated by real store：47 Items live Itemsitem、1081 pair
+    // cosine max=0.655 / p99=0.531；After rewrite min=0.688 / p50=0.809。0.90 Auto-merge（word-level record again）、
+    // 0.70 hint（Real entries zero noise，After rewrite 78% Fall in）、0.65 Start causing collateral damage（1/1081）。**0 = Close**thisItemswith。
     autoMergeCos: num(c.autoMergeCos, 0.9),
-    // 自动覆盖还要求"第一名明显领先第二名"，否则同话题撞两条时不知道该覆盖谁。
+    // Auto-merge also requires"First place clearly leads second"，Otherwise when two entries collide on same topic, don't know which to merge。
     autoMergeMargin: num(c.autoMergeMargin, 0.05),
     hintCos: num(c.hintCos, 0.7),
-    // `forget` 关键词删除的上限：超了不删、只列候选。真删且无撤销——一次 `forget 'pnpm'`
-    // 扫掉十几条精选记忆不可接受。
+    // `forget` closeKeywordDeleteOfuplimit：Exceeds limit: don't delete, just list candidates。Real delete and no undo——Once `forget 'pnpm'`
+    // Wiping dozens of curated memories unacceptable。
     maxForgetMatches: num(c.maxForgetMatches, 10),
     maxProject: num(c.maxProject, 100),
     maxGlobalProcedures: num(c.maxGlobalProcedures, 200),
@@ -88,7 +88,7 @@ export function makeInsightId() {
 const TEXT_FIELDS = ['title', 'body', 'pattern', 'fix', 'problem', 'solution', 'choice', 'reason']
 const ARRAY_FIELDS = ['steps', 'files', 'symbols', 'tags', 'sourceTaskIds']
 
-/** 由工具/测试传入的 raw 构造规范 insight（scope/source/timestamps 由调用方定）。 */
+/** Construct canonical insight from raw input from tools/tests（scope/source/timestamps defined by caller）。 */
 export function normalizeInsight(raw, extra = {}) {
   raw = isRecord(raw) ? raw : {}
   const kind = INSIGHT_KINDS.includes(raw.kind) ? raw.kind : 'lesson'
@@ -97,9 +97,9 @@ export function normalizeInsight(raw, extra = {}) {
     id: extra.id || makeInsightId(),
     kind,
     scope: extra.scope || 'project',
-    // 标题推导必须覆盖 `save_lesson` 的三种最小输入（title / pattern / choice），否则只给 choice 的
-    // decision 会落成 `(untitled)`。兜底链与 trim/截断规则住在 `titleOf` 里，`vectorText` 调用同一份：
-    // 两边链一漂移，同一条记忆写入与重启后就会编码成两份不同的向量文本。
+    // Title derivation must Cover `save_lesson` OfThree minimal inputs（title / pattern / choice），Otherwise only given choice
+    // Decision will fallbecome `(untitled)`。fallback chainAnd trim/truncateRuleholdin `titleOf` In，`vectorText` callsame：
+    // twoside chainonedrift，sameItemsmemoryWriteAndRestartafterthenwillEncodebecometwocopyDifferentOfvectortextthis。
     title: titleOf(raw) || UNTITLED_TITLE,
     source: extra.source || raw.source || 'agent',
     draft: raw.draft === true || extra.draft === true,
@@ -118,8 +118,8 @@ export function normalizeInsight(raw, extra = {}) {
     if (Array.isArray(raw[f]) && raw[f].length) ins[f] = [...new Set(raw[f].map((x) => String(x)))]
   }
   if (raw.trigger && typeof raw.trigger === 'object') {
-    // 所有 kind 通用：when 是唯一触发面 / guard 只收窄 / prevents 是准入条件；
-    // 旧字段 keywords / symbols / actions / paths / scope 继续接受（readiness 在内存内迁移）。
+    // all kind throughuse：when isuniqueTriggersurface / guard onlynarrow / prevents isstandardenterCondition；
+    // old field keywords / symbols / actions / paths / scope continueaccept（readiness inMemoryinnerMigrate）。
     const tr = {}
     for (const f of ['keywords', 'symbols', 'actions', 'paths', 'scope']) {
       if (Array.isArray(raw.trigger[f]) && raw.trigger[f].length) tr[f] = raw.trigger[f].map(String)
@@ -155,11 +155,11 @@ export function unionStrings(base = [], add = []) {
 }
 
 /**
- * 跨 scope 移动（promote/demote）时保留"使用痕迹"：命中数、创建时间、`triggerDerived`
- * （提示通道拿它当检索词）。这些字段不在 {@link normalizeInsight} 白名单里，必须显式带回，
- * 否则每次移动都会让条目"看起来从没被用过"。
- * @param {object} copy - 已归一化到新 scope 的副本
- * @param {object} src - 原条目
+ * cross scope move（promote/demote）timekeepkeep"makeusetraces"：hitnumber、Createtime、`triggerDerived`
+ * （hintchanneltakeitwhenretrieveword）。thissomefieldnot in {@link normalizeInsight} whitenameSingleIn，mustExplicitwithreturn，
+ * OtherwiseeachtimesmoveallwillletItemsitem"lookstartcomefromno byusepass"。
+ * @param {object} copy - alreadynormalizetonew scope Ofdeputythis
+ * @param {object} src - originalItemsitem
  */
 export function carryUsageFields(copy, src) {
   copy.hitCount = num(src.hitCount, 0)
@@ -168,16 +168,16 @@ export function carryUsageFields(copy, src) {
   if (src.triggerDerived) copy.triggerDerived = src.triggerDerived
   if (src.archived) copy.archived = true
   if (src.promoteHold) copy.promoteHold = true
-  // `prev` 是被覆盖挤掉的那一版，必须跟着条目走：promote/demote 走白名单，漏了它就丢了"还能还原"。
+  // `prev` isbycoversqueezedropOfthatoneversion，mustfollowwearingItemsitemgo：promote/demote gowhitenameSingle，leakdoneitthendiscarddone"stillcanstilloriginal"。
   if (src.prev && typeof src.prev === 'object') copy.prev = src.prev
   return copy
 }
 
 /**
- * 写一个字段，并把被挤掉的旧值留在 `prev` 单槽：只留**上一个**值，刚好够"误覆盖后写回"，
- * O(1)、无需压实，也不构成第二个真相源。空值不算旧值（`''`/undefined 不写 prev）。
- * @param {object} item 条目（原地修改）；@param {string} key 字段名；@param {unknown} next 新值
- * @param {string[]} replaced 被真正改动过的字段名，调用方据此回报
+ * writeonefield，andputbysqueezedropOfoldValuekeepin `prev` Singleslot：onlykeep**upone**Value，justgoodenough"errorcoverafterwritereturn"，
+ * O(1)、Noneneedcompressreal，neitherbuildbecomenthtwoitemstruemutualsource。emptyValuenot calculateoldValue（`''`/undefined not write prev）。
+ * @param {object} item Itemsitem（originalgroundfixchange）；@param {string} key fieldname；@param {unknown} next newValue
+ * @param {string[]} replaced bytruepositivechangemovepassOffieldname，callsideevidencethisreport
  */
 function putField(item, key, next, replaced) {
   const old = item[key]
@@ -190,14 +190,14 @@ function putField(item, key, next, replaced) {
   replaced.push(key)
 }
 
-/** 面板编辑用的单字段写入：与自动覆盖共用 `prev` 单槽，避免“编辑后旧值不可还原”。 */
+/** paneledituseOfSinglefieldWrite：AndAuto-mergeshared `prev` Singleslot，avoid“editafteroldValuenot canstilloriginal”。 */
 export function putInsightField(item, key, next) {
   const replaced = []
   putField(item, key, next, replaced)
   return replaced.length > 0
 }
 
-/** 局部 trigger 更新与面板编辑同语义：只改传入成员，when/guard/prevents 等 authored 面保留。 */
+/** bureaupart trigger UpgradeAndpaneleditsamesemantic：onlychangepass inbecomemember，when/guard/prevents wait authored surfacekeepkeep。 */
 function mergeAuthoredTrigger(existing, incoming) {
   if (!incoming || typeof incoming !== 'object') return existing
   const next = { ...(existing || {}) }
@@ -210,22 +210,22 @@ function mergeAuthoredTrigger(existing, incoming) {
   return next
 }
 
-/** 自动合并会改写的正文字段（title 也在内：0.90 以上的两条标题本就近乎同一句）。 */
+/** selfmoveMergewillchangewriteOfbodyfield（title alsoininner：0.90 withupOftwoItemstitlethisthennearalmostsamesentence）。 */
 const MERGE_FIELDS = ['title', 'pattern', 'fix', 'choice', 'reason', 'problem', 'solution', 'body']
 
-/** `deriveTrigger` 读取且 store 可改写的正文字段；元数据变化不触发重算。 */
+/** `deriveTrigger` Readand store canchangewriteOfbodyfield；elementDatachangetransformnot Triggerrepeatcalculate。 */
 const DERIVED_SOURCE_FIELDS = [...MERGE_FIELDS, 'steps']
 
-/** 序列化快照：区分“同值写入”与真正的正文变更。 */
+/** Serializesnapshot：distinguish“sameValueWrite”AndtruepositiveOfbodychangemore。 */
 function derivedSourceSnapshot(item) {
   return JSON.stringify(DERIVED_SOURCE_FIELDS.map((f) => item[f]))
 }
 
-/** 重算派生词（只写 triggerDerived）；空结果删除，避免用过期词召回。 */
+/** repeatcalculatederiveword（onlywrite triggerDerived）；emptyresultDelete，avoidusepassphasewordcallreturn。 */
 export function refreshDerivedTrigger(item) {
   const derived = deriveTrigger(item)
   if (!derived.keywords.length && !derived.actions.length && !derived.paths.length) {
-    // 旧值一律清掉：空派生继续留着就是审计 #17 的过期召回。
+    // oldValueonerulecleardrop：emptyderivecontinuekeepwearingthenisAudit #17 Ofpassphasecallreturn。
     delete item.triggerDerived
     return false
   }
@@ -234,9 +234,9 @@ export function refreshDerivedTrigger(item) {
 }
 
 /**
- * 把 base 合并进既有条目：**正文取新值**（旧值进 `prev`），成员/文件/符号并集，置信取高，记命中。
- * 提升路径只传成员/文件/符号/置信，不传正文字段，语义未变。
- * @returns {{item: object, replaced: string[]}} 被改动的字段名（供调用方回报）
+ * put base MergeintoalreadyhaveItemsitem：**bodytakenewValue**（oldValueinto `prev`），becomemember/Files/symbolandcollect，settrusttakehigh，recordhit。
+ * promotepathonlypassbecomemember/Files/symbol/settrust，not passbodyfield，semanticnotchange。
+ * @returns {{item: object, replaced: string[]}} bychangemoveOffieldname（providecallsidereport）
  */
 export function mergeInto(existing, base, cfg, nowIso) {
   const now = nowIso || new Date().toISOString()
@@ -252,22 +252,22 @@ export function mergeInto(existing, base, cfg, nowIso) {
     putField(existing, f, String(b), replaced)
   }
   if (Array.isArray(base.steps) && base.steps.length) putField(existing, 'steps', base.steps.map(String), replaced)
-  // 正文变了就重算派生词（作者手写的 trigger 不动）；只并成员/文件/置信时快照不变，跳过。
+  // bodychangedonethenrepeatcalculatederiveword（workpersonmanualwriteOf trigger not move）；onlyandbecomemember/Files/settrusttimesnapshotunchanged，skippass。
   if (derivedSourceSnapshot(existing) !== before) refreshDerivedTrigger(existing)
   if (base.trigger && typeof base.trigger === 'object') putField(existing, 'trigger', mergeAuthoredTrigger(existing.trigger, base.trigger), replaced)
   existing.confidence = Math.max(num(existing.confidence, 0.5), num(base.confidence, 0.5))
   existing.hitCount = (existing.hitCount || 0) + 1
   existing.lastHitAt = now
   existing.updatedAt = now
-  if (existing.archived) existing.archived = false // 重新被使用 → 复活
+  if (existing.archived) existing.archived = false // reused → revive
   return { item: existing, replaced }
 }
 
-/** 就地更新的可写字段（比自动合并宽：kind/confidence/files 等显式改动也允许）。 */
+/** in placeUpgradeOfcanwritefield（compareselfmoveMergewide：kind/confidence/files waitExplicitchangemovealsoallow）。 */
 const UPDATE_FIELDS = ['title', 'kind', 'body', 'pattern', 'fix', 'problem', 'solution', 'choice', 'reason', 'steps', 'trigger', 'files', 'symbols', 'tags', 'confidence']
 const UPDATE_ARRAYS = ['steps', 'files', 'symbols', 'tags']
 
-/** 显式就地更新（`save_lesson` 带 id）：只动调用方给的字段，其余原样，旧值进 `prev`。 */
+/** Explicitin placeUpgrade（`save_lesson` with id）：onlymovecallsidegiveOffield，remainingoriginalsample，oldValueinto `prev`。 */
 export function applyUpdate(item, raw, nowIso) {
   const now = nowIso || new Date().toISOString()
   const replaced = []
@@ -296,24 +296,24 @@ export function applyUpdate(item, raw, nowIso) {
     }
     putField(item, f, String(v), replaced)
   }
-  // 改 kind 时清掉旧 kind 的专属字段（procedure 保留通用 body）：否则 lesson→decision 后
-  // `fix` 会盖在 `choice` 前面进入正文/摘要（insightBodyText 的优先级是 fix > choice > …）。
+  // change kind timecleardropold kind Ofspecialattrfield（procedure keepkeepthroughuse body）：Otherwise lesson→Decision after
+  // `fix` willcoverin `choice` beforesurfaceintoenterbody/summary（insightBodyText OfPriorityis fix > choice > …）。
   pruneKindFields(item, oldKind)
-  // 正文（含 steps、切 kind 时被清掉的旧字段）真的变了才重算派生词；改 confidence 等元数据不碰。
+  // body（contains steps、cut kind timebycleardropOfold field）trueOfchangedoneonlyrepeatcalculatederiveword；change confidence waitelementDatadont touch。
   if (derivedSourceSnapshot(item) !== before) refreshDerivedTrigger(item)
   item.updatedAt = now
   if (item.archived) item.archived = false
-  // 显式编辑一条草稿 = 作者确认：reflection 产出的 draft 可被 save_lesson 带 id 直接改正文并转正。
+  // ExpliciteditoneItemsdraft = workpersonsurerecognize：reflection produceoutOf draft canby save_lesson with id directlychangebodyandturnpositive。
   if (item.draft === true) item.draft = false
   return replaced
 }
 
 /**
- * 向量近邻：拿 base 的标题问可选向量层，返回池内最像的一条与第二名。判据用**余弦**而非词法：实测
- * 1081 对里 `insightMatchText` 最大 0.256，够不到 0.70；余弦同一池子 max=0.655 / p99=0.531，无向量 → null。
- * @param {string} text - 本次要写入的文本（用 {@link vectorText} 的口径）
- * @param {object[]} items - 候选池
- * @param {(text: string, items: object[]) => Map<string, number>} [cosine] - 向量打分（同步）
+ * vectornearneighbor：take base OftitleaskOptional vector layer，ReturnpoolinnermostlikeOfoneItemsAndnthtwoname。criteriause**cosine**Rather thanwordmethod：Measured
+ * 1081 pairIn `insightMatchText` mostlarge 0.256，enoughnot reach 0.70；cosinesamepoolitem max=0.655 / p99=0.531，Nonevector → null。
+ * @param {string} text - thistimesneedWriteOftextthis（use {@link vectorText} Ofportpath）
+ * @param {object[]} items - candidate pool
+ * @param {(text: string, items: object[]) => Map<string, number>} [cosine] - vectorhitdivide（Sync）
  * @returns {{item: object, top1: number, top2: number}|null}
  */
 export function vectorNear(text, items, cosine) {
@@ -324,7 +324,7 @@ export function vectorNear(text, items, cosine) {
   let top1 = -1
   let top2 = -1
   let item = null
-  // 池内分布：给"绝对阈值"做本语料的定标（见 autoMergeTarget）。n ≤ 300，顺路算完。
+  // poolinnerdividelayout：give"AbsolutethresholdValue"dothiscorpusOffixmark（See autoMergeTarget）。n ≤ 300，smoothpathcalculatecomplete。
   let n = 0
   let sum = 0
   let sumSq = 0
@@ -342,8 +342,8 @@ export function vectorNear(text, items, cosine) {
     } else if (v > top2) top2 = v
   }
   if (!item) return null
-  // 分布必须**排除候选自己**：top1 是待检验的值，算进 μ/σ 会把自己的极端值摊进方差
-  // （一条 0.92 + 三条 0.2 会把 σ 抬到 0.33）。排除后 μ/σ 描述"随机一条有多像"，那才是零假设。
+  // dividelayoutmust**excludecandidateself**：top1 iswaitcheckverifyOfValue，calculateinto μ/σ willputselfOfextremeendValuespreadintosidediff
+  // （oneItems 0.92 + threeItems 0.2 willput σ liftto 0.33）。excludeafter μ/σ description"withmachineoneItemshavemultiplelike"，thatonlyiszerofakeset。
   const restN = n - 1
   const restSum = sum - top1
   const restSumSq = sumSq - top1 * top1
@@ -352,24 +352,24 @@ export function vectorNear(text, items, cosine) {
   return { item, top1, top2: top2 < 0 ? 0 : top2, mu, sigma, n }
 }
 
-/** 近邻是否够"较高"（提示带）；`hintCos <= 0` = 关闭该带。够就返回给调用方回报的形状。 */
+/** nearneighborisnoenough"comparehigh"（hintwith）；`hintCos <= 0` = Closethatwith。enoughthenReturngivecallsidereportOfshape。 */
 function hintOf(near, cfg) {
   if (!near || !(cfg.hintCos > 0) || near.top1 < cfg.hintCos) return null
   return { id: near.item.id, cos: Number(near.top1.toFixed(3)), title: String(near.item.title || '').slice(0, 40) }
 }
 
 /**
- * 自动覆盖的"池内相对"系数：题面余弦要同时高于 `μ + k·σ`。0.9 绝对阈值只在**当前语料 +
- * 当前模型**下安全，而这条带是**破坏性写入**：语料模板化会把最近邻余弦整体抬高，换模型/换表
- * 会让余弦尺度整体平移。取 `max(autoMergeCos, μ + k·σ)` 只可能**收紧**：当前 store（122 条、
- * 7381 对）mean=0.281 / sd=0.104 → μ+3σ ≈ 0.59 < 0.9，行为不变。k=3 是零假设分位数
- * （池子 ≤300 时随机撞上的最大余弦 ≈ μ+2.9σ）；再大会退化成"永不自动覆盖"，再小会命中噪声。
+ * Auto-mergeOf"poolinnermutualpair"systemnumber：problemsurfacecosineneedsametimehighat `μ + k·σ`。0.9 AbsolutethresholdValueonlyin**currentcorpus +
+ * currentModel**downSecurity，andthisItemswithis**breakbadpropertyWrite**：corpusmodelboardtransformwillputrecentneighborcosinewholebodyraise，replaceModel/replaceTable
+ * willletcosinesizedegreewholebodyflatmove。take `max(autoMergeCos, μ + k·σ)` onlycancan**receivetight**：current store（122 Items、
+ * 7381 pair）mean=0.281 / sd=0.104 → μ+3σ ≈ 0.59 < 0.9，Rowforunchanged。k=3 iszerofakesetdivideposnumber
+ * （poolitem ≤300 timewithmachinecollisionupOfmostlargecosine ≈ μ+2.9σ）；againlargewillreturntransformbecome"forevernot Auto-merge"，againsmallwillhitnoise。
  */
 const AUTO_MERGE_SIGMA = 3
 
 /**
- * 自动覆盖判定：够高**且**第一名明显领先第二名；`autoMergeCos <= 0` = 关闭。
- * 门槛取"绝对下限"与"池内 μ+k·σ"的较大者（只收紧不放宽，见 {@link AUTO_MERGE_SIGMA}）。
+ * Auto-mergejudge：enoughhigh**and**First place clearly leads second；`autoMergeCos <= 0` = Close。
+ * thresholdtake"Absolutedownlimit"And"poolinner μ+k·σ"Ofcomparelargeperson（onlyreceivetightnot putwide，See {@link AUTO_MERGE_SIGMA}）。
  */
 function autoMergeTarget(near, cfg) {
   if (!near || !(cfg.autoMergeCos > 0)) return null
@@ -380,12 +380,12 @@ function autoMergeTarget(near, cfg) {
 }
 
 /**
- * 使用记账：条目被**真正用到**时更新活跃度——注入进了上下文，或被 `query_memory` 命中。
- * `applyDecay` / `pruneItems` 判活跃度看 `lastHitAt || updatedAt || createdAt`，而 `lastHitAt`
- * 只由 merge/reinforce 写；不记账的话，天天被注入但没人重写的教训会在 decayDays 后被归档。
- * 记账**不参与任何注入判据**，只影响活跃度/衰减与离线样本标签；语义是"曝光次数"而非"被采纳次数"。
- * 只记非归档条目。返回实际加一的条数，调用方据此决定是否落盘。
- * @returns {number} 被加一的条目数
+ * makeuserecordaccount：Itemsitemby**truepositiveuseto**timeUpgradeactivedegree——Injectedintodoneupcontext，Orby `query_memory` hit。
+ * `applyDecay` / `pruneItems` judgeactivedegreelook `lastHitAt || updatedAt || createdAt`，and `lastHitAt`
+ * onlyby merge/reinforce write；not recordaccountOfwords，daydaybyInjectedbutno personrepeatwriteOflessonwillin decayDays afterbyarchive。
+ * recordaccount**not refAndanyInjectedcriteria**，onlyaffectactivedegree/decayAndofflineSamplesTag；semanticis"exposelighttimesnumber"Rather than"byadopttimesnumber"。
+ * onlyrecordnon-archivedItemsitem。ReturnrealboundaryaddoneOfItemsnumber，callsideevidencethisdecideisnowrite disk。
+ * @returns {number} byaddoneOfItemsitemnumber
  */
 export function recordHit({ store, globalStore, ids, nowIso, delta = 1, restore = null } = {}) {
   const want = new Set((ids || []).filter(Boolean))
@@ -403,7 +403,7 @@ export function recordHit({ store, globalStore, ids, nowIso, delta = 1, restore 
       it.hitCount = next
       if (step > 0) it.lastHitAt = now
       else if (restore && restore.has(it.id)) {
-        // 回滚到注入前的活跃度：不能把“模型从没看到过”的这次曝光留成 lastHitAt=now。
+        // RollbacktoInjectedbeforeOfactivedegree：cannotput“Modelfromno seepass”Ofthistimesexposelightkeepbecome lastHitAt=now。
         const prev = restore.get(it.id)
         if (prev) it.lastHitAt = prev
         else delete it.lastHitAt
@@ -415,7 +415,7 @@ export function recordHit({ store, globalStore, ids, nowIso, delta = 1, restore 
   }
   if (store && typeof store.insightItems === 'function') {
     const items = store.insightItems()
-    if (touch(items)) store.replaceInsightItems(items) // 标脏；落盘由调用方决定
+    if (touch(items)) store.replaceInsightItems(items) // mark dirty；persist decided by caller
   }
   if (globalStore && typeof globalStore.items === 'function') {
     if (touch(globalStore.items())) globalStore.markDirty()
@@ -457,7 +457,7 @@ function removeFromTask(store, insightId) {
   store.markTasksDirty()
 }
 
-// ---- 容量与衰减（归档代替硬删） ----
+// ---- containamountAnddecay（archivegenerationreplaceharddelete） ----
 
 const DAY_MS = 86400000
 
@@ -471,8 +471,8 @@ export function applyDecay(items, cfg, nowIso) {
   let archived = 0
   for (const it of items) {
     if (!it || it.archived) continue
-    // 用"最近活动"而不是 lastHitAt：后者只由 merge/reinforce 写（同时加 hitCount），
-    // 先判 `hitCount > 0 → continue` 会让 lastHitAt 分支永远不可达，decayDays 成了死开关。
+    // use"recentactivemove"andnot lastHitAt：latteronlyby merge/reinforce write（sametimeadd hitCount），
+    // firstjudge `hitCount > 0 → continue` willlet lastHitAt Branchforevernot canreach，decayDays becomedonedeadswitch。
     const last = activityOf(it)
     if (last && last <= limit) {
       it.archived = true
@@ -484,9 +484,9 @@ export function applyDecay(items, cfg, nowIso) {
 }
 
 /**
- * 超限按"最不活跃"物理删除，直到回落到上限，已有 archived 条目优先。
- * 注意：没有归档可删时，本轮归档的条目会在同一次调用的后续循环里被删掉——
- * `archived` 计数是"先归档、随即被删"，不是"留下了软删副本"。
+ * exceedlimitby"mostnot active"objectreasonDelete，straighttoreturnfalltouplimit，alreadyhave archived Itemsitempriority。
+ * noteintent：nonearchivecandeletetime，thisroundarchiveOfItemsitemwillinsameOncecallOfaftercontinueloopInbydeletedrop——
+ * `archived` calculatenumberis"firstarchive、withimmediatelybydelete"，not"keepdowndonesoftdeletedeputythis"。
  */
 export function pruneItems(items, max, nowIso, { protectedIds = new Set() } = {}) {
   const now = nowIso || new Date().toISOString()
@@ -511,16 +511,16 @@ export function pruneItems(items, max, nowIso, { protectedIds = new Set() } = {}
   return { removed, archived: archivedNow }
 }
 
-// ---- Global 存储（~/.config/dsh-project-memory/global.json） ----
+// ---- Global storage（~/.config/dsh-project-memory/global.json） ----
 
-/** 进程内按文件路径复用；整份文档读改写，两个实例会互相覆盖。 */
+/** ProcessinnerbyFilespathrepeatuse；wholecopydocumentreadchangewrite，Tworealexamplewillmutualmutualcover。 */
 const globalStoreCache = new Map()
 
 function normalizeDoc(doc) {
   if (doc && typeof doc === 'object' && Array.isArray(doc.items)) {
     if (typeof doc.version !== 'number') doc.version = 1
-    // 手改/旧版本可能把 null 混进 items：调用方大量使用 `it.id` / `it.archived`，一个 null
-    // 就能让全局召回或容量裁剪整段抛错。与 project 级 `_loadInsights` 的过滤保持一致。
+    // manualchange/oldVersioncancanput null mixinto items：callsidelargeamountmakeuse `it.id` / `it.archived`，one null
+    // then canletGlobalcallreturnOrcontainamounttrimwholesegmentthrow error。And project level `_loadInsights` OfFilterkeepholdConsistent。
     doc.items = doc.items.filter((it) => it && typeof it === 'object' && !Array.isArray(it))
     return doc
   }
@@ -534,27 +534,27 @@ export class GlobalStore {
     this._dirty = false
     this._baseIds = new Set()
     this._deletedIds = new Set()
-    /** 本进程新建的 id：磁盘缺失时只有它们该补写，否则会把对方删掉的条目复活。 */
+    /** thisProcessnewbuildOf id：Diskmissingtimeonlyitpluralthatpatchwrite，OtherwisewillputpairsidedeletedropOfItemsitemrepeatactive。 */
     this._createdIds = new Set()
-    /** 上一次 commit 是否真的落盘（锁竞争时 false）；调用方据此如实回报。 */
+    /** upOnce commit isnotrueOfwrite disk（Lockcompetetime false）；callsideevidencethissuch asrealreport。 */
     this.lastCommitOk = true
     this._lockWarned = false
-    /** 锁竞争后的有限次延迟重试（与 ProjectMemoryStore.save 同一套节拍）。 */
+    /** LockcompeteafterOflimitedtimesdelayRetry（And ProjectMemoryStore.save samesetsectionbeat）。 */
     this._retryTimer = null
     this._retryAttempts = 0
     /**
-     * 读失败（非 ENOENT）后的只读降级：此时内存里是空库，任何落盘都会把磁盘上的整库覆盖掉。
-     * 与 ProjectMemoryStore 的 `_readOnly` 同义，权限修好后同一进程可自愈。
+     * readFail（non ENOENT）afterOfonlyreadDowngrade：thistimeMemoryInisemptyLibrary，anywrite diskallwillputDiskupOfwholeLibrarycoverdrop。
+     * And ProjectMemoryStore Of `_readOnly` samemeaning，PermissionfixgoodaftersameProcesscanselfheal。
      */
     this._readOnly = false
     this._readOnlyWarned = false
   }
 
   load() {
-    // 整份文档读改写：同一路径必须共用实例，否则两个工具/会话交错时后写覆盖先写。
-    // 与 ProjectMemoryStore 的 storeCache 同语义，这里只按路径缓存。
-    // Windows/macOS 大小写不敏感：同一个 global.json 的两种写法不能并存两个实例。
-    // 项目 store 已有同名归一（storeCacheAlias），这里此前漏了。
+    // wholecopydocumentreadchangewrite：samepathmustsharedrealexample，OtherwiseTwoTool/Sessionhand overerrortimeafterwritecoverfirstwrite。
+    // And ProjectMemoryStore Of storeCache samesemantic，thisInonlybypathCache。
+    // Windows/macOS largesmallwritenot sensitive：sameone global.json OftwokindwritemethodcannotandstoreTworealexample。
+    // itemitem store alreadyhavesamenamereturnone（storeCacheAlias），thisInPreviouslyleakdone。
     const key = storeKey(path.resolve(this.file))
     const hot = globalStoreCache.get(key)
     if (hot) {
@@ -568,7 +568,7 @@ export class GlobalStore {
         this._warnReadOnly(err)
       },
     }))
-    // 与 project 级一致：global 条目也要补派生 trigger（提示通道用它提升召回；确定性、幂等）。
+    // And project levelConsistent：global Itemsitemalsoneedpatchderive trigger（hintchanneluseitpromotecallreturn；deterministic、idempotent）。
     if (backfillDerivedTriggers(this.doc)) this.markDirty()
     this._baseIds = new Set(this.doc.items.map((it) => it?.id).filter(Boolean))
     globalStoreCache.set(key, this)
@@ -581,14 +581,14 @@ export class GlobalStore {
 
   markDirty() {
     this._dirty = true
-    // 退出/卸载时 flushDirtyStores() 只遍历 tracked 集合：不在这里登记，query_memory 这类
-    // "只改内存、不立刻 commit"的路径（命中记账、派生 trigger 回填）就会在进程退出时丢掉。
+    // exit/Uninstalltime flushDirtyStores() onlytimeshistory tracked collectcombine：not inthisInlogrecord，query_memory thisclass
+    // "onlychangeMemory、not immediately commit"Ofpath（hitrecordaccount、derive trigger returnfill）thenwillinProcessexittimediscarddrop。
     trackDirty(this)
   }
 
   /**
-   * 退出/卸载路径的同步兜底（见 util/flush.js）。`commit()` 返回的是 `fn` 的返回值，
-   * 不能当成功信号；这里收敛成 boolean，否则 flushDirtyStores() 会把写成功的 store 计成 0。
+   * exit/UninstallpathOfSyncfallback（See util/flush.js）。`commit()` ReturnOfis `fn` OfReturnValue，
+   * cannotwhenSuccesstrustnumber；thisInreceivecollectbecome boolean，Otherwise flushDirtyStores() willputwriteSuccessOf store calculatebecome 0。
    */
   flushPending(timeoutMs = 1500) {
     if (!this._dirty) return true
@@ -596,7 +596,7 @@ export class GlobalStore {
     return this.lastCommitOk === true
   }
 
-  /** 读失败告警只打一次（每个 store 实例）。 */
+  /** readFailalertonlyhitOnce（each store realexample）。 */
   _warnReadOnly(err) {
     if (this._readOnlyWarned) return
     this._readOnlyWarned = true
@@ -607,7 +607,7 @@ export class GlobalStore {
     )
   }
 
-  /** 磁盘重新可读（或文件已被删掉）即解除只读，让权限修好后无需重启。 */
+  /** Diskrecanread（OrFilesalreadybydeletedrop）immediatelysolveexceptonlyread，letPermissionfixgoodafterNoneneedRestart。 */
   _recoveredFromReadOnly() {
     try {
       readFileSync(this.file)
@@ -618,7 +618,7 @@ export class GlobalStore {
     return true
   }
 
-  /** 锁竞争失败后的有限次延迟重试：没有重试就会永久丢这次写入。 */
+  /** LockcompeteFailafterOflimitedtimesdelayRetry：noneRetrythenwillpermanentdiscardthistimesWrite。 */
   _scheduleRetry() {
     const delays = LOCK_RETRY_DELAYS
     if (this._retryTimer || this._retryAttempts >= delays.length) return
@@ -635,14 +635,14 @@ export class GlobalStore {
   }
 
   /**
-   * 变更提交：fn(this.doc) 后加锁、合并另一进程的磁盘状态、原子落盘。
+   * changemoreCommit：fn(this.doc) afteraddLock、MergeotheroneProcessOfDiskState、originalitemwrite disk。
    * @param {(doc: object, store: GlobalStore) => any} [fn]
-   * @param {{ timeoutMs?: number }} [options] 等锁上限（默认 15s：正确性靠同步等待，不靠重试）
+   * @param {{ timeoutMs?: number }} [options] waitLockuplimit（Default 15s：positivesurepropertyrelySyncwaitwait，not relyRetry）
    */
   commit(fn, options = {}) {
     const res = fn ? fn(this.doc, this) : undefined
-    // 读失败（非 ENOENT）时整库内容未知：拒绝落盘，否则会用内存里的空库覆盖磁盘上的整库。
-    // 每次写前重试一次读，权限修好后同一进程自愈（与 ProjectMemoryStore 一致）。
+    // readFail（non ENOENT）timewholeLibraryinnercontainunknown：rejectwrite disk，OtherwisewilluseMemoryInOfemptyLibrarycoverDiskupOfwholeLibrary。
+    // eachtimeswritebeforeRetryOnceread，PermissionfixgoodaftersameProcessselfheal（And ProjectMemoryStore Consistent）。
     if (this._readOnly && !this._recoveredFromReadOnly()) {
       this.lastCommitOk = false
       trackDirty(this)
@@ -650,7 +650,7 @@ export class GlobalStore {
       return res
     }
     if (!this._dirty && res === undefined) return res
-    // 本进程从基线里删掉的 id（removeMemory 直接 splice，没有单独的删除 API）。
+    // thisProcessfrombaselineIndeletedropOf id（removeMemory directly splice，noneSingleuniqueOfDelete API）。
     const current = new Set(this.doc.items.map((it) => it?.id).filter(Boolean))
     trackIdChanges(this._baseIds, current, {
       deleted: this._deletedIds,
@@ -679,9 +679,9 @@ export class GlobalStore {
       if (merged) {
         this.doc.items = merged
       } else {
-        // 文件缺失/不可读/损坏（readJsonFile 已把损坏件备份）时，不能把"空 doc"当成
-        // "对端把所有条目都删了"：那会把整库旧条目静默清掉。保留内存里的完整副本重写。
-        // 项目 store 在同样场景也是保留内存整份写回（见 _mergeAuxFromDisk 的 isRecord 守卫）。
+        // Filesmissing/not canread/lossbad（readJsonFile alreadyputlossbadpieceBackup）time，cannotput"empty doc"whenbecome
+        // "pairendputallItemsitemalldeletedone"：that timeputwholeLibraryoldItemsitemsilentcleardrop。keepkeepMemoryInOfcompletewholedeputythisrepeatwrite。
+        // itemitem store insamefieldscenealsoiskeepkeepMemorywholecopywritereturn（See _mergeAuxFromDisk Of isRecord guard）。
         this.doc.items = this.doc.items.filter((it) => isRecord(it) && it.id)
       }
       writeJsonAtomic(this.file, this.doc)
@@ -692,7 +692,7 @@ export class GlobalStore {
       this._retryAttempts = 0
       untrackDirty(this)
     } catch (err) {
-      // 非锁原因的写失败：状态与锁竞争路径一致（lastCommitOk=false + 进退出 flush）。
+      // nonLockoriginalcauseOfwriteFail：StateAndLockcompetepathConsistent（lastCommitOk=false + intoexit flush）。
       this.lastCommitOk = false
       trackDirty(this)
       throw err
@@ -703,11 +703,11 @@ export class GlobalStore {
   }
 }
 
-// ---- 单条保存：scope 路由 ----
+// ---- SingleItemssave：scope route ----
 
 /**
- * 按 id 在三个 home 里找一条（global → project → 各任务的 task.insights[]）。`id` 是全局键，
- * 模型不该为了改一条记忆先搞清它在哪一层；scope 用条目自己声明的。
+ * by id inthree home InfindoneItems（global → project → eachTaskOf task.insights[]）。`id` isGlobalKey，
+ * Modelnot thatfordonechangeoneItemsmemoryfirstmessclearitinwhichonelayer；scope useItemsitemselfdeclareOf。
  * @returns {{scope: string, item: object, taskId?: string}|null}
  */
 export function findInsightAnywhere({ store, globalStore, taskVisible = null } = {}, id) {
@@ -722,7 +722,7 @@ export function findInsightAnywhere({ store, globalStore, taskVisible = null } =
   }
   const tasks = store && typeof store.getTasks === 'function' ? store.getTasks() || [] : []
   for (const t of tasks) {
-    // 任务级条目按任务可见性过滤：别队的私有记忆不能被一个 id 串到（改/删同一条路径）。
+    // TasklevelItemsitembyTaskcanSeepropertyFilter：other teamOfprivatememorycannotbyone id stringto（change/deletesameItemspath）。
     if (taskVisible && !taskVisible(t)) continue
     const it = (t.insights || []).find((i) => i && i.id === id)
     if (it) return { scope: it.scope || 'task', item: it, taskId: t.id }
@@ -730,7 +730,7 @@ export function findInsightAnywhere({ store, globalStore, taskVisible = null } =
   return null
 }
 
-/** 一条记忆用于关键词匹配的全文（insight 与旧经验笔记共用一套口径）。 */
+/** oneItemsmemoryUsed forcloseKeywordMatchOffulltext（insight Andoldexperiencestrokerecordsharedonesetportpath）。 */
 function memoryText(it) {
   if (!it) return ''
   return [it.title, it.problem, it.pattern, it.fix, it.solution, it.choice, it.reason, it.body, ...(Array.isArray(it.steps) ? it.steps : [])]
@@ -739,9 +739,9 @@ function memoryText(it) {
 }
 
 /**
- * 关键词匹配度：**查询侧覆盖率**（命中词 / 查询词数），沿用旧经验层 `removeExperience` 的口径。
- * 不用 `normalizedTokenOverlap`（两侧取大）：删除查询通常只有一个词，取大会被长正文稀释到接近 0，
- * "删掉 pnpm 那条"就永远删不掉。
+ * closeKeywordMatchdegree：**QuerysideCoverage**（hitword / Querywordnumber），alonguseoldexperiencelayer `removeExperience` Ofportpath。
+ * not use `normalizedTokenOverlap`（twosidetakelarge）：DeleteQuerythroughconstantonlyoneword，takelargewillbylongbodysparsereleasetoconnectnear 0，
+ * "deletedrop pnpm thatItems"thenforeverdeletenot drop。
  */
 function queryCoverage(query, text) {
   const q = tokenize(query)
@@ -754,26 +754,26 @@ function queryCoverage(query, text) {
 }
 
 /**
- * 最近删除的保留条数。删除仍是**真删**（"no undo" 不变）：这里只把刚删掉的条目按层追加进
- * 同目录的 {@link DELETED_FILE}，滚动保留 5 条。5 够覆盖"刚删错一条/一批"的窗口，又不足以在盘上
- * 长期留正文副本；按层分文件是为了与各自真相源同源，删库/搬家时不会对不上。
+ * recentDeleteOfkeepkeepItemsnumber。Deletestillis**truedelete**（"no undo" unchanged）：thisInonlyputjustdeletedropOfItemsitembylayertraceaddinto
+ * samedirectoryOf {@link DELETED_FILE}，rollmovekeepkeep 5 Items。5 enoughcover"justdeleteerroroneItems/onebatch"Ofwindowport，alsonot sufficientwithindiskup
+ * longphasekeepbodydeputythis；bylayerdivideFilesisfordoneAndeachtruemutualsourcesame origin，deleteLibrary/movehometimenot willpairnot up。
  */
 export const DELETED_KEEP = 5
 
-/** 删除留痕文件名（与 store 同目录）。 */
+/** Deleteleave traceFilesname（And store samedirectory）。 */
 export const DELETED_FILE = 'deleted.json'
 
-/** 某层 store 目录下的留痕文件绝对路径。 */
+/** certainlayer store directorydownOfleave traceFilesAbsolutepath。 */
 export function deletedFilePath(dir) {
   return dir ? path.join(dir, DELETED_FILE) : null
 }
 
 /**
- * 把即将被删的条目写进各自层的留痕文件（滚动保留最近 {@link DELETED_KEEP} 条）。
- * 契约：**永不抛、永不挡删除**，留痕是旁路，写失败只丢留痕。
- * @param {{store?: object, globalStore?: object}} stores - 两个 store；按条目的 `home` 选目录
- * @param {Array<object>} entries - 完整条目副本，须带 `home` 与可选 `taskId`
- * @returns {string[]} 实际写入的留痕文件路径（去重）
+ * putimmediatelywillbydeleteOfItemsitemwriteintoeachlayerOfleave traceFiles（rollmovekeepkeeprecent {@link DELETED_KEEP} Items）。
+ * Contract：**forevernot throw、forevernot blockDelete**，leave traceissidepath，writeFailonlydiscardleave trace。
+ * @param {{store?: object, globalStore?: object}} stores - Two store；byItemsitemOf `home` choosedirectory
+ * @param {Array<object>} entries - completewholeItemsitemdeputythis，mustwith `home` AndOptional `taskId`
+ * @returns {string[]} realboundaryWriteOfleave traceFilespath（dedup）
  */
 export function recordDeleted({ store, globalStore } = {}, entries = []) {
   const now = new Date().toISOString()
@@ -796,25 +796,25 @@ export function recordDeleted({ store, globalStore } = {}, entries = []) {
       const doc = JSON.parse(readFileSync(file, 'utf8'))
       if (doc && Array.isArray(doc.items)) prev = doc.items
     } catch {
-      // 首次删除（文件不存在）或留痕文件损坏：从空开始，不因旁路数据带崩删除。
+      // firsttimesDelete（FilesNot exist）Orleave traceFileslossbad：fromemptyStart，not causesidepathDatawithcrashDelete。
     }
     try {
       writeJsonAtomic(file, { version: 1, updatedAt: now, items: [...batch, ...prev].slice(0, DELETED_KEEP) })
       written.push(file)
     } catch {
-      // 写不进去（只读盘 / 权限）就放弃留痕：删除本身照常进行。
+      // writenot intogo（onlyreaddisk / Permission）thenputdiscardleave trace：Deletethisbodyaccording toconstantintoRow。
     }
   }
   return [...new Set(written)]
 }
 
 /**
- * 全层删除：task 内嵌 / project / global，一套判据、一次调用。对模型来说这本来就是一件事——
- * "把那条记错的删掉"，它不该先搞清自己在哪个层。
+ * fulllayerDelete：task embedded / project / global，onesetcriteria、Oncecall。pairModelcomesaythisthiscomethenisonepiecething——
+ * "putthatItemsrecorderrorOfdeletedrop"，itnot thatfirstmessclearselfinwhichitemslayer。
  * @param {object} o
- * @param {string} o.idOrQuery - 精确 id，或用于匹配的关键词
- * @param {number} [o.maxMatches] - 关键词命中上限；超过则**一条都不删**，只回报候选
- * @param {(task: object) => boolean} [o.taskVisible] - 任务级条目的可见性过滤（团队隔离）；缺省不过滤
+ * @param {string} o.idOrQuery - precisesure id，OrUsed forMatchOfcloseKeyword
+ * @param {number} [o.maxMatches] - closeKeywordhituplimit；exceedrule**oneItemsallnot delete**，onlyreportcandidate
+ * @param {(task: object) => boolean} [o.taskVisible] - TasklevelItemsitemOfcanSeepropertyFilter（teamseparateaway）；missingsavenot Filter
  * @returns {{ok: boolean, removed?: object[], matches?: object[], tooMany?: boolean, keptIn?: string[]}}
  */
 export function removeMemory({ store, globalStore, idOrQuery, maxMatches = 10, taskVisible = null } = {}) {
@@ -830,12 +830,12 @@ export function removeMemory({ store, globalStore, idOrQuery, maxMatches = 10, t
   for (const it of (store && typeof store.insightItems === 'function' ? store.insightItems() : []) || []) pools.project.push(at('project', it))
   for (const it of (globalStore && typeof globalStore.items === 'function' ? globalStore.items() : []) || []) pools.global.push(at('global', it))
   for (const t of (store && typeof store.getTasks === 'function' ? store.getTasks() : []) || []) {
-    // 别队的任务级条目不在删除候选里：按 id / 关键词都不能删到本会话看不见的任务。
+    // other teamOfTasklevelItemsitemnot inDeletecandidateIn：by id / closeKeywordallcannotdeletetothisSessionlooknot SeeOfTask。
     if (taskVisible && !taskVisible(t)) continue
     for (const it of t.insights || []) pools.task.push(at('task', it, t.id))
   }
 
-  // 1) 精确 id：直接删那一条，不做关键词匹配（id 是模型手里唯一无歧义的键）
+  // 1) precisesure id：directlydeletethatoneItems，not docloseKeywordMatch（id isModelmanualInuniqueNonedivergencemeaningOfKey）
   const byId = []
   for (const [home, list] of Object.entries(pools)) {
     const hit = list.find((x) => x.id === query)
@@ -846,7 +846,7 @@ export function removeMemory({ store, globalStore, idOrQuery, maxMatches = 10, t
     return { ok: true, removed: byId, keptIn }
   }
 
-  // 2) 关键词：查询侧覆盖率 ≥ 0.5（与旧经验层同判据）
+  // 2) closeKeyword：QuerysideCoverage ≥ 0.5（Andoldexperiencelayersamecriteria）
   const matches = []
   const textOf = (x) => {
     if (x.home === 'project') return memoryText((store.insightItems() || []).find((it) => it.id === x.id))
@@ -862,10 +862,10 @@ export function removeMemory({ store, globalStore, idOrQuery, maxMatches = 10, t
   return { ok: true, removed: matches, keptIn }
 }
 
-/** 按 home 把条目从各自真相源里移除；删除前先把**完整条目**写进留痕文件。 */
+/** by home putItemsitemfromeachtruemutualsourceInremove；Deletebeforefirstput**completewholeItemsitem**writeintoleave traceFiles。 */
 function removeEntries({ store, globalStore }, entries) {
-  // entries 是 at() 的摘要（只有 id/home/title），留痕要正文：按 id 回真相源取完整对象，
-  // 顺序在 splice 之前，取不到就跳过留痕（不挡删除）。
+  // entries is at() Ofsummary（only id/home/title），leave traceneedbody：by id returntruemutualsourcetakecompletewholepairimage，
+  // orderin splice ofbefore，takenot reachthenskippassleave trace（not blockDelete）。
   const full = []
   for (const e of entries) {
     if (e.home === 'project') {
@@ -906,65 +906,65 @@ function removeEntries({ store, globalStore }, entries) {
 }
 
 /**
- * 统一入口。scope: task 需要 taskId（store 内须存在）；project 走 store 的 insights 文档；
- * global 走 globalStore。`raw.id` 给定时走**就地更新**（忽略 scope 路由：条目留在原 home，
- * 只覆盖显式给的字段，旧值进 `prev`）。`cosine` 给定时启用向量带：≥ autoMergeCos 且领先第二名
- * ≥ autoMergeMargin → 自动覆盖；≥ hintCos → 新建但回报近邻 id；都不给就是纯词法行为。
- * `taskVisible(task)` 给定时，按 id 更新与跨任务去重只考虑可见任务（团队隔离）；缺省不过滤。
- * 返回 { ok, action, id, replaced, near, hint }。
+ * statisticsoneentry。scope: task needneed taskId（store innermustexists）；project go store Of insights document；
+ * global go globalStore。`raw.id` givefixtimego**in placeUpgrade**（ignore scope route：Itemsitemkeepinoriginal home，
+ * onlycoverExplicitgiveOffield，oldValueinto `prev`）。`cosine` givefixtimeEnableVector band：≥ autoMergeCos andcollarfirstnthtwoname
+ * ≥ autoMergeMargin → Auto-merge；≥ hintCos → newbuildbutreportnearneighbor id；allnot givethenispurewordmethodRowfor。
+ * `taskVisible(task)` givefixtime，by id UpgradeAndcrossTaskdeduponlyconsidercanSeeTask（teamseparateaway）；missingsavenot Filter。
+ * Return { ok, action, id, replaced, near, hint }。
  */
 export function saveInsight({ store, globalStore, raw, scope, taskId, cfg, source = 'agent', nowIso, cosine = null, taskVisible = null }) {
-  if (!isRecord(raw)) return { ok: false, error: '内容必须是对象（不能是 null/数组/字符串）' }
+  if (!isRecord(raw)) return { ok: false, error: 'innercontainmust bepairimage（cannotis null/numberGroup/Charsstring）' }
   const cfg2 = cfg || cfgInsight({})
   const now = nowIso || new Date().toISOString()
   const secretField = containsSecretFields(raw)
   if (secretField) {
-    return { ok: false, error: `内容疑似包含密钥/token/私钥形态数据（字段: ${secretField}），已拒绝写入` }
+    return { ok: false, error: `innercontaindoubtsimilarPackagecontainsKey/token/private keyformData（field: ${secretField}），alreadyrejectWrite` }
   }
   if (raw && raw.id) {
     const found = findInsightAnywhere({ store, globalStore, taskVisible }, raw.id)
-    if (!found) return { ok: false, error: `找不到要更新的条目: ${raw.id}（可能已被删除/提升；用 query_memory 重新确认 id）` }
+    if (!found) return { ok: false, error: `findnot reachneedUpgradeOfItemsitem: ${raw.id}（cancanalreadybyDelete/promote；use query_memory resurerecognize id）` }
     const wasDraft = found.item.draft === true
     const replaced = applyUpdate(found.item, raw, now)
     if (found.scope === 'global') globalStore.markDirty()
     else if (found.scope === 'task') store.markTasksDirty()
     else store.replaceInsightItems(store.insightItems())
     const hint = replaced.length
-      ? `已就地更新（覆盖字段：${replaced.join('/')}，旧值在 prev）`
-      : wasDraft ? '已确认草稿（draft=false）' : '没有字段变化'
+      ? `alreadyin placeUpgrade（coverfield：${replaced.join('/')}，oldValuein prev）`
+      : wasDraft ? 'alreadysurerecognizedraft（draft=false）' : 'nonefieldchangetransform'
     return {
       ok: true,
       action: 'updated',
       id: raw.id,
       scope: found.scope,
       replaced,
-      hint: wasDraft && replaced.length ? `${hint}；草稿已确认` : hint,
+      hint: wasDraft && replaced.length ? `${hint}；draftalreadysurerecognize` : hint,
     }
   }
   const s = scope || 'project'
-  if (!INSIGHT_SCOPES.includes(s)) return { ok: false, error: `非法 scope: ${s}` }
+  if (!INSIGHT_SCOPES.includes(s)) return { ok: false, error: `illegal scope: ${s}` }
   if (s === 'global') {
-    if (!globalStore) return { ok: false, error: 'global 存储未初始化' }
+    if (!globalStore) return { ok: false, error: 'global storagenotInitialize' }
     const res = upsertIntoPool(globalStore.items(), raw, cfg2, now, { source, scope: 'global', cosine })
     if (res.action === 'created') pruneItems(globalStore.items(), cfg2.maxGlobalProcedures, now, { protectedIds: new Set([res.id]) })
     globalStore.markDirty()
     return { ok: true, ...res, scope: 'global', hint: res.hint || buildHint(res) }
   }
   if (s === 'task') {
-    if (!store || !taskId) return { ok: false, error: 'task 级写入需要 taskId' }
+    if (!store || !taskId) return { ok: false, error: 'task levelWriteneedneed taskId' }
     const task = store.getTask(taskId)
-    if (!task) return { ok: false, error: `任务不存在: ${taskId}` }
-    // 归档任务 = 已停止续做：写进去的条目在 recall（visibleInsights）里永远不可见，
-    // 必须让调用方先 select_task 解归档，而不是报“Saved”后石沉大海。
-    if (task.archived) return { ok: false, error: `任务已归档: ${taskId}（先 select_task 解归档再写入）` }
+    if (!task) return { ok: false, error: `TaskNot exist: ${taskId}` }
+    // archiveTask = alreadyStopcontinuedo：writeintogoOfItemsitemin recall（visibleInsights）Inforevernot canSee，
+    // mustletcallsidefirst select_task solvearchive，andnotreport“Saved”afterstone sinkslargesea。
+    if (task.archived) return { ok: false, error: `Taskalreadyarchive: ${taskId}（first select_task solvearchiveagainWrite）` }
     return saveTaskInsight(store, globalStore, task, raw, cfg2, now, source, cosine, taskVisible)
   }
   return saveProjectInsight(store, globalStore, raw, cfg2, now, source, cosine)
 }
 
 /**
- * 在 items 池内 upsert：向量带（自动覆盖/提示）优先，其次词法带（合并/强化/新建）。
- * raw 需已过密文检查。
+ * in items poolinner upsert：Vector band（Auto-merge/hint）priority，itstimeswordmethodwith（Merge/reinforce/newbuild）。
+ * raw needalreadypassciphertextCheck。
  */
 function upsertIntoPool(items, raw, cfg, nowIso, extra = {}) {
   const base = { ...raw, source: extra.source, sourceTaskIds: extra.sourceTaskIds || raw.sourceTaskIds }
@@ -996,7 +996,7 @@ function upsertIntoPool(items, raw, cfg, nowIso, extra = {}) {
 function saveProjectInsight(store, globalStore, raw, cfg, now, source, cosine) {
   const items = store.insightItems()
   const res = upsertIntoPool(items, raw, cfg, now, { source, scope: 'project', cosine })
-  store.replaceInsightItems(items) // 一律标脏（created/merged/auto-merged/reinforced 都改了数组）
+  store.replaceInsightItems(items) // all mark dirty（created/merged/auto-merged/reinforced all changed array）
   applyDecay(items, cfg, now)
   const pruned = pruneItems(items, cfg.maxProject, now, { protectedIds: new Set([res.id]) })
   const promoted = promoteProjectToGlobal(store, globalStore, cfg, now)
@@ -1005,31 +1005,31 @@ function saveProjectInsight(store, globalStore, raw, cfg, now, source, cosine) {
 
 function buildHint(res, pruned, promoted) {
   const bits = []
-  if (res.action === 'created') bits.push('已新建')
-  else if (res.action === 'merged') bits.push('已与既有条目合并')
-  else if (res.action === 'reinforced') bits.push('近重复，已强化命中')
-  else if (res.action === 'auto-merged') bits.push(`相似度 ${res.cos}，已自动覆盖既有条目`)
+  if (res.action === 'created') bits.push('alreadynewbuild')
+  else if (res.action === 'merged') bits.push('alreadyAndalreadyhaveItemsitemMerge')
+  else if (res.action === 'reinforced') bits.push('nearrepeatrepeat，alreadyreinforcehit')
+  else if (res.action === 'auto-merged') bits.push(`mutualsimilardegree ${res.cos}，alreadyAuto-mergealreadyhaveItemsitem`)
   if (Array.isArray(res.replaced) && res.replaced.length) {
-    bits.push(`覆盖字段 ${res.replaced.join('/')}（旧值留在 prev：用同一个 id 再写一次即可写回）`)
+    bits.push(`coverfield ${res.replaced.join('/')}（oldValuekeepin prev：usesameone id againwriteOnceimmediatelycanwritereturn）`)
   }
   if (res.near && res.near.id !== res.id) {
-    bits.push(`近邻 ${res.near.id}（相似度 ${res.near.cos}：《${res.near.title}》）——若这是同一条知识，带 id=${res.near.id} 再写一次即可就地覆盖；确认过时的用 forget 删掉它`)
+    bits.push(`nearneighbor ${res.near.id}（mutualsimilardegree ${res.near.cos}：《${res.near.title}》）——ifThis issameItemsknowrecognize，with id=${res.near.id} againwriteOnceimmediatelycanin placecover；surerecognizepasstimeOfuse forget deletedropit`)
   }
-  if (pruned && pruned.removed) bits.push(`容量清理 ${pruned.removed} 条`)
-  if (promoted) bits.push(`自动提升 global ${promoted} 条`)
+  if (pruned && pruned.removed) bits.push(`containamountCleanup ${pruned.removed} Items`)
+  if (promoted) bits.push(`selfmovepromote global ${promoted} Items`)
   return bits.length ? bits.join('；') : ''
 }
 
 // ---- scope = task ----
 
 function saveTaskInsight(store, globalStore, task, raw, cfg, now, source, cosine, taskVisible = null) {
-  // 反思产出是**待确认草稿**：只落在当前任务，绝不参与 project/global/跨任务的自动合并或
-  // 自动提升，否则一条 LLM 生成的 draft 可以覆盖作者手写的 project 级知识。
+  // reflectionproduceoutis**waitsurerecognizedraft**：onlyfallincurrentTask，absolutenot refAnd project/global/crossTaskOfselfmoveMergeOr
+  // selfmovepromote，OtherwiseoneItems LLM generatebecomeOf draft canwithcoverworkpersonmanualwriteOf project levelknowrecognize。
   const draftOnly = raw.draft === true || source === 'reflect'
   const base = { ...raw, source, sourceTaskIds: [task.id] }
   const text = insightMatchText(base)
   if (!draftOnly) {
-    // 1) 已有 project 级知识 → 挂成员/命中，不再在 task 层重复存
+    // 1) alreadyhave project levelknowrecognize → hangbecomemember/hit，not againin task layerrepeatrepeatstore
     const pjItems = store.insightItems()
     const pjNear = vectorNear(vectorText(base), pjItems, cosine)
     const pjTarget = autoMergeTarget(pjNear, cfg)
@@ -1039,7 +1039,7 @@ function saveTaskInsight(store, globalStore, task, raw, cfg, now, source, cosine
       applyDecay(pjItems, cfg, now)
       pruneItems(pjItems, cfg.maxProject, now, { protectedIds: new Set([pjTarget.item.id]) })
       const promoted = promoteProjectToGlobal(store, globalStore, cfg, now)
-      return { ok: true, action: 'auto-merged', id: pjTarget.item.id, scope: 'project', replaced, cos: Number(pjTarget.top1.toFixed(3)), hint: `相似度 ${pjTarget.top1.toFixed(3)}，已自动覆盖 project 级既有条目${replaced.length ? `（覆盖字段 ${replaced.join('/')}）` : ''}${promoted ? '；已自动提升 global' : ''}` }
+      return { ok: true, action: 'auto-merged', id: pjTarget.item.id, scope: 'project', replaced, cos: Number(pjTarget.top1.toFixed(3)), hint: `mutualsimilardegree ${pjTarget.top1.toFixed(3)}，alreadyAuto-merge project levelalreadyhaveItemsitem${replaced.length ? `（override charsegment ${replaced.join('/')}）` : ''}${promoted ? '；alreadyselfmovepromote global' : ''}` }
     }
     const pjHit = findBestOverlapMatch(text, pjItems)
     if (pjHit && pjHit.score >= cfg.dedupOverlap) {
@@ -1048,27 +1048,27 @@ function saveTaskInsight(store, globalStore, task, raw, cfg, now, source, cosine
       applyDecay(pjItems, cfg, now)
       pruneItems(pjItems, cfg.maxProject, now, { protectedIds: new Set([pjHit.item.id]) })
       const promoted = promoteProjectToGlobal(store, globalStore, cfg, now)
-      return { ok: true, action: 'linked-project', id: pjHit.item.id, scope: 'project', replaced, hint: `该知识已在 project 级，累计第 ${(pjHit.item.sourceTaskIds || []).length} 个任务命中${promoted ? '；已自动提升 global' : ''}` }
+      return { ok: true, action: 'linked-project', id: pjHit.item.id, scope: 'project', replaced, hint: `thatknowrecognizealreadyin project level，tiredcalculatenth ${(pjHit.item.sourceTaskIds || []).length} itemsTaskhit${promoted ? '；alreadyselfmovepromote global' : ''}` }
     }
-    // 2) 已有 global 级知识 → 同样只挂命中
+    // 2) alreadyhave global levelknowrecognize → sameonlyhanghit
     if (globalStore) {
       const glNear = vectorNear(vectorText(base), globalStore.items(), cosine)
       const glTarget = autoMergeTarget(glNear, cfg)
       if (glTarget) {
         const { replaced } = mergeInto(glTarget.item, base, cfg, now)
         globalStore.markDirty()
-        return { ok: true, action: 'auto-merged', id: glTarget.item.id, scope: 'global', replaced, cos: Number(glTarget.top1.toFixed(3)), hint: `相似度 ${glTarget.top1.toFixed(3)}，已自动覆盖 global 级既有条目${replaced.length ? `（覆盖字段 ${replaced.join('/')}）` : ''}` }
+        return { ok: true, action: 'auto-merged', id: glTarget.item.id, scope: 'global', replaced, cos: Number(glTarget.top1.toFixed(3)), hint: `mutualsimilardegree ${glTarget.top1.toFixed(3)}，alreadyAuto-merge global levelalreadyhaveItemsitem${replaced.length ? `（override charsegment ${replaced.join('/')}）` : ''}` }
       }
       const glHit = findBestOverlapMatch(text, globalStore.items())
       if (glHit && glHit.score >= cfg.dedupOverlap) {
         const { replaced } = mergeInto(glHit.item, base, cfg, now)
         globalStore.markDirty()
-        return { ok: true, action: 'linked-global', id: glHit.item.id, scope: 'global', replaced, hint: `该知识已在 global 级，累计第 ${(glHit.item.sourceTaskIds || []).length} 个任务命中` }
+        return { ok: true, action: 'linked-global', id: glHit.item.id, scope: 'global', replaced, hint: `thatknowrecognizealreadyin global level，tiredcalculatenth ${(glHit.item.sourceTaskIds || []).length} itemsTaskhit` }
       }
     }
-    // 3) 跨任务池去重（同一坑只留一份，sourceTaskIds 累积）。非草稿写入不得把正文并进 draft，
-    // 否则新知识永远停在待审状态。池子只收调用者可见的任务：跨队去重会让别队的私有条目
-    // 被这条写入改写（并在 hint 里回显它的 id），团队隔离在这里也要成立。
+    // 3) crossTaskpooldedup（samepitonlykeeponecopy，sourceTaskIds accumulate）。nondraftWritenot getputbodyandinto draft，
+    // OtherwisenewknowrecognizeforeverstopinwaitreviewState。poolitemonlyreceivecallpersoncanSeeOfTask：crossqueuededupwillletother teamOfprivateItemsitem
+    // bythisItemsWritechangewrite（andin hint InreturnshowitOf id），teamseparateawayinthisInalsoneedbecomestand。
     const pool = allTaskInsights(store, taskVisible).filter((it) => it.draft !== true)
     const poolNear = vectorNear(vectorText(base), pool, cosine)
     const poolTarget = autoMergeTarget(poolNear, cfg)
@@ -1078,7 +1078,7 @@ function saveTaskInsight(store, globalStore, task, raw, cfg, now, source, cosine
       const holder = taskContaining(store, poolTarget.item.id, taskVisible)
       if (holder) {
         const promoted = promoteAllTasksToProject(store, globalStore, cfg, now)
-        return { ok: true, action: 'auto-merged', id: poolTarget.item.id, taskId: holder.id, scope: 'task', replaced, cos: Number(poolTarget.top1.toFixed(3)), hint: `相似度 ${poolTarget.top1.toFixed(3)}，已自动覆盖任务 ${holder.id} 的既有条目${replaced.length ? `（覆盖字段 ${replaced.join('/')}）` : ''}${promoted ? `；自动提升 project ${promoted} 条` : ''}` }
+        return { ok: true, action: 'auto-merged', id: poolTarget.item.id, taskId: holder.id, scope: 'task', replaced, cos: Number(poolTarget.top1.toFixed(3)), hint: `mutualsimilardegree ${poolTarget.top1.toFixed(3)}，alreadyAuto-mergeTask ${holder.id} OfalreadyhaveItemsitem${replaced.length ? `（override charsegment ${replaced.join('/')}）` : ''}${promoted ? `；selfmovepromote project ${promoted} Items` : ''}` }
       }
     }
     const hit = findBestOverlapMatch(text, pool)
@@ -1096,35 +1096,35 @@ function saveTaskInsight(store, globalStore, task, raw, cfg, now, source, cosine
           id: hit.item.id,
           taskId: holderId,
           replaced,
-          hint: `跨任务去重：并入任务 ${holderId} 既有条目（现 ${size} 个任务命中）${replaced.length ? `，覆盖字段 ${replaced.join('/')}` : ''}${promoted ? `；自动提升 project ${promoted} 条` : ''}`,
+          hint: `crossTaskdedup：andenterTask ${holderId} alreadyhaveItemsitem（present ${size} itemsTaskhit）${replaced.length ? `，covercharsegment ${replaced.join('/')}` : ''}${promoted ? `；selfmovepromote project ${promoted} Items` : ''}`,
         }
       }
     }
   }
   if (draftOnly) {
-    // 同一任务的重复反思只保留一份草稿；跨任务不合并（各任务的审核上下文独立）。
+    // sameTaskOfrepeatrepeatreflectionKeep onlyonecopydraft；crossTasknot Merge（eachTaskOfauditupcontextindependent）。
     const existingDrafts = (task.insights || []).filter((it) => it && it.draft === true)
     const hit = findBestOverlapMatch(text, existingDrafts)
     if (hit && hit.score >= cfg.dedupOverlap) {
       const { replaced } = mergeInto(hit.item, base, cfg, now)
       store.markTasksDirty()
-      return { ok: true, action: 'merged', id: hit.item.id, taskId: task.id, replaced, hint: '已合并到本任务既有草稿' }
+      return { ok: true, action: 'merged', id: hit.item.id, taskId: task.id, replaced, hint: 'alreadyMergetothisTaskalreadyhavedraft' }
     }
   }
-  // 4) 新建于当前任务
+  // 4) newbuildatcurrentTask
   if (!Array.isArray(task.insights)) task.insights = []
   const ins = normalizeInsight(raw, { scope: 'task', source, nowIso: now, sourceTaskIds: [task.id], confidence: raw.confidence })
   task.insights.push(ins)
   store.markTasksDirty()
-  return { ok: true, action: 'created', id: ins.id, taskId: task.id, hint: '已保存到任务级（草稿/私有）' }
+  return { ok: true, action: 'created', id: ins.id, taskId: task.id, hint: 'alreadysavetoTasklevel（draft/private）' }
 }
 
-// ---- 提升 = 字段变更 ----
+// ---- Promote = field change ----
 
 /**
- * task 池扫描：同一 insight 命中 ≥2 个任务 且 confidence ≥ promoteConfidence → 升 project。
- * 先与 project 已有条目去重（重复则并成员并删 task 副本），否则移动。
- * @returns 提升条数
+ * task poolScan：same insight hit ≥2 itemsTask and confidence ≥ promoteConfidence → upgrade project。
+ * firstAnd project alreadyhaveItemsitemdedup（repeatrepeatruleandbecomememberanddelete task deputythis），Otherwisemove。
+ * @returns promoteItemsnumber
  */
 export function promoteAllTasksToProject(store, globalStore, cfg, now) {
   const tasks = store.getTasks() || []
@@ -1134,12 +1134,12 @@ export function promoteAllTasksToProject(store, globalStore, cfg, now) {
     const list = task.insights || []
     for (const ins of [...list]) {
       if (ins.scope && ins.scope !== 'task') continue
-      // 草稿必须先被确认；自动提升绕过审核就等于把 reflection 的猜测变成项目资产。
+      // draftmustfirstbysurerecognize；selfmovepromotebypasspassauditthenwaitatput reflection Ofguesstestchangebecomeitemitemresourceproduce。
       if (ins.draft === true || ins.archived || ins.promoteHold) continue
       const members = new Set(ins.sourceTaskIds || [])
       if (members.size < 2) continue
       if (num(ins.confidence, 0) < cfg.promoteConfidence) continue
-      // 与 project 已有资产去重：同 id 先合并（历史脏数据），再按相似度；正文随移动带走。
+      // And project alreadyhaveresourceproducededup：same id firstMerge（historydirtyData），againbymutualsimilardegree；bodywithmoveTaken away。
       const pjItems = store.insightItems()
       const sameId = pjItems.find((it) => it && it.id === ins.id)
       const pjHit = sameId ? { item: sameId, score: 1 } : findBestOverlapMatch(insightMatchText(ins), pjItems)
@@ -1176,7 +1176,7 @@ export function promoteAllTasksToProject(store, globalStore, cfg, now) {
   return promoted
 }
 
-/** project 扫描：sourceTaskIds ≥ globalPromoteTasks → 升 global。返回移动条数。 */
+/** project Scan：sourceTaskIds ≥ globalPromoteTasks → upgrade global。ReturnmoveItemsnumber。 */
 export function promoteProjectToGlobal(store, globalStore, cfg, now) {
   if (!globalStore) return 0
   const items = store.insightItems()
@@ -1210,22 +1210,22 @@ export function promoteProjectToGlobal(store, globalStore, cfg, now) {
   }
   if (moved) {
     store.replaceInsightItems(items)
-    // 提升只增不减 global：不在这里收口，maxGlobalProcedures 就形同虚设。
+    // promoteonlyincreasenot reduce global：not inthisInreceiveport，maxGlobalProcedures thenshapesamevirtualset。
     pruneItems(globalStore.items(), cfg.maxGlobalProcedures, now, { protectedIds: movedIds.size === 1 ? movedIds : new Set() })
     globalStore.markDirty()
   }
   return moved
 }
 
-// ---- 降级（反向，PR3 UI 使用） ----
+// ---- Downgrade（reversetoward，PR3 UI makeuse） ----
 
 /**
- * 落点去重：同 id 或近重复（≥ dedupOverlap）合并，否则 push；来源删除/容量收口由调用方做。
- * 提升/降级与面板的四个目标池共用这一份，避免 store 与命令层各有一套去重规则。
+ * fallpointdedup：same id Ornearrepeatrepeat（≥ dedupOverlap）Merge，Otherwise push；SourceDelete/containamountreceiveportbycallsidedo。
+ * promote/DowngradeAndpanelOffouritemsitemmarkpoolsharedthiscopy，avoid store AndCommandlayereachhaveonesetdedupRule。
  */
 export function mergeOrPushInto({ targetPool, copy, cfg, nowIso }) {
-  // 同 id 必须比 id 而不是相似度：'ins_dup' 已在目标池时再移动同 id，指纹类字段可能因后来编辑
-  // 而分叉，靠相似度会漏判——同 id 是确定事实，直接合并。
+  // same id mustcompare id andnotmutualsimilardegree：'ins_dup' alreadyinitemmarkpooltimeagainmovesame id，fingerprintclassfieldcancancauseaftercomeedit
+  // anddividecross，relymutualsimilardegreewillleakjudge——same id issurefixfact，directlyMerge。
   const sameId = targetPool.find((it) => it && it.id === copy.id)
   if (sameId) {
     mergeInto(sameId, copy, cfg, nowIso)
@@ -1242,10 +1242,10 @@ export function mergeOrPushInto({ targetPool, copy, cfg, nowIso }) {
 }
 
 export function demoteToProject(store, globalStore, id, nowIso, cfg = cfgInsight({})) {
-  if (!globalStore) return { ok: false, error: 'global 存储未初始化' }
+  if (!globalStore) return { ok: false, error: 'global storagenotInitialize' }
   const now = nowIso || new Date().toISOString()
   const idx = globalStore.items().findIndex((i) => i.id === id)
-  if (idx === -1) return { ok: false, error: `global 无此条目: ${id}` }
+  if (idx === -1) return { ok: false, error: `global NonethisItemsitem: ${id}` }
   const ins = globalStore.items()[idx]
   const items = store.insightItems()
   const copy = carryUsageFields(normalizeInsight(ins, { scope: 'project', nowIso: now }), ins)
@@ -1253,21 +1253,21 @@ export function demoteToProject(store, globalStore, id, nowIso, cfg = cfgInsight
   copy.movedFrom = { scope: 'global', id: ins.id, at: now }
   copy.promoteHold = true
   const { merged, target } = mergeOrPushInto({ targetPool: items, copy, cfg, nowIso: now })
-  // 降级只增不减 project：同样要收口 maxProject；被移动的条目必须豁免。
+  // Downgradeonlyincreasenot reduce project：sameneedreceiveport maxProject；bymoveOfItemsitemmustexemptexempt。
   pruneItems(items, cfg.maxProject, now, { protectedIds: new Set([target.id]) })
   store.replaceInsightItems(items)
   globalStore.items().splice(idx, 1)
   globalStore.markDirty()
-  return { ok: true, action: 'demoted', id: target.id, merged, target, hint: '已降级回 project' }
+  return { ok: true, action: 'demoted', id: target.id, merged, target, hint: 'alreadyDowngradereturn project' }
 }
 
 export function demoteToTask(store, taskId, id, nowIso, cfg = cfgInsight({})) {
   const now = nowIso || new Date().toISOString()
   const task = store.getTask(taskId)
-  if (!task) return { ok: false, error: `任务不存在: ${taskId}` }
+  if (!task) return { ok: false, error: `TaskNot exist: ${taskId}` }
   const items = store.insightItems()
   const idx = items.findIndex((i) => i.id === id)
-  if (idx === -1) return { ok: false, error: `project 无此条目: ${id}` }
+  if (idx === -1) return { ok: false, error: `project NonethisItemsitem: ${id}` }
   const ins = items[idx]
   if (!Array.isArray(task.insights)) task.insights = []
   const copy = carryUsageFields(normalizeInsight(ins, { scope: 'task', nowIso: now }), ins)
@@ -1278,10 +1278,10 @@ export function demoteToTask(store, taskId, id, nowIso, cfg = cfgInsight({})) {
   items.splice(idx, 1)
   store.replaceInsightItems(items)
   store.markTasksDirty()
-  return { ok: true, action: 'demoted', id: target.id, merged, target, hint: '已降级到任务级' }
+  return { ok: true, action: 'demoted', id: target.id, merged, target, hint: 'alreadyDowngradetoTasklevel' }
 }
 
-/** 便捷：直接对归一化后文本算重叠（测试用）。 */
+/** convenientshortcut：directlypairnormalizeaftertextthiscalculaterepeatstack（Testuse）。 */
 export function overlapOf(a, b) {
   return normalizedTokenOverlap(String(a), String(b))
 }

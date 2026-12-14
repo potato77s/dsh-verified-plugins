@@ -1,0 +1,1135 @@
+{
+  "missingInEn": [],
+  "missingInZh": [],
+  "extraInEn": [],
+  "hardcodedStrings": [
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 5,
+      "key": "ui.chchchchch",
+      "chineseText": "工作流任务",
+      "context": "'工作流任务'",
+      "suggestedEnglish": "[TODO: Translate \"工作流任务\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 6,
+      "key": "ui.chchch",
+      "chineseText": "进行中",
+      "context": "'进行中'",
+      "suggestedEnglish": "[TODO: Translate \"进行中\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 7,
+      "key": "ui.chch",
+      "chineseText": "总计",
+      "context": "'总计'",
+      "suggestedEnglish": "[TODO: Translate \"总计\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 8,
+      "key": "ui.chchchchchchchch",
+      "chineseText": "收起为顶部迷你条",
+      "context": "'收起为顶部迷你条'",
+      "suggestedEnglish": "[TODO: Translate \"收起为顶部迷你条\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 9,
+      "key": "ui.chchchch",
+      "chineseText": "关闭面板",
+      "context": "'关闭面板（隐藏，/task 可唤起）'",
+      "suggestedEnglish": "[TODO: Translate \"关闭面板\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 9,
+      "key": "ui.chch",
+      "chineseText": "隐藏",
+      "context": "'关闭面板（隐藏，/task 可唤起）'",
+      "suggestedEnglish": "[TODO: Translate \"隐藏\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 9,
+      "key": "ui.chchch",
+      "chineseText": "可唤起",
+      "context": "'关闭面板（隐藏，/task 可唤起）'",
+      "suggestedEnglish": "[TODO: Translate \"可唤起\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 10,
+      "key": "ui.chchchchchch",
+      "chineseText": "同步最新任务",
+      "context": "'同步最新任务'",
+      "suggestedEnglish": "[TODO: Translate \"同步最新任务\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 11,
+      "key": "ui.chchchchchch",
+      "chineseText": "切换面板风格",
+      "context": "'切换面板风格'",
+      "suggestedEnglish": "[TODO: Translate \"切换面板风格\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 12,
+      "key": "ui.chch",
+      "chineseText": "原生",
+      "context": "'原生'",
+      "suggestedEnglish": "[TODO: Translate \"原生\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 13,
+      "key": "ui.chch",
+      "chineseText": "玻璃",
+      "context": "'玻璃'",
+      "suggestedEnglish": "[TODO: Translate \"玻璃\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 14,
+      "key": "ui.chch",
+      "chineseText": "粗野",
+      "context": "'粗野'",
+      "suggestedEnglish": "[TODO: Translate \"粗野\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 15,
+      "key": "ui.chch",
+      "chineseText": "终端",
+      "context": "'终端'",
+      "suggestedEnglish": "[TODO: Translate \"终端\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 16,
+      "key": "ui.chchch",
+      "chineseText": "同步中",
+      "context": "'同步中…'",
+      "suggestedEnglish": "[TODO: Translate \"同步中\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 17,
+      "key": "ui.chchchch",
+      "chineseText": "加载更多",
+      "context": "'加载更多'",
+      "suggestedEnglish": "[TODO: Translate \"加载更多\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 18,
+      "key": "ui.chchchch",
+      "chineseText": "同步失败",
+      "context": "'同步失败'",
+      "suggestedEnglish": "[TODO: Translate \"同步失败\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 19,
+      "key": "ui.chchchchchch",
+      "chineseText": "显示提示信息",
+      "context": "'显示提示信息'",
+      "suggestedEnglish": "[TODO: Translate \"显示提示信息\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 20,
+      "key": "ui.chchchchchch",
+      "chineseText": "隐藏提示信息",
+      "context": "'隐藏提示信息'",
+      "suggestedEnglish": "[TODO: Translate \"隐藏提示信息\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 21,
+      "key": "ui.chchchch",
+      "chineseText": "取消拖拽",
+      "context": "'取消拖拽'",
+      "suggestedEnglish": "[TODO: Translate \"取消拖拽\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 22,
+      "key": "ui.chchchch",
+      "chineseText": "暂无任务",
+      "context": "'暂无任务'",
+      "suggestedEnglish": "[TODO: Translate \"暂无任务\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 23,
+      "key": "ui.chchchchchchchchchch",
+      "chineseText": "让模型开始工作并维护",
+      "context": "'让模型开始工作并维护 todo 清单后会自动建档'",
+      "suggestedEnglish": "[TODO: Translate \"让模型开始工作并维护\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 23,
+      "key": "ui.chchchchchchchch",
+      "chineseText": "清单后会自动建档",
+      "context": "'让模型开始工作并维护 todo 清单后会自动建档'",
+      "suggestedEnglish": "[TODO: Translate \"清单后会自动建档\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 24,
+      "key": "ui.chchchchch",
+      "chineseText": "还没有会话",
+      "context": "'还没有会话'",
+      "suggestedEnglish": "[TODO: Translate \"还没有会话\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 25,
+      "key": "ui.chchchchchchch",
+      "chineseText": "数据通道不可用",
+      "context": "'数据通道不可用（客户端服务缺失）'",
+      "suggestedEnglish": "[TODO: Translate \"数据通道不可用\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 25,
+      "key": "ui.chchchchchchch",
+      "chineseText": "客户端服务缺失",
+      "context": "'数据通道不可用（客户端服务缺失）'",
+      "suggestedEnglish": "[TODO: Translate \"客户端服务缺失\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 26,
+      "key": "ui.chchchch",
+      "chineseText": "插件降级",
+      "context": "'插件降级：缺少客户端服务 {names}'",
+      "suggestedEnglish": "[TODO: Translate \"插件降级\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 26,
+      "key": "ui.chchchchchchch",
+      "chineseText": "缺少客户端服务",
+      "context": "'插件降级：缺少客户端服务 {names}'",
+      "suggestedEnglish": "[TODO: Translate \"缺少客户端服务\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 27,
+      "key": "ui.chch",
+      "chineseText": "进度",
+      "context": "'进度'",
+      "suggestedEnglish": "[TODO: Translate \"进度\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 28,
+      "key": "ui.chch",
+      "chineseText": "步骤",
+      "context": "'步骤'",
+      "suggestedEnglish": "[TODO: Translate \"步骤\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 29,
+      "key": "ui.chch",
+      "chineseText": "文件",
+      "context": "'文件'",
+      "suggestedEnglish": "[TODO: Translate \"文件\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 30,
+      "key": "ui.chch",
+      "chineseText": "当前",
+      "context": "'当前'",
+      "suggestedEnglish": "[TODO: Translate \"当前\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 31,
+      "key": "ui.chchchchchch",
+      "chineseText": "双击修改标题",
+      "context": "'双击修改标题'",
+      "suggestedEnglish": "[TODO: Translate \"双击修改标题\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 32,
+      "key": "ui.chchchchchch",
+      "chineseText": "切换到此任务",
+      "context": "'切换到此任务'",
+      "suggestedEnglish": "[TODO: Translate \"切换到此任务\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 33,
+      "key": "ui.chchchchchch",
+      "chineseText": "取消当前任务",
+      "context": "'取消当前任务'",
+      "suggestedEnglish": "[TODO: Translate \"取消当前任务\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 34,
+      "key": "ui.chch",
+      "chineseText": "归档",
+      "context": "'归档'",
+      "suggestedEnglish": "[TODO: Translate \"归档\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 35,
+      "key": "ui.chchchch",
+      "chineseText": "拖拽移动",
+      "context": "'拖拽移动'",
+      "suggestedEnglish": "[TODO: Translate \"拖拽移动\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 36,
+      "key": "ui.chchch",
+      "chineseText": "已完成",
+      "context": "'已完成'",
+      "suggestedEnglish": "[TODO: Translate \"已完成\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 37,
+      "key": "ui.chchch",
+      "chineseText": "进行中",
+      "context": "'进行中'",
+      "suggestedEnglish": "[TODO: Translate \"进行中\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 38,
+      "key": "ui.chch",
+      "chineseText": "待办",
+      "context": "'待办'",
+      "suggestedEnglish": "[TODO: Translate \"待办\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 39,
+      "key": "ui.chchchchchchchch",
+      "chineseText": "双击编辑步骤文案",
+      "context": "'双击编辑步骤文案；点击图标循环 待办/进行中/已完成'",
+      "suggestedEnglish": "[TODO: Translate \"双击编辑步骤文案\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 39,
+      "key": "ui.chchchchchch",
+      "chineseText": "点击图标循环",
+      "context": "'双击编辑步骤文案；点击图标循环 待办/进行中/已完成'",
+      "suggestedEnglish": "[TODO: Translate \"点击图标循环\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 39,
+      "key": "ui.chch",
+      "chineseText": "待办",
+      "context": "'双击编辑步骤文案；点击图标循环 待办/进行中/已完成'",
+      "suggestedEnglish": "[TODO: Translate \"待办\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 39,
+      "key": "ui.chchch",
+      "chineseText": "进行中",
+      "context": "'双击编辑步骤文案；点击图标循环 待办/进行中/已完成'",
+      "suggestedEnglish": "[TODO: Translate \"进行中\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 39,
+      "key": "ui.chchch",
+      "chineseText": "已完成",
+      "context": "'双击编辑步骤文案；点击图标循环 待办/进行中/已完成'",
+      "suggestedEnglish": "[TODO: Translate \"已完成\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 40,
+      "key": "ui.chchchch",
+      "chineseText": "复制路径",
+      "context": "'复制路径'",
+      "suggestedEnglish": "[TODO: Translate \"复制路径\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 41,
+      "key": "ui.chchchchch",
+      "chineseText": "已复制路径",
+      "context": "'已复制路径'",
+      "suggestedEnglish": "[TODO: Translate \"已复制路径\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 42,
+      "key": "ui.chchchch",
+      "chineseText": "当前任务",
+      "context": "'当前任务'",
+      "suggestedEnglish": "[TODO: Translate \"当前任务\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 43,
+      "key": "ui.chchchchchchch",
+      "chineseText": "点击展开并同步",
+      "context": "'点击展开并同步'",
+      "suggestedEnglish": "[TODO: Translate \"点击展开并同步\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 44,
+      "key": "ui.chchch",
+      "chineseText": "个任务",
+      "context": "'个任务'",
+      "suggestedEnglish": "[TODO: Translate \"个任务\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 45,
+      "key": "ui.chchchch",
+      "chineseText": "暂无任务",
+      "context": "'暂无任务 · 点击查看'",
+      "suggestedEnglish": "[TODO: Translate \"暂无任务\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 45,
+      "key": "ui.chchchch",
+      "chineseText": "点击查看",
+      "context": "'暂无任务 · 点击查看'",
+      "suggestedEnglish": "[TODO: Translate \"点击查看\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 46,
+      "key": "ui.chchchch",
+      "chineseText": "切换视图",
+      "context": "'切换视图：任务 / 项目记忆 / 全局记忆'",
+      "suggestedEnglish": "[TODO: Translate \"切换视图\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 46,
+      "key": "ui.chch",
+      "chineseText": "任务",
+      "context": "'切换视图：任务 / 项目记忆 / 全局记忆'",
+      "suggestedEnglish": "[TODO: Translate \"任务\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 46,
+      "key": "ui.chchchch",
+      "chineseText": "项目记忆",
+      "context": "'切换视图：任务 / 项目记忆 / 全局记忆'",
+      "suggestedEnglish": "[TODO: Translate \"项目记忆\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 46,
+      "key": "ui.chchchch",
+      "chineseText": "全局记忆",
+      "context": "'切换视图：任务 / 项目记忆 / 全局记忆'",
+      "suggestedEnglish": "[TODO: Translate \"全局记忆\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 47,
+      "key": "ui.chch",
+      "chineseText": "任务",
+      "context": "'任务'",
+      "suggestedEnglish": "[TODO: Translate \"任务\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 48,
+      "key": "ui.chchchch",
+      "chineseText": "项目记忆",
+      "context": "'项目记忆'",
+      "suggestedEnglish": "[TODO: Translate \"项目记忆\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 49,
+      "key": "ui.chchchch",
+      "chineseText": "全局记忆",
+      "context": "'全局记忆'",
+      "suggestedEnglish": "[TODO: Translate \"全局记忆\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 50,
+      "key": "ui.chchchchch",
+      "chineseText": "本任务草稿",
+      "context": "'本任务草稿'",
+      "suggestedEnglish": "[TODO: Translate \"本任务草稿\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 51,
+      "key": "ui.chchchch",
+      "chineseText": "项目记忆",
+      "context": "'项目记忆'",
+      "suggestedEnglish": "[TODO: Translate \"项目记忆\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 52,
+      "key": "ui.chchchch",
+      "chineseText": "全局记忆",
+      "context": "'全局记忆'",
+      "suggestedEnglish": "[TODO: Translate \"全局记忆\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 53,
+      "key": "ui.chchchchchch",
+      "chineseText": "暂无记忆条目",
+      "context": "'暂无记忆条目（反思或 save_lesson 后出现）'",
+      "suggestedEnglish": "[TODO: Translate \"暂无记忆条目\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 53,
+      "key": "ui.chchch",
+      "chineseText": "反思或",
+      "context": "'暂无记忆条目（反思或 save_lesson 后出现）'",
+      "suggestedEnglish": "[TODO: Translate \"反思或\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 53,
+      "key": "ui.chchch",
+      "chineseText": "后出现",
+      "context": "'暂无记忆条目（反思或 save_lesson 后出现）'",
+      "suggestedEnglish": "[TODO: Translate \"后出现\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 54,
+      "key": "ui.chch",
+      "chineseText": "审核",
+      "context": "'审核'",
+      "suggestedEnglish": "[TODO: Translate \"审核\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 55,
+      "key": "ui.chch",
+      "chineseText": "提升",
+      "context": "'提升'",
+      "suggestedEnglish": "[TODO: Translate \"提升\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 56,
+      "key": "ui.chch",
+      "chineseText": "降级",
+      "context": "'降级'",
+      "suggestedEnglish": "[TODO: Translate \"降级\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 57,
+      "key": "ui.chch",
+      "chineseText": "归档",
+      "context": "'归档'",
+      "suggestedEnglish": "[TODO: Translate \"归档\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 58,
+      "key": "ui.chch",
+      "chineseText": "恢复",
+      "context": "'恢复'",
+      "suggestedEnglish": "[TODO: Translate \"恢复\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 59,
+      "key": "ui.chch",
+      "chineseText": "删除",
+      "context": "'删除'",
+      "suggestedEnglish": "[TODO: Translate \"删除\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 60,
+      "key": "ui.chch",
+      "chineseText": "草稿",
+      "context": "'草稿'",
+      "suggestedEnglish": "[TODO: Translate \"草稿\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 61,
+      "key": "ui.chchch",
+      "chineseText": "已归档",
+      "context": "'已归档'",
+      "suggestedEnglish": "[TODO: Translate \"已归档\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 62,
+      "key": "ui.chchch",
+      "chineseText": "加载中",
+      "context": "'加载中…'",
+      "suggestedEnglish": "[TODO: Translate \"加载中\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 63,
+      "key": "ui.chchch",
+      "chineseText": "加载中",
+      "context": "'加载中…'",
+      "suggestedEnglish": "[TODO: Translate \"加载中\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 64,
+      "key": "ui.chchchch",
+      "chineseText": "加载更多",
+      "context": "'加载更多'",
+      "suggestedEnglish": "[TODO: Translate \"加载更多\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 65,
+      "key": "ui.chchch",
+      "chineseText": "已显示",
+      "context": "'已显示 {loaded} / {total}'",
+      "suggestedEnglish": "[TODO: Translate \"已显示\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 66,
+      "key": "ui.chchchchch",
+      "chineseText": "已全部加载",
+      "context": "'已全部加载（{total} 条）'",
+      "suggestedEnglish": "[TODO: Translate \"已全部加载\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 67,
+      "key": "ui.chch",
+      "chineseText": "重试",
+      "context": "'重试'",
+      "suggestedEnglish": "[TODO: Translate \"重试\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 68,
+      "key": "ui.chchchch",
+      "chineseText": "同步失败",
+      "context": "'同步失败'",
+      "suggestedEnglish": "[TODO: Translate \"同步失败\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 70,
+      "key": "ui.chch",
+      "chineseText": "权衡",
+      "context": "'权衡'",
+      "suggestedEnglish": "[TODO: Translate \"权衡\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 71,
+      "key": "ui.chch",
+      "chineseText": "指南",
+      "context": "'指南'",
+      "suggestedEnglish": "[TODO: Translate \"指南\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 72,
+      "key": "ui.chch",
+      "chineseText": "经验",
+      "context": "'经验'",
+      "suggestedEnglish": "[TODO: Translate \"经验\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 73,
+      "key": "ui.chchchchchchchchch",
+      "chineseText": "需绑定任务后可降级",
+      "context": "'需绑定任务后可降级'",
+      "suggestedEnglish": "[TODO: Translate \"需绑定任务后可降级\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 74,
+      "key": "ui.chch",
+      "chineseText": "新建",
+      "context": "'新建'",
+      "suggestedEnglish": "[TODO: Translate \"新建\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 75,
+      "key": "ui.chch",
+      "chineseText": "保存",
+      "context": "'保存'",
+      "suggestedEnglish": "[TODO: Translate \"保存\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 76,
+      "key": "ui.chch",
+      "chineseText": "取消",
+      "context": "'取消'",
+      "suggestedEnglish": "[TODO: Translate \"取消\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 77,
+      "key": "ui.chch",
+      "chineseText": "标题",
+      "context": "'标题（教训模式/主题/指南名）'",
+      "suggestedEnglish": "[TODO: Translate \"标题\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 77,
+      "key": "ui.chchchch",
+      "chineseText": "教训模式",
+      "context": "'标题（教训模式/主题/指南名）'",
+      "suggestedEnglish": "[TODO: Translate \"教训模式\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 77,
+      "key": "ui.chch",
+      "chineseText": "主题",
+      "context": "'标题（教训模式/主题/指南名）'",
+      "suggestedEnglish": "[TODO: Translate \"主题\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 77,
+      "key": "ui.chchch",
+      "chineseText": "指南名",
+      "context": "'标题（教训模式/主题/指南名）'",
+      "suggestedEnglish": "[TODO: Translate \"指南名\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 78,
+      "key": "ui.chch",
+      "chineseText": "类型",
+      "context": "'类型'",
+      "suggestedEnglish": "[TODO: Translate \"类型\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 79,
+      "key": "ui.chch",
+      "chineseText": "做法",
+      "context": "'做法 / 理由 / 解法'",
+      "suggestedEnglish": "[TODO: Translate \"做法\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 79,
+      "key": "ui.chch",
+      "chineseText": "理由",
+      "context": "'做法 / 理由 / 解法'",
+      "suggestedEnglish": "[TODO: Translate \"理由\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 79,
+      "key": "ui.chch",
+      "chineseText": "解法",
+      "context": "'做法 / 理由 / 解法'",
+      "suggestedEnglish": "[TODO: Translate \"解法\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 80,
+      "key": "ui.chch",
+      "chineseText": "步骤",
+      "context": "'步骤（每行一步）'",
+      "suggestedEnglish": "[TODO: Translate \"步骤\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 80,
+      "key": "ui.chchchch",
+      "chineseText": "每行一步",
+      "context": "'步骤（每行一步）'",
+      "suggestedEnglish": "[TODO: Translate \"每行一步\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 81,
+      "key": "ui.chch",
+      "chineseText": "作为",
+      "context": "'作为 Skill：触发关键词（逗号分隔）'",
+      "suggestedEnglish": "[TODO: Translate \"作为\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 81,
+      "key": "ui.chchchchch",
+      "chineseText": "触发关键词",
+      "context": "'作为 Skill：触发关键词（逗号分隔）'",
+      "suggestedEnglish": "[TODO: Translate \"触发关键词\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 81,
+      "key": "ui.chchchch",
+      "chineseText": "逗号分隔",
+      "context": "'作为 Skill：触发关键词（逗号分隔）'",
+      "suggestedEnglish": "[TODO: Translate \"逗号分隔\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 82,
+      "key": "ui.chchch",
+      "chineseText": "已保存",
+      "context": "'已保存'",
+      "suggestedEnglish": "[TODO: Translate \"已保存\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 83,
+      "key": "ui.chch",
+      "chineseText": "编辑",
+      "context": "'编辑'",
+      "suggestedEnglish": "[TODO: Translate \"编辑\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 84,
+      "key": "ui.chchchch",
+      "chineseText": "任务记忆",
+      "context": "'任务记忆'",
+      "suggestedEnglish": "[TODO: Translate \"任务记忆\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 88,
+      "key": "ui.chchch",
+      "chineseText": "工作流",
+      "context": "'工作流'",
+      "suggestedEnglish": "[TODO: Translate \"工作流\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 89,
+      "key": "ui.chchchch",
+      "chineseText": "任务清单",
+      "context": "'任务清单：步骤进度、涉及文件、当前会话绑定'",
+      "suggestedEnglish": "[TODO: Translate \"任务清单\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 89,
+      "key": "ui.chchchch",
+      "chineseText": "步骤进度",
+      "context": "'任务清单：步骤进度、涉及文件、当前会话绑定'",
+      "suggestedEnglish": "[TODO: Translate \"步骤进度\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 89,
+      "key": "ui.chchchch",
+      "chineseText": "涉及文件",
+      "context": "'任务清单：步骤进度、涉及文件、当前会话绑定'",
+      "suggestedEnglish": "[TODO: Translate \"涉及文件\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 89,
+      "key": "ui.chchchchchch",
+      "chineseText": "当前会话绑定",
+      "context": "'任务清单：步骤进度、涉及文件、当前会话绑定'",
+      "suggestedEnglish": "[TODO: Translate \"当前会话绑定\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 90,
+      "key": "ui.chchchch",
+      "chineseText": "项目记忆",
+      "context": "'项目记忆：本项目的教训 / 决策 / 流程'",
+      "suggestedEnglish": "[TODO: Translate \"项目记忆\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 90,
+      "key": "ui.chchchchchch",
+      "chineseText": "本项目的教训",
+      "context": "'项目记忆：本项目的教训 / 决策 / 流程'",
+      "suggestedEnglish": "[TODO: Translate \"本项目的教训\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 90,
+      "key": "ui.chch",
+      "chineseText": "决策",
+      "context": "'项目记忆：本项目的教训 / 决策 / 流程'",
+      "suggestedEnglish": "[TODO: Translate \"决策\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 90,
+      "key": "ui.chch",
+      "chineseText": "流程",
+      "context": "'项目记忆：本项目的教训 / 决策 / 流程'",
+      "suggestedEnglish": "[TODO: Translate \"流程\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 91,
+      "key": "ui.chchchch",
+      "chineseText": "全局记忆",
+      "context": "'全局记忆：跨项目的经验条目'",
+      "suggestedEnglish": "[TODO: Translate \"全局记忆\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 91,
+      "key": "ui.chchchchchchchch",
+      "chineseText": "跨项目的经验条目",
+      "context": "'全局记忆：跨项目的经验条目'",
+      "suggestedEnglish": "[TODO: Translate \"跨项目的经验条目\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 93,
+      "key": "ui.chchchch",
+      "chineseText": "常用设置",
+      "context": "'常用设置'",
+      "suggestedEnglish": "[TODO: Translate \"常用设置\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 94,
+      "key": "ui.chchchchchchch",
+      "chineseText": "保存后立即生效",
+      "context": "'保存后立即生效（启动时全量索引除外）；其余配置在 profile 的 cordis.patch.yml 里。'",
+      "suggestedEnglish": "[TODO: Translate \"保存后立即生效\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 94,
+      "key": "ui.chchchchchchchchch",
+      "chineseText": "启动时全量索引除外",
+      "context": "'保存后立即生效（启动时全量索引除外）；其余配置在 profile 的 cordis.patch.yml 里。'",
+      "suggestedEnglish": "[TODO: Translate \"启动时全量索引除外\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 94,
+      "key": "ui.chchchchch",
+      "chineseText": "其余配置在",
+      "context": "'保存后立即生效（启动时全量索引除外）；其余配置在 profile 的 cordis.patch.yml 里。'",
+      "suggestedEnglish": "[TODO: Translate \"其余配置在\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 95,
+      "key": "ui.chchch",
+      "chineseText": "未保存",
+      "context": "'未保存'",
+      "suggestedEnglish": "[TODO: Translate \"未保存\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 96,
+      "key": "ui.chchchchchchch",
+      "chineseText": "启动时全量索引",
+      "context": "'启动时全量索引'",
+      "suggestedEnglish": "[TODO: Translate \"启动时全量索引\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 97,
+      "key": "ui.chchchchchchchchchch",
+      "chineseText": "插件加载后扫描当前工作目录",
+      "context": "'插件加载后扫描当前工作目录；打开后从下次启动开始生效。'",
+      "suggestedEnglish": "[TODO: Translate \"插件加载后扫描当前工作目录\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 97,
+      "key": "ui.chchchchchchchchchch",
+      "chineseText": "打开后从下次启动开始生效",
+      "context": "'插件加载后扫描当前工作目录；打开后从下次启动开始生效。'",
+      "suggestedEnglish": "[TODO: Translate \"打开后从下次启动开始生效\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 98,
+      "key": "ui.chchchch",
+      "chineseText": "刷新间隔",
+      "context": "'刷新间隔'",
+      "suggestedEnglish": "[TODO: Translate \"刷新间隔\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 99,
+      "key": "ui.chchchchchchchchchch",
+      "chineseText": "后台自动刷新索引的频率",
+      "context": "'后台自动刷新索引的频率（秒）。回合进行中降频，空闲时最多退避到 2 分钟。'",
+      "suggestedEnglish": "[TODO: Translate \"后台自动刷新索引的频率\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 99,
+      "key": "ui.chchchchchchch",
+      "chineseText": "回合进行中降频",
+      "context": "'后台自动刷新索引的频率（秒）。回合进行中降频，空闲时最多退避到 2 分钟。'",
+      "suggestedEnglish": "[TODO: Translate \"回合进行中降频\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 99,
+      "key": "ui.chchchchchchchch",
+      "chineseText": "空闲时最多退避到",
+      "context": "'后台自动刷新索引的频率（秒）。回合进行中降频，空闲时最多退避到 2 分钟。'",
+      "suggestedEnglish": "[TODO: Translate \"空闲时最多退避到\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 99,
+      "key": "ui.chch",
+      "chineseText": "分钟",
+      "context": "'后台自动刷新索引的频率（秒）。回合进行中降频，空闲时最多退避到 2 分钟。'",
+      "suggestedEnglish": "[TODO: Translate \"分钟\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 100,
+      "key": "ui.chchchchchchch",
+      "chineseText": "检索时扩展查询",
+      "context": "'检索时扩展查询'",
+      "suggestedEnglish": "[TODO: Translate \"检索时扩展查询\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 101,
+      "key": "ui.chchchchchchchchchch",
+      "chineseText": "让模型先改写几条变体查询再检索",
+      "context": "'让模型先改写几条变体查询再检索，命中更准，但会消耗 token。'",
+      "suggestedEnglish": "[TODO: Translate \"让模型先改写几条变体查询再检索\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 101,
+      "key": "ui.chchchch",
+      "chineseText": "命中更准",
+      "context": "'让模型先改写几条变体查询再检索，命中更准，但会消耗 token。'",
+      "suggestedEnglish": "[TODO: Translate \"命中更准\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 101,
+      "key": "ui.chchchch",
+      "chineseText": "但会消耗",
+      "context": "'让模型先改写几条变体查询再检索，命中更准，但会消耗 token。'",
+      "suggestedEnglish": "[TODO: Translate \"但会消耗\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 103,
+      "key": "ui.chchchchch",
+      "chineseText": "设置不可用",
+      "context": "'设置不可用：宿主没有提供本插件的配置命名空间。'",
+      "suggestedEnglish": "[TODO: Translate \"设置不可用\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 103,
+      "key": "ui.chchchchchchchchchch",
+      "chineseText": "宿主没有提供本插件的配置命名空间",
+      "context": "'设置不可用：宿主没有提供本插件的配置命名空间。'",
+      "suggestedEnglish": "[TODO: Translate \"宿主没有提供本插件的配置命名空间\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 104,
+      "key": "ui.chchchchchch",
+      "chineseText": "当前部署只读",
+      "context": "'当前部署只读，改动无法保存。'",
+      "suggestedEnglish": "[TODO: Translate \"当前部署只读\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 104,
+      "key": "ui.chchchchchch",
+      "chineseText": "改动无法保存",
+      "context": "'当前部署只读，改动无法保存。'",
+      "suggestedEnglish": "[TODO: Translate \"改动无法保存\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 105,
+      "key": "ui.chchchchchchchchchch",
+      "chineseText": "宿主没有接受这次保存",
+      "context": "'宿主没有接受这次保存，请检查取值。'",
+      "suggestedEnglish": "[TODO: Translate \"宿主没有接受这次保存\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 105,
+      "key": "ui.chchchchch",
+      "chineseText": "请检查取值",
+      "context": "'宿主没有接受这次保存，请检查取值。'",
+      "suggestedEnglish": "[TODO: Translate \"请检查取值\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 106,
+      "key": "ui.chch",
+      "chineseText": "保存",
+      "context": "'保存'",
+      "suggestedEnglish": "[TODO: Translate \"保存\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\locales.ts",
+      "line": 107,
+      "key": "ui.chchch",
+      "chineseText": "保存中",
+      "context": "'保存中…'",
+      "suggestedEnglish": "[TODO: Translate \"保存中\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\TaskCommandNode.tsx",
+      "line": 70,
+      "key": "ui.chchch",
+      "chineseText": "已完成",
+      "context": "'已完成'",
+      "suggestedEnglish": "[TODO: Translate \"已完成\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\TaskCommandNode.tsx",
+      "line": 79,
+      "key": "ui.chchch",
+      "chineseText": "已完成",
+      "context": "'已完成'",
+      "suggestedEnglish": "[TODO: Translate \"已完成\"]"
+    },
+    {
+      "file": "Q:\\DEVIN\\verified-plugins\\dsh-project-memory\\src\\client\\TaskPanel.tsx",
+      "line": 52,
+      "key": "title",
+      "chineseText": "重新渲染任务面板",
+      "context": "\"重新渲染任务面板\"",
+      "suggestedEnglish": "[TODO: Translate \"重新渲染任务面板\"]"
+    }
+  ]
+}

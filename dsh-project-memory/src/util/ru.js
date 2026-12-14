@@ -1,27 +1,27 @@
-// 俄语（西里尔）词项归一化：切词片段、虚词表、Snowball 词干。
+// Russian（westIner）termsnormalize：word segments、virtualwordTable、Snowball worddry。
 //
-// 为什么单独一个文件：检索（BM25 索引 + 查询）、文档关键词、意图词匹配都要用同一套归一化；
-// 散在 search.js / readiness.js 里必然漂移。这里只放**纯函数 + 常量**，无状态、无依赖。
+// whySingleuniqueoneFiles：retrieve（BM25 Index + Query）、documentcloseKeyword、intentwordMatchall mustusesamesetnormalize；
+// scatterin search.js / readiness.js Ininevitable drift。thisInonlyput**pure function + constantamount**，NoneState、NoneDependency。
 //
-// 范围：**只做俄语**（U+0400–U+04FF 里的俄文字母；乌克兰语 і/ї/є 在同一区间，
-// 会按俄语规则处理——已知的近似，等真有人用再分语言表）。希腊/希伯来/阿拉伯等
-// 仍然切不出 token，属于后续独立工作，不要在这里塞半成品。
+// range：**onlydoRussian**（U+0400–U+04FF InOfrussiantextcharmother；ukrainianlanguage і/ї/є insamezoneinterval，
+// willbyRussianRuleHandle——alreadyknowOfnearsimilar，waittruehavepersonuseagaindividelanguageTable）。greek/hebrewcome/apullbwait
+// stillthencutnot out token，belong toaftercontinueindependentwork，not needinthisInfillhalfbecomeproduct。
 
-/** 西里尔字母区间。用于"这段文本该不该走俄语分支"的判断。 */
+/** westInercharmotherzoneinterval。Used for"thissegmenttextthisthatnot thatgoRussianBranch"Ofjudge。 */
 export const CYRILLIC_RANGE = /[\u0400-\u04ff]/
 
-/** 一个"词"：连续西里尔字母。数字/拉丁混排不并进来（`0xC0000142` 仍走拉丁分支）。 */
+/** one"word"：connectcontinuewestInercharmother。numberchar/latinmixqueuenot andintocome（`0xC0000142` stillgolatinBranch）。 */
 export const CYRILLIC_WORD_RE = /[\u0400-\u04ff]+/g
 
 const VOWELS = new Set(['а', 'е', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я'])
 
 /**
- * 俄语虚词表（小写、ё 已归一成 е）。
+ * RussianvirtualwordTable（smallwrite、ё alreadyreturnonebecome е）。
  *
- * 与英文不同：**英文虚词不在这里去掉**（`tokenizeRaw` 对拉丁词保持原样，靠 IDF 降权），
- * 因为英文的阈值/评测都是在"虚词保留"的语料上标定的，动它会整体平移老用户的分数。
- * 俄语是新开的语言，从第一天就用更干净的做法：虚词不进索引也不进查询。
- * 这个不对称是**有意的**，别为了"一致"把英文也改了——那是一次独立的行为变更。
+ * AndenglishtextDifferent：**englishtextvirtualwordnot inthisIngodrop**（`tokenizeRaw` pairlatinwordkeepholdoriginalsample，rely IDF lowerweight），
+ * causeforenglishtextOfthresholdValue/evaluatetestallisin"virtualwordkeepkeep"OfcorpusupmarkfixOf，moveitwillwholebodyflatmoveoldUserOfdividenumber。
+ * RussianisnewopenOflanguage，fromnthonedaythenusemoredrynetOfdomethod：virtualwordnot intoIndexneitherintoQuery。
+ * thisnot pairnameis**haveintentOf**，otherfordone"Consistent"putenglishtextalsochangedone——thatisOnceindependentOfRowforchangemore。
  */
 export const RU_STOPWORDS = new Set([
   'и', 'в', 'во', 'не', 'что', 'он', 'на', 'я', 'с', 'со', 'как', 'а', 'то', 'все', 'она',
@@ -43,11 +43,11 @@ export const RU_STOPWORDS = new Set([
   'некоторый', 'такие', 'такая', 'такое', 'такого', 'почему', 'поэтому', 'отчего',
 ])
 
-// Snowball Russian 的 ending 表。**必须整张照抄**（含 ив/ыв 变体与 group 语义）：
-// 拷自 snowballstemmer 3.1.1 生成的 russian_stemmer.py；开发时用同版本做过全量离线对照，
-// 仓库内可复跑的固定样例见 test/fixtures/ru-stems.json（200 个词形）。
-// 自己“简化”词尾表会立刻偏离。
-// 每条 = [词尾, group]；匹配取**最长**词尾。group 语义：1 = 还要求前一个字符是 а/я。
+// Snowball Russian Of ending Table。**mustwholesheetaccording tocopy**（contains ив/ыв changebodyAnd group semantic）：
+// copyself snowballstemmer 3.1.1 generatebecomeOf russian_stemmer.py；DevelopmenttimeusesameVersiondopassfullamountofflinepairaccording to，
+// repoLibraryinnercanrepeatrunOffixedsampleexampleSee test/fixtures/ru-stems.json（200 itemswordshape）。
+// self“simpletransform”wordtailTablewillimmediatelybiasaway。
+// eachItems = [wordtail, group]；Matchtake**mostlong**wordtail。group semantic：1 = stillrequirebeforeoneCharsis а/я。
 const SUFFIX = (list) => list
   .slice()
   .sort((a, b) => b[0].length - a[0].length)
@@ -93,23 +93,23 @@ const DERIVATIONAL = SUFFIX([['ост', 1], ['ость', 1]])
 const TIDY = SUFFIX([['ейше', 1], ['ейш', 1], ['н', 2], ['ь', 3]])
 
 /**
- * 在 `w` 的词尾里找最长匹配，且词尾起点 ≥ `region`（Snowball 的 region 约束）。
- * @returns {{start: number, group: number}|null} start = 词尾起点下标
+ * in `w` OfwordtailInfindmostlongMatch，andwordtailstartpoint ≥ `region`（Snowball Of region constraint）。
+ * @returns {{start: number, group: number}|null} start = wordtailstartpointdownmark
  */
 function among(w, table, region = 0) {
   for (const [suffix, group] of table) {
     if (w.endsWith(suffix)) {
       const start = w.length - suffix.length
       if (start >= region) return { start, group }
-      // 更长的词尾越界了不代表更短的也越界（短词尾起点更靠后）：继续往下找最长**合法**匹配。
+      // morelongOfwordtailmoreboundarydonenot generationTablemoreshortOfalsomoreboundary（shortwordtailstartpointmorerelyafter）：continuetowardsdownfindmostlong**combinemethod**Match。
     }
   }
   return null
 }
 
 /**
- * Snowball Russian 的 RV / R2（严格照 snowballstemmer 的 mark_regions 逐句对应）。
- * RV = 第一个元音之后；R2 = RV 之后再经历一次"元音→非元音"的边界之后。
+ * Snowball Russian Of RV / R2（strictaccording to snowballstemmer Of mark_regions persentencepairshould）。
+ * RV = nthoneelementsoundafter；R2 = RV afteragainviahistoryOnce"elementsound→nonelementsound"Ofedgeboundaryafter。
  */
 function markRegions(w) {
   const n = w.length
@@ -133,14 +133,14 @@ function markRegions(w) {
   return { pV, p2 }
 }
 
-/** group 1 的附加条件：紧邻词尾的前一个字符是 а/я，且该字符也在 RV 内。 */
+/** group 1 OfattachaddCondition：tightneighborwordtailOfbeforeoneCharsis а/я，andthatCharsalsoin RV inner。 */
 function vowelBefore(w, start, rv) {
   const ch = w[start - 1]
   return (ch === 'а' || ch === 'я') && start - 1 >= rv
 }
 
-// Step 1 的分组与顺序照参考实现：副动词 → 反身 → 形容词（可叠分词尾）→ 动词 → 名词。
-// 注意三类 group 1 的语义完全一致：**只要求**前接 а/я，删除的仍只是词尾本身。
+// Step 1 OfdivideGroupAndorderaccording toreftestimplement：deputymoveword → reversebody → shapecontainword（canstacktokenizetail）→ moveword → nameword。
+// noteintentthreeclass group 1 OfsemanticfullyConsistent：**onlyrequire**beforeconnect а/я，DeleteOfstillonlyiswordtailthisbody。
 function step1(w, rv) {
   const g = among(w, GERUND, rv)
   if (g && (g.group === 2 || vowelBefore(w, g.start, rv))) return w.slice(0, g.start)
@@ -151,7 +151,7 @@ function step1(w, rv) {
     const stem = w.slice(0, a.start)
     const p = among(stem, PARTICIPLE, rv)
     if (p && (p.group === 2 || vowelBefore(stem, p.start, rv))) return stem.slice(0, p.start)
-    return stem // 分词尾条件不满足：形容词尾已删，分词尾保留
+    return stem // suffix condition not met：adjective suffix deleted，suffix retained
   }
   const v = among(w, VERB, rv)
   if (v && (v.group === 2 || vowelBefore(w, v.start, rv))) return w.slice(0, v.start)
@@ -161,13 +161,13 @@ function step1(w, rv) {
 }
 
 /**
- * 俄语词干（Snowball Russian，逐句移植 snowballstemmer 3.1.1 的实现）。
+ * Russianworddry（Snowball Russian，persentenceport snowballstemmer 3.1.1 Ofimplement）。
  *
- * 为什么不用"剥后缀表"：那类实现没有 RV/R2 约束、也不区分 group 前置条件，
- * 越短的词越容易误合并。移植版用 8,354 个词形（2,354 个生成词形 + 6,000 个随机串）
- * 与参考实现做了逐词一致性对照（0 处不一致），覆盖 RV/R2 边界、group 前置条件、tidy 的 н 处理。
+ * whynot use"stripaftersuffixTable"：thatclassimplementnone RV/R2 constraint、neitherdistinguish group beforesetCondition，
+ * moreshortOfwordmorecontaineasyerrorMerge。portversionuse 8,354 itemswordshape（2,354 itemsgeneratebecomewordshape + 6,000 itemswithmachinestring）
+ * AndreftestimplementdodoneperwordConsistentpropertypairaccording to（0 placenot Consistent），cover RV/R2 edgeboundary、group beforesetCondition、tidy Of н Handle。
  *
- * @param {string} word 已 lowercase 的词（ё 会在这里归一成 е）
+ * @param {string} word already lowercase Ofword（ё willinthisInreturnonebecome е）
  * @returns {string}
  */
 export function stemRu(word) {
@@ -175,28 +175,28 @@ export function stemRu(word) {
   if (!w || !CYRILLIC_RANGE.test(w)) return w
   const { pV, p2 } = markRegions(w)
   w = step1(w, pV)
-  // Step 2：词尾 и（必须在 RV 内）
+  // Step 2：wordtail и（mustin RV inner）
   if (w.endsWith('и') && w.length - 1 >= pV) w = w.slice(0, -1)
-  // Step 3：派生后缀 ость / ост（起点必须在 R2 内）
+  // Step 3：deriveaftersuffix ость / ост（startpointmustin R2 inner）
   const d = among(w, DERIVATIONAL, p2)
   if (d) w = w.slice(0, d.start)
-  // Step 4：最高级 / нн→н / 去软音符号。
-  // 注意参考实现的 slice_del 只删"词尾本身"：нн→н 是删掉一个 н，不是两个。
-  const t = among(w, TIDY, pV) // 参考实现的 tidy 仍受 RV 约束（limit_backward 未复原）
+  // Step 4：mosthighlevel / нн→н / gosoftsoundsymbol。
+  // noteintentreftestimplementOf slice_del onlydelete"wordtailthisbody"：нн→н isdeletedropone н，notTwo。
+  const t = among(w, TIDY, pV) // reference implementation tidy still subject to RV constraint（limit_backward not restored）
   if (t) {
     if (t.group === 3) {
       w = w.slice(0, t.start) // ь
     } else if (t.group === 2) {
-      if (w[t.start - 1] === 'н') w = w.slice(0, t.start) // 前一个是 н 才删这个 н
+      if (w[t.start - 1] === 'н') w = w.slice(0, t.start) // previous is н only delete this н
     } else {
       w = w.slice(0, t.start) // ейше/ейш
-      if (w.endsWith('нн')) w = w.slice(0, -1) // 后面是 нн 时再削一个 н
+      if (w.endsWith('нн')) w = w.slice(0, -1) // after is нн when againtrimone н
     }
   }
   return w
 }
 
-/** ё 归一成 е（同一个词的两种拼写/输入法应当命中）。 */
+/** ё returnonebecome е（sameonewordOftwokindconcatwrite/ioentermethodshouldwhenhit）。 */
 export function normalizeRuWord(word) {
   return String(word || '').toLowerCase().replace(/ё/g, 'е')
 }

@@ -1,8 +1,8 @@
-// 经验/洞察层的可选向量索引（leanvec）：持久化 + 逐条失效 + 优雅降级。
-// 只在两层做：池子小（实测真实 store ≤103 条）；doc/symbol 是 10⁴ 量级
-// （某真实 TS 仓库 15.6k 条目），每查询全量编码要 60s，继续纯词法。
-// 失效两级：模型指纹（词表哈希 + 表字节数）变了全量重建；条目文本哈希变了只重算一行。
-// 降级：leanvec 不可用 / 文件损坏 / embed 抛异常 → 返回 null 或空 Map，调用方退回纯词法。
+// experience/insight layerOfOptionalvectorIndex（leanvec）：persist + perItemsinvalid + gracefulDowngrade。
+// onlyintwo layers do：pool small（MeasuredReal store ≤103 Items）；doc/symbol is 10⁴ magnitude
+// （certainreal TS repoLibrary 15.6k Itemsitem），eachQueryfullamountEncodeneed 60s，continuepurewordmethod。
+// invalidtwolevel：Modelfingerprint（wordTablehash + Tablebytenumber）changedonefullamount rebuild；ItemsitemtextthishashchangedoneonlyrepeatcalculateoneRow。
+// Downgrade：leanvec not canuse / Fileslossbad / embed throwdifferentconstant → Return null Orempty Map，callsidefall backpurewordmethod。
 import { createHash } from 'node:crypto'
 import { UNTITLED_TITLE, titleOf } from './util/insight-fields.js'
 import { existsSync, readFileSync, statSync } from 'node:fs'
@@ -15,14 +15,14 @@ const VERSION = 1
 const DIM = 256
 
 /**
- * 条目用于编码的文本：只取标题（经验条目取 problem）。实测标题变体并集 hit@10 94%，
- * 加上 300 字摘要只有 89%——长文本在均值池化下被稀释向语料均值。
- * 兜底链与 `normalizeInsight` 共用 `titleOf`：写入路径拿的是归一化之前的 raw，只认 title
- * 会让查询文本变成空串，整条向量去重静默失效；索引侧编码的是落盘后的 title，两边同源才可比。
+ * ItemsitemUsed forEncodeOftextthis：onlytaketitle（experienceItemsitemtake problem）。Measuredtitlechangebodyandcollect hit@10 94%，
+ * addup 300 charsummaryonly 89%——longtextthisinequalValuepooltransformdownbysparsereleasetowardcorpusequalValue。
+ * fallback chainAnd `normalizeInsight` shared `titleOf`：WritepathtakeOfisnormalizeofbeforeOf raw，onlyrecognize title
+ * willletQuerytextthischangebecomeemptystring，wholeItemsvectordedupsilentinvalid；IndexsideEncodeOfiswrite diskafterOf title，twoedgesame originonlycancompare。
  */
 export function vectorText(it) {
   const title = titleOf(it)
-  // 占位符不是内容：编码它等于让所有无标题条目共享同一份向量文本（彼此 cos=1）。
+  // occupypossymbolnotinnercontain：EncodeitwaitatletallNonetitleItemsitemcommonsharesamevectortextthis（otherthis cos=1）。
   return title === UNTITLED_TITLE ? '' : title
 }
 
@@ -30,10 +30,10 @@ const hashOf = (text) => createHash('sha256').update(String(text)).digest('hex')
 const keyOf = (it) => (it?.insightId ?? it?.id ?? null)
 
 /**
- * leanvec 的模型指纹：词表内容 sha256 + 向量表字节数。词表决定 token id、向量表按同一
- * id 排布，任一变化都必须让旧向量作废。表全文哈希要 ~0.2s，与省下的 0.4s 相抵，
- * 所以用"内容哈希 + 字节数"近似；极罕见的漏判日后再加密实指纹。
- * @returns {string|null} null = 这个目录不是一份可用的 leanvec
+ * leanvec OfModelfingerprint：wordTableinnercontain sha256 + vectorTablebytenumber。wordTabledecide token id、vectorTablebysame
+ * id queuelayout，taskonechangetransformallmustletoldvectorworkwaste。Tablefulltexthashneed ~0.2s，AndsavedownOf 0.4s mutualresist，
+ * placewithuse"innercontainhash + bytenumber"nearsimilar；extremerareSeeOfleakjudgedayafteragainEncryptrealfingerprint。
+ * @returns {string|null} null = thisdirectorynotonecopycanuseOf leanvec
  */
 export function leanvecFingerprint(modelDir) {
   if (!modelDir) return null
@@ -44,13 +44,13 @@ export function leanvecFingerprint(modelDir) {
   return `l1:${h}:${statSync(tb).size}`
 }
 
-/** 从磁盘读回旧索引；任何异常都当成"没有"，绝不抛。 */
+/** fromDiskreadreturnoldIndex；Any exceptionallwhenbecome"none"，absolutenot throw。 */
 function readSaved(file) {
   try {
     const doc = JSON.parse(readFileSync(file, 'utf8'))
     if (doc?.version !== VERSION || typeof doc.blob !== 'string' || !Array.isArray(doc.ids) || !Array.isArray(doc.hashes)) return null
     const buf = Buffer.from(doc.blob, 'base64')
-    // 复制一次拿到 byteOffset=0 且对齐的新缓冲：Buffer.from(base64) 的下层 ArrayBuffer 可能不是 4 字节对齐，直接 new Float32Array 会抛。
+    // repeatsystemOnceget byteOffset=0 andpairalignedOfnewslowrush：Buffer.from(base64) Ofdownlayer ArrayBuffer cancannot 4 bytepairaligned，directly new Float32Array willthrow。
     const u8 = new Uint8Array(buf)
     const all = new Float32Array(u8.buffer, 0, Math.floor(u8.byteLength / 4))
     const map = new Map()
@@ -66,13 +66,13 @@ function readSaved(file) {
 }
 
 /**
- * 打开（或新建）向量索引。
+ * Open（Ornewbuild）vectorIndex。
  * @param {object} o
- * @param {string|null} o.dir 持久化目录（通常是项目 store 目录）；null → 只在内存里
- * @param {object[]} o.items 要建索引的条目（经验 + 洞察两层合一份，id 互不冲突）
- * @param {(text: string) => Float32Array|null} o.embed leanvec 的编码函数
- * @param {string} o.model 模型指纹（见 {@link leanvecFingerprint}）
- * @returns {{score: Function, flush: Function, stats: object}|null} null = 不可用 → 调用方退回纯词法
+ * @param {string|null} o.dir persistdirectory（throughconstantisitemitem store directory）；null → onlyinMemoryIn
+ * @param {object[]} o.items needbuildIndexOfItemsitem（experience + insighttwolayercombineonecopy，id mutualnot Conflict）
+ * @param {(text: string) => Float32Array|null} o.embed leanvec OfEncodefuncnumber
+ * @param {string} o.model Modelfingerprint（See {@link leanvecFingerprint}）
+ * @returns {{score: Function, flush: Function, stats: object}|null} null = not canuse → callsidefall backpurewordmethod
  */
 export function openVectorIndex({ dir = null, items = [], embed, model, dim = DIM } = {}) {
   if (typeof embed !== 'function' || !model || dim !== DIM) return null
@@ -84,8 +84,8 @@ export function openVectorIndex({ dir = null, items = [], embed, model, dim = DI
   let computed = 0
   let dirty = false
   /**
-   * 本进程内被删掉的 id：`forget()` 之后即使调用方还拿着旧条目列表，也不能重新编码写回
-   * （长驻进程里 store 可能仍持有已删条目的引用；"删了又活过来"比不删更难排查）。
+   * thisProcessinnerbydeletedropOf id：`forget()` ofafter immediatelymakecallsidestilltakewearingoldItemsitemColumnTable，alsocannotreEncodewritereturn
+   * （longresidentProcessIn store cancanstillholdhavealreadydeleteItemsitemOfrefuse；"deletedonealsoactivepasscome"comparenot deletemoredifficultqueuequery）。
    */
   const dropped = new Set()
 
@@ -111,9 +111,9 @@ export function openVectorIndex({ dir = null, items = [], embed, model, dim = DI
   }
 
   /**
-   * 持久化（仅在有变化时写；失败不影响本次运行）。⚠ 不建目录：这是缓存写入，`score()`
-   * 在读路径上调它，`mkdirSync(recursive)` 会在"传错 root"时于任意可写位置造出
-   * `<root>/.dsh-project-memory`，正是需要"根存在性"护栏的原因；目录在写入侧早已存在。
+   * persist（onlyinhavechangetransformtimewrite；Failnot affectthistimesRun）。⚠ not builddirectory：This isCacheWrite，`score()`
+   * inreadpathuptuneit，`mkdirSync(recursive)` willin"passed wrong root"timeatarbitrarycanwritepositioncreate
+   * `<root>/.dsh-project-memory`，positiveisneedneed"rootexistsproperty"guardrailOforiginalcause；directoryinWritesideearlyAlready exists。
    */
   const flush = () => {
     if (!dirty || !file) return false
@@ -130,21 +130,21 @@ export function openVectorIndex({ dir = null, items = [], embed, model, dim = DI
       dirty = false
       return true
     } catch {
-      return false // 磁盘不可写等：本次仍可用，只是下次还要重算
+      return false // disk not writable etc：still usable this time，just need to recalculate next time
     }
   }
 
   /**
-   * 从索引里移除若干行（`forget` 之后调用）。不需要加载模型，也立即落盘：删除承诺是
-   * "真删"，而向量行是标题的 256 维均值池化，留着就不是真删。
+   * fromIndexInremoveifdryRow（`forget` aftercall）。not needneedLoadModel，alsostandimmediatelywrite disk：Deletepromiseis
+   * "truedelete"，andvectorRowistitleOf 256 maintainequalValuepooltransform，keepwearingthennottruedelete。
    * @param {string[]} ids
-   * @returns {number} 实际移除的行数
+   * @returns {number} realboundaryremoveOfRownumber
    */
   const forget = (ids) => {
     let n = 0
     for (const id of ids || []) {
       if (!id) continue
-      // 两处都要删：`usable` 是打开时的快照，`ensure()` 从它复用旧行；只删 entryMap 的话下次 score 会复活。
+      // two placesall mustdelete：`usable` isOpentimeOfsnapshot，`ensure()` fromitrepeatuseoldRow；onlydelete entryMap Ofwordsdowntimes score willrepeatactive。
       let hit = false
       if (usable?.map?.delete(id)) hit = true
       if (entryMap.delete(id)) hit = true
@@ -155,9 +155,9 @@ export function openVectorIndex({ dir = null, items = [], embed, model, dim = DI
   }
 
   /**
-   * 与 auto-inject / recall 两个接缝约定的同一签名：返回 Map<id, cos>。
-   * 查询无法编码、或条目无文本/无向量 → 该条不进 Map（调用方据此降级，不当 0 分罚它）；
-   * 同时用 `insightId` 与 `id` 登记，兼容两层各自的 id 约定。
+   * And auto-inject / recall TwoconnectseamagreefixOfsameSign：Return Map<id, cos>。
+   * QueryNonemethodEncode、OrItemsitemNonetextthis/Nonevector → thatItemsnot into Map（callsideevidencethisDowngrade，not when 0 dividepenaltyit）；
+   * sametimeuse `insightId` And `id` logrecord，compatiblecontaintwolayereachOf id agreefix。
    */  const score = (q, cands) => {
     const out = new Map()
     let qv = null
@@ -176,8 +176,8 @@ export function openVectorIndex({ dir = null, items = [], embed, model, dim = DI
     return out
   }
 
-  // 首次打开时把给定条目全部对齐（复用旧行 / 补算缺失行）并立即落盘：0.4s 的构建成本
-  // 必须在本次会话存下来。（必须放在 flush 定义之后：const 箭头函数提前调用会 TDZ。）
+  // firsttimesOpentimeputgivefixItemsitemfullpartpairaligned（repeatuseoldRow / patchcalculatemissingRow）andstandimmediatelywrite disk：0.4s OfBuildbecomethis
+  // mustinthistimesSessionstoredowncome。（mustplace in flush defineafter：const arrowheadfuncnumbermentionbeforecallwill TDZ。）
   for (const it of items) ensure(it)
   flush()
 
@@ -196,36 +196,36 @@ export function openVectorIndex({ dir = null, items = [], embed, model, dim = DI
 }
 
 /**
- * 从两个 store 收集要建索引的条目：洞察层（项目 + 全局）。与提示通道/召回看到的池子同源；
- * 归档条目不进（不会被召回）。`kind:'experience'` 的 insight 也在里面，统一存储后不再有第二个池子。
+ * fromTwo store receivecollectneedbuildIndexOfItemsitem：insight layer（itemitem + Global）。Andhintchannel/callreturnseeOfpoolitemsame origin；
+ * archiveItemsitemnot into（not willbycallreturn）。`kind:'experience'` Of insight alsoinInsurface，statisticsonestorageafternot againhaventhtwoitemspoolitem。
  */
 export function vectorItemsFrom(store, globalStore) {
   const out = []
-  try { if (typeof store?.insightItems === 'function') out.push(...store.insightItems()) } catch { /* store 形状不保证 */ }
-  try { if (typeof globalStore?.items === 'function') out.push(...globalStore.items()) } catch { /* 同上 */ }
+  try { if (typeof store?.insightItems === 'function') out.push(...store.insightItems()) } catch { /* store shape not guaranteed */ }
+  try { if (typeof globalStore?.items === 'function') out.push(...globalStore.items()) } catch { /* same as above */ }
   return out.filter((it) => it && !it.archived)
 }
 
-/** leanvec 运行时只在进程内加载一次（77 MB 表 + 词表索引 Map，加载 ~90ms、常驻 ~120MB）。 */
+/** leanvec RuntimeonlyinProcessinnerLoadOnce（77 MB Table + wordTableIndex Map，Load ~90ms、constantresident ~120MB）。 */
 let runtimeCache = null
 /**
- * 同一 `(dir, fingerprint)` 的并发首次加载只做一次：没有它时两个调用各 load 一次，
- * 后完成的把前一个 `close()`，而前一个已把闭包旧 `lv` 的索引放进 `indexCache`，
- * 于是之后的向量分永远是空 Map 直到进程重启。冷启动的 injection 与写入去重会撞上。
+ * same `(dir, fingerprint)` OfConcurrencyfirsttimesLoadonlydoOnce：noneittimeTwocalleach load Once，
+ * afterCompleteOfputbeforeone `close()`，andbeforeonealreadyputclosePackageold `lv` OfIndexputinto `indexCache`，
+ * thusafterOfvectordivideforeverisempty Map straighttoProcessRestart。coldstartOf injection AndWritededupwillcollisionup。
  */
 const runtimeLoading = new Map()
-/** 向量索引按 (storeDir, 运行时 key) 缓存；条目增删改由 `score()` 里的逐条对齐懒处理。 */
+/** vectorIndexby (storeDir, Runtime key) Cache；Itemsitemadd deletechangeby `score()` InOfperItemspairalignedlazyHandle。 */
 const indexCache = new Map()
 /**
- * "解析目录 + 模型指纹"的进程内记忆：`leanvecFingerprint()` 要 sha256 一份 1.94MB 词表（~10ms），
- * 而 `createVectorRerank` 每一步注入都会调用——不缓存就是每步白付 10ms。
- * 键取"显式配置 + 环境变量"的组合：两者都没变就不必重算。
+ * "Parsedirectory + Modelfingerprint"OfProcessinnermemory：`leanvecFingerprint()` need sha256 onecopy 1.94MB wordTable（~10ms），
+ * and `createVectorRerank` eachoneStepsInjectedallwillcall——not CachetheniseachStepswhitepay 10ms。
+ * Keytake"Explicitly configureset + EnvironmentVariable"OfComposite：twopersonallno changethenneed notrepeatcalculate。
  */
 const resolveCache = new Map()
 
 /**
- * 解析 leanvec 目录：显式配置 > 环境变量 `DSH_LEANVEC_DIR` > 作为可选依赖。
- * 三者都拿不到 → null（调用方退回纯词法，这是正常路径不是错误）。
+ * Parse leanvec directory：Explicitly configureset > EnvironmentVariable `DSH_LEANVEC_DIR` > asOptionalDependency。
+ * threepersonalltakenot reach → null（callsidefall backpurewordmethod，This isnormalpathnotError）。
  */
 async function resolveLeanvecDir(explicit) {
   const cand = []
@@ -236,15 +236,15 @@ async function resolveLeanvecDir(explicit) {
     const req = createRequire(import.meta.url)
     try { cand.push(dirname(req.resolve('leanvec/package.json'))) } catch { cand.push(dirname(dirname(req.resolve('leanvec')))) }
   } catch {
-    // 未安装 leanvec：**正常**，不是故障——可选依赖的意义就在这里
+    // notInstall leanvec：**normal**，notthereforeobstacle——OptionalDependencyOfmeaningtheninthisIn
   }
   for (const d of cand) if (leanvecFingerprint(d)) return d
   return null
 }
 
 /**
- * 解析当前可用的 leanvec 目录（不加载模型，只做 memo 过的解析 + 指纹）。
- * 给 `pm_stats` 这类"只想知道开没开"的调用方用。
+ * ParsecurrentcanuseOf leanvec directory（not LoadModel，onlydo memo passOfParse + fingerprint）。
+ * give `pm_stats` thisclass"onlythinkknowopenno open"Ofcallsideuse。
  * @returns {Promise<{dir: string|null, fingerprint: string|null}>}
  */
 export async function resolveVectorLayer(vectorDir = null) {
@@ -253,14 +253,14 @@ export async function resolveVectorLayer(vectorDir = null) {
   if (resolved === undefined) {
     const dir = await resolveLeanvecDir(vectorDir)
     resolved = { dir, fingerprint: dir ? leanvecFingerprint(dir) : null }
-    resolveCache.set(rk, resolved) // 未安装也记下来：避免每步重复 resolve 的 IO
+    resolveCache.set(rk, resolved) // record even if not installed：avoid repeat every step resolve of IO
   }
   return resolved
 }
 
 /**
- * 解析目录 + 加载运行时 + 打开（或复用）索引。不含 alpha——重排与写入侧去重共用这一层，
- * `alpha` 只属于前者（排序权重不该控制去重是否工作）。
+ * Parsedirectory + LoadRuntime + Open（Orrepeatuse）Index。Does not contain alpha——repeatqueueAndWritesidededupsharedthislayer，
+ * `alpha` onlybelong tobeforeperson（sortweightnot thatcontroldedupisnowork）。
  * @returns {Promise<{index: object, fingerprint: string, dir: string}|null>}
  */
 async function openEngine({ storeDir = null, items = [], vectorDir = null } = {}) {
@@ -277,7 +277,7 @@ async function openEngine({ storeDir = null, items = [], vectorDir = null } = {}
           const lv = mod.loadLeanvec({
             table: join(dir, 'dist', 'leanvec.f32'),
             tokenizer: join(dir, 'dist', 'leanvec.tokenizer.json'),
-            // 8 MB ≈ 8,000 行：首次建索引要连续编码上百条，缓存能把随机读摊平成一次。查询侧不靠它。
+            // 8 MB ≈ 8,000 Row：firsttimesbuildIndexneedconnectcontinueEncodeuphundredItems，CachecanputwithmachinereadspreadflatbecomeOnce。Querysidenot relyit。
             cacheBytes: 8 * 1024 * 1024,
           })
           return { key: runtimeKey, dir, fingerprint, lv }
@@ -293,16 +293,16 @@ async function openEngine({ storeDir = null, items = [], vectorDir = null } = {}
         const previous = runtimeCache
         runtimeCache = runtime
         if (previous && previous !== runtime) {
-          // 旧运行时上的索引一律作废：闭包里的 `lv` 马上会被 close()，留着只会静默返回空向量分。
-          // 先清缓存，再关 fd（Windows 上 pnpm 替换 node_modules 需要这个 close）。
+          // oldRuntimeupOfIndexoneruleworkwaste：closePackageInOf `lv` horseupwillby close()，keepwearingonlywillsilentReturnemptyvectordivide。
+          // firstclearCache，againclose fd（Windows up pnpm Replace node_modules needneedthis close）。
           for (const [ck, entry] of indexCache) if (entry.runtime === previous) indexCache.delete(ck)
-          try { previous.lv.close?.() } catch { /* 老版本没有 close() */ }
+          try { previous.lv.close?.() } catch { /* old version does not have close() */ }
         }
       }
     }
-    // key 里带运行时目录：同一模型从两个路径加载时，不能拿一份 index 的 embed 闭包服务另一个运行时。
+    // key InwithRuntimedirectory：sameModelfromTwopathLoadtime，cannottakeonecopy index Of embed closePackageServiceotheroneRuntime。
     const ck = `${storeDir ?? ''}\u0000${runtimeKey}`
-    // 索引按 (storeDir, 运行时) 缓存；条目增删改由 score() 里的逐条对齐懒处理，不需要按 items 签名重建。
+    // Indexby (storeDir, Runtime) Cache；Itemsitemadd deletechangeby score() InOfperItemspairalignedlazyHandle，not needneedby items Signrebuild。
     let entry = indexCache.get(ck)
     if (!entry) {
       const index = openVectorIndex({ dir: storeDir, items, embed: (t) => runtime.lv.embed(t), model: fingerprint })
@@ -312,29 +312,29 @@ async function openEngine({ storeDir = null, items = [], vectorDir = null } = {}
     }
     return { index: entry.index, fingerprint, dir }
   } catch {
-    return null // 任何异常都降级到纯词法，绝不因为可选的向量层让召回失败
+    return null // any exception degradestopure lexical，never because optionalofvector layer makes recall fail
   }
 }
 
 /**
- * 构造给 `recallItems` / `buildInjection` 用的 rerank。leanvec 不可用 → null；
- * 装了就有向量、没装就纯词法，差别只在排序：闸门与返回条数都不变。
- * @param {string|null} [o.storeDir] 持久化位置（通常是项目 store 目录）；null → 只在内存里
- * @param {object[]} [o.items] 建索引的条目（见 {@link vectorItemsFrom}）
- * @param {string|null} [o.vectorDir] leanvec 目录（显式配置优先）
- * @param {number} [o.alpha] 融合权重；实测 0.5 在小 k 上最优
- * @param {number} [o.itemMin] 余弦下限（实验性）；[o.speakMin] 通道级语义救援阈值（实验性，不设则不启用）
+ * constructgive `recallItems` / `buildInjection` useOf rerank。leanvec not canuse → null；
+ * installdonethenhavevector、not installedthenpurewordmethod，differenceonlyinsort：gateAndReturnItemsnumberallunchanged。
+ * @param {string|null} [o.storeDir] persistposition（throughconstantisitemitem store directory）；null → onlyinMemoryIn
+ * @param {object[]} [o.items] buildIndexOfItemsitem（See {@link vectorItemsFrom}）
+ * @param {string|null} [o.vectorDir] leanvec directory（Explicitly configuresetpriority）
+ * @param {number} [o.alpha] mergecombineweight；Measured 0.5 insmall k upmostexcellent
+ * @param {number} [o.itemMin] cosinedownlimit（Experimental）；[o.speakMin] channellevelsemanticrescuethresholdValue（Experimental，not setrulenot Enable）
  * @returns {Promise<{score: Function, alpha: number, itemMin?: number, speakMin?: number, stats: object}|null>}
  */
 export async function createVectorRerank({ storeDir = null, items = [], vectorDir = null, alpha = 0.5, itemMin, speakMin } = {}) {
-  // 强制关闭：`vectorDir: 'off'`（或 alpha=0）一律返回 null，连模型都不加载——测试固定基线、
-  // 线上排查"是不是向量层导致的"都要靠它。
+  // forceClose：`vectorDir: 'off'`（Or alpha=0）oneruleReturn null，connectModelallnot Load——Testfixedbaseline、
+  // lineupqueuequery"isnotvector layercauseOf"all mustrelyit。
   if (typeof vectorDir === 'string' && vectorDir.trim().toLowerCase() === 'off') return null
   if (alpha === 0) return null
   const eng = await openEngine({ storeDir, items, vectorDir })
   if (!eng) return null
   const a = typeof alpha === 'number' && alpha >= 0 && alpha <= 1 ? alpha : 0.5
-  // `itemMin` / `speakMin` 只有显式配置时才进返回值：没有可发布的默认值，不设即整段逻辑不执行。
+  // `itemMin` / `speakMin` onlyExplicitly configuresettimeonlyintoReturnValue：No publishable default values，not setimmediatelywholesegmentlogicnot Execute。
   const out = { score: eng.index.score, alpha: a, stats: eng.index.stats }
   if (typeof itemMin === 'number' && Number.isFinite(itemMin)) out.itemMin = itemMin
   if (typeof speakMin === 'number' && Number.isFinite(speakMin)) out.speakMin = speakMin
@@ -342,9 +342,9 @@ export async function createVectorRerank({ storeDir = null, items = [], vectorDi
 }
 
 /**
- * 写入侧（近重复检测）用的余弦打分器。leanvec 不可用 / 显式关掉 → null。
- * 与 `createVectorRerank` 刻意分开：`vectorAlpha` 是排序权重，设成 0 不该连带关掉写入去重
- * （旧实现复用同一个函数，把 0.9 自动覆盖 / 0.7 近邻提示一起静默停掉）。开关是 `vectorDedup`。
+ * Writeside（nearrepeatrepeatchecktest）useOfcosinehitdividedevice。leanvec not canuse / Explicitclosedrop → null。
+ * And `createVectorRerank` deliberatedivideopen：`vectorAlpha` issortweight，setbecome 0 not thatconnectwithclosedropWritededup
+ * （old implementationrepeatusesameonefuncnumber，put 0.9 Auto-merge / 0.7 Near-neighbor hintonestartsilentstopdrop）。switchis `vectorDedup`。
  * @returns {Promise<((text: string, items: object[]) => Map<string, number>)|null>}
  */
 export async function createVectorCosine({ storeDir = null, items = [], vectorDir = null, dedup = true } = {}) {
@@ -356,21 +356,21 @@ export async function createVectorCosine({ storeDir = null, items = [], vectorDi
 }
 
 /**
- * 删除若干条目的向量行（`forget` 之后调用）。不加载模型：只读文件、过滤 id、原子重写，
- * 并同步清掉进程内缓存索引里的同名行（否则下次 flush 会把它写回去）。
+ * DeleteifdryItemsitemOfvectorRow（`forget` aftercall）。not LoadModel：onlyreadFiles、Filter id、originalitemrepeatwrite，
+ * andSynccleardropProcessinnerCacheIndexInOfsamenameRow（Otherwisedowntimes flush willputitwritereturngo）。
  * @param {{dir: string|null, ids: string[]}} o
- * @returns {number} 移除的行数（尽力而为，绝不抛）
+ * @returns {number} removeOfRownumber（exhaustforceandfor，absolutenot throw）
  */
 export function forgetVectorRows({ dir = null, ids = [] } = {}) {
   const want = new Set((ids || []).filter(Boolean))
   if (!dir || !want.size) return 0
   let n = 0
-  // ① 进程内缓存：按 storeDir 前缀找对应的索引（一个 store 一般只有一份）
+  // ① ProcessinnerCache：by storeDir prefixfindpairshouldOfIndex（one store onegeneralonlyonecopy）
   for (const [ck, entry] of indexCache) {
     if (!ck.startsWith(`${dir}\u0000`)) continue
     if (entry?.index && typeof entry.index.forget === 'function') n += entry.index.forget([...want])
   }
-  // ② 磁盘：文件可能是别的进程写的，单独再清一遍（幂等）
+  // ② Disk：FilesmaybeotherOfProcesswriteOf，Singleuniqueagainclearonetimes（idempotent）
   const file = join(dir, FILE)
   try {
     if (!existsSync(file)) return n
@@ -393,14 +393,14 @@ export function forgetVectorRows({ dir = null, ids = [] } = {}) {
     })
     n = Math.max(n, doc.ids.length - keep.length)
   } catch {
-    // 损坏/不可写：删除承诺只对条目本身负责，向量缓存坏掉会在下次重建
+    // lossbad/not canwrite：DeletepromiseonlypairItemsitemthisbodyResponsible，vectorCachebrokenwillindowntimesrebuild
   }
   return n
 }
 
 /**
- * 索引状态摘要（不加载模型）：给 `pm_stats` 用的可观测量——行数、陈旧行
- * （文件里有、store 里已没有）、体积、模型指纹与落盘时间。
+ * IndexStatesummary（not LoadModel）：give `pm_stats` useOfcanviewtestamount——Rownumber、oldoldRow
+ * （FilesInhave、store Inalreadynone）、bodyaccumulate、ModelfingerprintAndwrite disktime。
  */
 export function vectorIndexSummary({ dir = null, items = [] } = {}) {
   const live = new Set((items || []).map((it) => (it?.insightId ?? it?.id)).filter(Boolean))
@@ -417,7 +417,7 @@ export function vectorIndexSummary({ dir = null, items = [] } = {}) {
       if (!live.has(id)) summary.stale++
     }
   } catch {
-    // 没有/坏了：rows=0，上层据此说"尚未建立"
+    // none/baddone：rows=0，uplayerevidencethissay"stillnotbuildstand"
   }
   return summary
 }

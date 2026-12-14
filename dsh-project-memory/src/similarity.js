@@ -1,14 +1,14 @@
-// 通用文本相似度：双向 token overlap（归一化 0..1）
-// v0.5 去重 / 合并 / 强化共用的**唯一**相似度指标；BM25 只用于排序，禁止当阈值。
+// general text similarity：bidirectional token overlap（normalize 0..1）
+// v0.5 dedup / Merge / reinforce sharedOf**unique**similarity metric；BM25 onlyUsed forsort，forbid as thresholdValue。
 //
-// 归一化定义：normalized = 共同 token 数 / 两文本中较长者的 token 数（= min(ratioA, ratioB)）。
-// 它与 v0.4 experience 层 "双向 ratio ≥ t" 判定等价：
-//   ratioA ≥ t 且 ratioB ≥ t  ⟺  overlap / max(lenA, lenB) ≥ t
-// 因此 "≥ 0.7 合并 / 0.65~0.7 强化" 只需在此单一尺度上比较，跨库/跨长度可比。
+// normalizedefine：normalized = common token number / two textsthisin middlelongpersonOf token number（= min(ratioA, ratioB)）。
+// itAnd v0.4 experience layer "bidirectional ratio ≥ t" judgeequivalent：
+//   ratioA ≥ t and ratioB ≥ t  ⟺  overlap / max(lenA, lenB) ≥ t
+// therefore "≥ 0.7 Merge / 0.65~0.7 reinforce" onlyneedinthisSingleonesizedegreeupcomparecompare，crossLibrary/crosslongdegreecancompare。
 import { tokenize } from './util/search.js'
 
 /**
- * 归一化双向 token overlap。
+ * normalizebidirectional token overlap。
  * @param {string} a
  * @param {string} b
  * @returns {number} 0..1
@@ -25,13 +25,13 @@ export function normalizedTokenOverlap(a, b) {
   return overlap / Math.max(sa.size, sb.size)
 }
 
-/** 一条 insight 参与相似度判定的文本（标题 + kind 专属正文）。 */
+/** oneItems insight refAndmutualsimilardegreejudgeOftextthis（title + kind specialattrbody）。 */
 export function insightMatchText(ins) {
   return `${ins.title || ''} ${ins.problem || ''} ${ins.pattern || ''} ${ins.topic || ''} ${ins.choice || ''} ${ins.body || ''}`.trim()
 }
 
 /**
- * 在候选列表里找与 text 重叠分最高（且未归档）的一条。
+ * incandidateColumnTableInfindAnd text repeatstackdividemosthigh（andnotarchive）OfoneItems。
  * @param {string} text
  * @param {Array<object>} items
  * @param {(item: object) => string} [getText]

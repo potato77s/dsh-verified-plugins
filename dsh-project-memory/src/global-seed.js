@@ -1,12 +1,12 @@
-// global.json 幂等初始化与种子（v0.5）
-// - ensureGlobalInit：确保文档结构与文件存在（幂等，仅补缺失 id）
-// - 不做任何内置"个人经验"种子（WSL 发包等属用户数据，由用户/测试提供 seeds）
+// global.json idempotentInitializeAndseed（v0.5）
+// - ensureGlobalInit：ensure document structureAndFilesexists（idempotent，onlyfill missing id）
+// - do nothinginnerset"personalexperience"seed（WSL sendPackagesuch attributesUserData，byUser/Testmentionprovide seeds）
 import { GlobalStore, defaultGlobalFile } from './insight-store.js'
 
 /**
- * 确保 global 存储文件/结构就绪。
- * @param {object} [config] plugin config（insight.globalFile 可覆盖默认路径）
- * @param {Array<object>} [seeds] 种子条目（需含稳定 id）；只补缺失 id，绝不覆盖
+ * ensure global storageFiles/structurethenthread。
+ * @param {object} [config] plugin config（insight.globalFile cancoverDefaultpath）
+ * @param {Array<object>} [seeds] seedItemsitem（needcontainsstable id）；onlyfill missing id，absolutenot cover
  * @returns {{ store: GlobalStore, file: string, created: boolean, seeded: number }}
  */
 export function ensureGlobalInit(config = {}, seeds = []) {

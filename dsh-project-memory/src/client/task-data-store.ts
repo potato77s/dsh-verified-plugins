@@ -1,7 +1,7 @@
 /**
- * Task Data Store — 仅管服务端同步的数据（tasks、boundTaskId、archivedCount）
- * - 单向数据流：命令执行结果 → setTasks → 广播给其他标签页
- * - 无 UI 状态，无 localStorage，纯内存 + BroadcastChannel 同步
+ * Task Data Store — only manageServiceendSyncOfData（tasks、boundTaskId、archivedCount）
+ * - SingletowardDataflow：CommandExecuteresult → setTasks → BroadcastgiveotherTagpage
+ * - None UI State，None localStorage，pureMemory + BroadcastChannel Sync
  */
 import { useSyncExternalStore } from 'react'
 import { broadcastAppliesTo, payloadRoot } from './task-scope.js'
@@ -32,9 +32,9 @@ export interface Task {
   updatedAt: string
   archived?: boolean
   insights?: TaskInsight[]
-  /** 载荷被截断时的真实总量；正常任务没有这个键。 */
+  /** payloadbytruncatetimeOfreal total；normalTasknonethisKey。 */
   totals?: { steps: number; files: number; insights: number; completedSteps: number }
-  /** 宿主团队任务锚点：面板不渲染空的步骤段（步骤由团队任务板维护）。 */
+  /** HostteamTaskanchor：panelnot renderemptyOfStepsstepsegment（StepsstepbyteamTaskboardmaintain）。 */
   teamTaskId?: string
 }
 
@@ -42,7 +42,7 @@ export interface TaskPayload {
   tasks: Task[]
   boundId: string | null
   archived: number
-  /** 项目根。旧宿主没有这个键（null）：跨标签页同步在未知根时退回"只按会话"处理。 */
+  /** project root。oldHostnonethisKey（null）：crossTagpageSyncinunknownroottimefall back"onlybySession"Handle。 */
   root?: string | null
 }
 
@@ -74,17 +74,17 @@ interface TaskDataState {
   tasks: Task[]
   boundTaskId: string | null
   archivedCount: number
-  /** 这份数据的项目根：广播按它做作用域，避免多项目标签页互相覆盖。 */
+  /** thiscopyDataOfproject root：Broadcastbyitdoworkusedomain，avoidmultipleitemitemTagpagemutualmutualcover。 */
   root: string | null
-  /** 写入这份数据的会话；跨标签页只对同一会话同步 boundTaskId。 */
+  /** WritethiscopyDataOfSession；crossTagpageonlypairsameSessionSync boundTaskId。 */
   sessionId: string | null
-  /** 最后应用/产生的广播时间：乱序快照按它丢弃。 */
+  /** mostaftershoulduse/producegenerateOfBroadcasttime：chaosseqsnapshotbyitdiscard。 */
   lastSyncAt: number
   lastUpdate: number
 }
 
-// 不是所有宿主都有 BroadcastChannel（SSR / 老 WebView / 测试替身）。缺它只关闭跨标签页同步，
-// 不能让整个 client 半边在 apply 之前就 ReferenceError。
+// notallHostallhave BroadcastChannel（SSR / old WebView / Testreplacebody）。missingitonlyClosecrossTagpageSync，
+// cannotletwholeitems client halfedgein apply ofbeforethen ReferenceError。
 const SYNC_CHANNEL = typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined'
   ? new BroadcastChannel('dsh-pm-tasks-data')
   : null
@@ -102,8 +102,8 @@ let dataState: TaskDataState = {
 const dataListeners = new Set<() => void>()
 
 function setDataState(next: TaskDataState | ((prev: TaskDataState) => TaskDataState)): void {
-  // 兼容对象与函数式 updater（BroadcastChannel 曾误把 updater 当对象写入，
-  // 导致 dataState 变成函数、tasks 丢失 → 面板崩溃）。写入一律归一化为完整 shape。
+  // compatiblecontainpairimageAndfuncnumberstyle updater（BroadcastChannel onceerrorput updater whenpairimageWrite，
+  // cause dataState changebecomefuncnumber、tasks discardlose → panelcrashcollapse）。Writeonerulenormalizeforcompletewhole shape。
   const patch = typeof next === 'function' ? next(dataState) : next
   dataState = {
     tasks: Array.isArray(patch?.tasks) ? patch.tasks : [],
@@ -144,18 +144,18 @@ if (SYNC_CHANNEL) {
     const msg = event.data
     if (msg?.type !== 'PROJECT_TASKS_UPDATED' || !msg.payload) return
     const { tasks, archivedCount, root, boundTaskId, sessionId, sentAt } = msg.payload
-    // 频道名是固定的（同一浏览器同源的所有 dsh 页面共用一个），所以**必须**按项目根过滤：
-    // 否则在 A 项目点一下刷新，B 项目的标签页面板就被贴上 A 的任务列表（而它还保留自己的
-    // boundTaskId，看起来像"绑定丢了"）。两侧都已知根且不同 → 丢弃；本页还不知道根（还没
-    // 同步过）→ 也丢弃，让它自己那一次 /tasks 决定归属，不先借别人的数据。
+    // channelnameisfixedOf（samebrowsedevicesame originOfall dsh pagesurfacesharedone），placewith**must**byproject rootFilter：
+    // Otherwisein A itemitempointonedownRefresh，B itemitemOfTagpagepanelthenbystickup A OfTaskColumnTable（anditstillkeepkeepselfOf
+    // boundTaskId，looks like"binddiscarddone"）。twosideallalreadyknowrootandDifferent → discard；thispagestillnot knowroot（stillno 
+    // Syncpass）→ alsodiscard，letitselfthatOnce /tasks decidereturnattr，not firstborrowotherpersonOfData。
     if (!broadcastAppliesTo(dataState.root, root)) return
-    // 同一浏览器的时钟可比：晚到的旧快照不能把新状态盖回去。
+    // samebrowsedeviceOftimeclockcancompare：latetoOfoldsnapshotcannotputnewStatecoverreturngo。
     if (typeof sentAt === 'number' && sentAt < dataState.lastSyncAt) return
     setDataState(prev => ({
       ...prev,
       tasks: Array.isArray(tasks) ? tasks : [],
       archivedCount: typeof archivedCount === 'number' ? archivedCount : prev.archivedCount,
-      // 只在同一会话内同步绑定：同项目不同会话的任务列表可以共享，绑定不能互相覆盖。
+      // onlyinsameSessioninnerSyncbind：sameitemitemDifferentSessionOfTaskColumnTablecanwithcommonshare，bindcannotmutualmutualcover。
       ...(sessionId && prev.sessionId && sessionId === prev.sessionId
         ? { boundTaskId: typeof boundTaskId === 'string' ? boundTaskId : null }
         : {}),
@@ -184,7 +184,7 @@ export const taskDataStore = {
       const nextTasks = payload.tasks || []
       const nextArchived = payload.archivedCount ?? 0
       const nextRoot = payloadRoot(payload.root)
-      // 未提供 sessionId 的调用点（命令节点）不能把已有会话清空，否则绑定同步被顺手关掉。
+      // notmentionprovide sessionId Ofcallpoint（Commandnode）cannotputalreadyhaveSessionclearempty，OtherwisebindSyncbysmoothmanualclosedrop。
       const nextSession = payload.sessionId === undefined
         ? dataState.sessionId
         : (typeof payload.sessionId === 'string' && payload.sessionId ? payload.sessionId : null)

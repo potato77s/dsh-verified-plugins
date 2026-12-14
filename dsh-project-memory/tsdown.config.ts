@@ -4,7 +4,7 @@ import { basename, dirname, relative, sep, resolve as resolvePath } from 'node:p
 import { fileURLToPath } from 'node:url'
 import { transform } from 'lightningcss'
 
-// 仓库根：虚拟 CSS 模块 id 用相对路径，避免 esbuild 把绝对路径写进产物
+// repoLibraryroot：virtual CSS Module id use relative path，avoid esbuild putAbsolutepathwriteintoartifact
 const ROOT = dirname(fileURLToPath(import.meta.url))
 
 const id = '@dsh-verified/dsh-project-memory'
@@ -22,10 +22,10 @@ const CLIENT_EXTERNALS = [
 const CSS_VIRTUAL_PREFIX = '\0dsh-css:'
 const CSS_VIRTUAL_SUFFIX = '.mjs'
 
-// 虚拟 id 与交给 lightningcss 的 `filename` 都必须是 **POSIX 相对路径**：
-// `[hash]` 把 filename 字符串算进类名哈希（绝对路径、甚至只是 `\` 与 `/` 的差别都会变），
-// 拿绝对路径当 filename 会让产物随机器/平台整体换一套类名——同一份 CSS 在别处
-// `npm run build:client` 就是几百行假 diff，且默认没有 CI 校验产物是否一致。
+// virtual id Andhand overgive lightningcss Of `filename` allmust be **POSIX mutualpairpath**：
+// `[hash]` put filename Charsstringcalculateintoclassnamehash（Absolutepath、evenonlyis `\` And `/` Ofdifferenceallwillchange），
+// takeAbsolutepathwhen filename willletartifactwithmachinedevice/platformwholebodyreplaceonesetclassname——same CSS inotherplace
+// `npm run build:client` thenisfewhundredRowfake diff，andDefaultnone CI ValidateartifactisnoConsistent。
 const posixRelToRoot = (abs: string) => relative(ROOT, abs).split(sep).join('/')
 
 export default defineConfig([
@@ -43,8 +43,8 @@ export default defineConfig([
     format: 'cjs',
     platform: 'browser',
     target: 'es2022',
-    // client 的公开入口是运行时插件（宿主只 apply），没有对外类型面；`dts:false` 时
-    // 旧产物里的 client.d.ts 会一直撒谎，所以输出目录必须每次清干净。
+    // client OfpublicopenentryisRuntimePlugin（Hostonly apply），nonepairexternaltypesurface；`dts:false` time
+    // oldartifactInOf client.d.ts willonestraightlie，placewithiooutdirectorymusteachtimescleardrynet。
     dts: false,
     sourcemap: true,
     clean: true,
@@ -60,7 +60,7 @@ export default defineConfig([
       resolveId(source, importer) {
         if (!source.endsWith('.module.css')) return null
         const abs = importer !== undefined ? resolvePath(dirname(importer), source) : source
-        // 虚拟 id 存相对仓库根的 POSIX 路径（产物注释不会再随平台写成 `src\client\...`，也不含绝对路径）
+        // virtual id storemutualpairrepoLibraryrootOf POSIX path（artifactcommentnot willagainwithplatformwritebecome `src\client\...`，alsoDoes not containAbsolutepath）
         return CSS_VIRTUAL_PREFIX + posixRelToRoot(abs) + CSS_VIRTUAL_SUFFIX
       },
       async load(this, virtualId) {
@@ -70,16 +70,16 @@ export default defineConfig([
         this.addWatchFile(fileId)
         const source = await readFile(fileId)
         const { code, exports: cssExports } = transform({
-          // 用相对 POSIX 路径而不是绝对 `fileId`：见 posixRelToRoot() 的注释（类名哈希的唯一稳定输入）
+          // usemutualpair POSIX pathandnotAbsolute `fileId`：See posixRelToRoot() Comments（classnamehashOfuniquestableioenter）
           filename: relId,
           code: source,
           cssModules: { pattern: '[hash]_[local]' },
           minify: true,
           targets: { chrome: 90 << 16, firefox: 100 << 16, safari: 13 << 16, edge: 90 << 16 },
         })
-        // 键必须显式排序：lightningcss 的 `exports` 由 Rust HashMap 支撑，其 hasher 每进程随机
-        // 播种，同一份 CSS 每次构建的键序都不同。类名映射的键序在运行时不可观测（只按键取值），
-        // 但产物是提交进仓库的，不排序会让每次 `npm run build:client` 都产生无意义 diff。
+        // KeymustExplicitsort：lightningcss Of `exports` by Rust HashMap supportsupport，its hasher eachProcesswithmachine
+        // broadcastkind，same CSS eachtimesBuildOfKeyseqallDifferent。classnameMapOfKeyseqinRuntimenot canviewtest（onlybyKeytakeValue），
+        // butartifactisCommitintorepoLibraryOf，not sortwillleteachtimes `npm run build:client` allproducegenerateNonemeaning diff。
         const classMap: Record<string, string> = {}
         const exportsByLocal = cssExports ?? {}
         for (const local of Object.keys(exportsByLocal).sort()) classMap[local] = exportsByLocal[local].name

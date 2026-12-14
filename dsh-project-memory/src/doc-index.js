@@ -1,10 +1,10 @@
-// 文档索引的结构化词项（纯规则、确定性；索引期不调用任何模型）。
+// documentIndexOfstructured terms（pureRule、deterministic；Indexphase calls nothingModel）。
 //
-// 动机：检索只吃 title/keywords/summary/sourcePath（util/search.js 的 weightedFieldText），
-// 而 summary 为了注入预算被压到 300 字符 —— 一个 3000 字符的 chunk 有九成内容检索不到。
-// 这里把「注入用的短摘要」和「检索用的词项」拆开：summary 仍然短，terms 覆盖整个 chunk。
+// motivation：retrieveonlyeat title/keywords/summary/sourcePath（util/search.js Of weightedFieldText），
+// and summary fordoneInjectedbudgetbypress to 300 Chars —— one 3000 CharsOf chunk have ninebecomeinnercontainretrievenot reach。
+// thisInput「InjecteduseOfshortsummary」and「retrieveuseOfterms」split open：summary stillthenshort，terms coverwholeitems chunk。
 //
-// 纯规则、确定性、可重放：tokenizeRaw（拉丁词 + CJK bigram + 俄语词干）→ 去停用词/纯数字 → 词频排序 → 截断。
+// pureRule、deterministic、canreplay：tokenizeRaw（latinword + CJK bigram + Russianworddry）→ gostopuseword/purenumberchar → wordfreqsort → truncate。
 import { TOKENIZER_VERSION, tokenizeRaw } from './util/search.js'
 
 export const MAX_TERMS = 160
@@ -22,7 +22,7 @@ const STOPWORDS = new Set([
   'per', 'via', 'etc', 'see', 'note', 'used', 'using', 'uses', 'may', 'must', 'shall',
 ])
 
-/** 一个 token 是否值得作为检索词项。 */
+/** one token isnoValuegetasretrieveterms。 */
 function isUseful(token) {
   if (token.length < 2) return false
   if (STOPWORDS.has(token)) return false
@@ -31,8 +31,8 @@ function isUseful(token) {
 }
 
 /**
- * 整个 chunk 的字面词项（唯一、按词频排序、有上限）。
- * @returns {string[]} 词项数组（已去重）
+ * wholeitems chunk Ofcharsurfaceterms（unique、bywordfreqsort、haveuplimit）。
+ * @returns {string[]} termsnumberGroup（alreadydedup）
  */
 export function extractTerms(text, { max = MAX_TERMS } = {}) {
   const counts = new Map()
@@ -47,14 +47,14 @@ export function extractTerms(text, { max = MAX_TERMS } = {}) {
 }
 
 /**
- * 结构化的检索词项串（用于 entry.terms，并入 BM25 的检索文本）。
+ * structuretransformOfretrievetermsstring（Used for entry.terms，andenter BM25 Ofretrievetextthis）。
  */
 export function extractTermText(text, { max = MAX_TERMS } = {}) {
   return extractTerms(text, { max }).join(' ')
 }
 
 /**
- * 规则化关键词：标题重复一次以取得小幅加权（替代此前依赖 LLM 的 5–10 个关键词）。
+ * RuletransformcloseKeyword：titlerepeatrepeatOncewithtakegetsmallamplitudeaddweight（replacegenerationPreviouslyDependency LLM Of 5–10 itemscloseKeyword）。
  */
 export function extractKeywords(title, text, { max = MAX_KEYWORDS } = {}) {
   const source = title ? `${title} ${title} ${text}` : text
@@ -62,12 +62,12 @@ export function extractKeywords(title, text, { max = MAX_KEYWORDS } = {}) {
 }
 
 /**
- * 旧 store 的 doc 条目没有 `terms`、或 `termsVersion` 落后于当前分词契约：需要一次定向回填，
- * 否则内容哈希未变的文件会被跳过，新的检索覆盖（新增书写系统 / 词干 / 停用词）不会生效。
- * 只对 doc 条目判断，code 条目（符号表）不需要 terms。
+ * old store Of doc Itemsitemnone `terms`、Or `termsVersion` fallafteratcurrenttokenizeContract：needneedOncefixtowardreturnfill，
+ * OtherwiseinnercontainhashnotchangeOfFileswillbyskippass，newOfretrievecover（newincreasebookwritesystem / worddry / stopuseword）not willgenerateeffect。
+ * onlypair doc Itemsitemjudge，code Itemsitem（symbolTable）not needneed terms。
  */
 export function docEntriesNeedBackfill(entries) {
-  // 零条目不是“旧条目缺 terms”：空文档本来就没有 chunk；返回 true 会让 mtime 快路径永远失效。
+  // zeroItemsitemnot“oldItemsitemmissing terms”：emptydocumentthiscomethennone chunk；Return true willlet mtime fastpathforeverinvalid。
   if (!Array.isArray(entries)) return true
   if (entries.length === 0) return false
   return entries.some((e) => e && e.type === 'doc' &&

@@ -9,17 +9,17 @@ import { cfgValue } from './util/config.js'
 import { clearIndexFailure, recordIndexFailure } from './index-failures.js'
 
 /**
- * 把 `watch` / `watchInterval` 的**当前值**落到轮询器上。
+ * put `watch` / `watchInterval` Of**currentValue**falls on poller。
  *
- * 只有 `watchInterval` 是 volatile 字段：设置页保存后宿主会发 `loader/volatile-update`，插件不重启，
- * 由这里按新值重排定时器。`watch` 刻意不标 volatile（见 `src/index.js` 的 schema 注释：
- * 关掉监视等于放任索引过期，不算用户偏好），它只在启动时从 profile 读取。
- * stop() 对没启动过的实例是空操作；start() 会按新间隔重算
- * base/backoff/active 三个节拍。抽成函数是为了让"关掉后没有定时器、打开后按新间隔起"
- * 这条契约可以被单测直接钉住（否则它只存在于 apply 的闭包里）。
- * @param {WatchManager} watchManager 轮询器
- * @param {object} config 插件 Config（volatile 字段是 ref）
- * @returns {boolean} 当前是否在轮询
+ * only `watchInterval` is volatile field：settings pagesaveafterHostwill send `loader/volatile-update`，Pluginnot Restart，
+ * bythisInbynewValuereorder fixtimedevice。`watch` deliberatenot mark volatile（See `src/index.js` Of schema comment：
+ * closedrop monitor equals neglectIndexpassphase，not calculateUserpreference），itonlyinstarttimefrom profile Read。
+ * stop() pairno startpassOfrealexampleisemptyoperatework；start() willbynewintervalseparaterepeatcalculate
+ * base/backoff/active threesectionbeat。extractbecomefuncnumberisforlet"closedropafternonefixtimedevice、Openafterbynewintervalseparatestart"
+ * thisItemsContractcanwithbySingletestdirectlypin（Otherwiseitonlyexistsat apply OfclosePackageIn）。
+ * @param {WatchManager} watchManager polldevice
+ * @param {object} config Plugin Config（volatile fieldis ref）
+ * @returns {boolean} currentisnoinpoll
  */
 export function applyWatchSettings(watchManager, config) {
   watchManager.stop()
@@ -29,8 +29,8 @@ export function applyWatchSettings(watchManager, config) {
 }
 
 /**
- * 把配置里的毫秒值归一成**实际会用的**轮询间隔：非法值回落 30s，合法值下限 1s。
- * 工具回报与 `start()` 必须读同一份，否则 `watchInterval: 0` 会回报 "0s"、实际 1s。
+ * putConfigInOfmssecondValuereturnonebecome**realboundarywilluseOf**pollintervalseparate：illegalValuereturnfall 30s，combinemethodValuedownlimit 1s。
+ * ToolreportAnd `start()` mustreadsame，Otherwise `watchInterval: 0` willreport "0s"、realboundary 1s。
  */
 export function normalizeWatchIntervalMs(intervalMs) {
   const raw = Number(intervalMs)
@@ -38,9 +38,9 @@ export function normalizeWatchIntervalMs(intervalMs) {
 }
 
 /**
- * 有界并发 map。同步 `statSync` 循环在 Windows（尤其 WSL 挂 `/mnt/c`）会把事件循环卡住：
- * 400 文件实测 ~0.9s、12k 文件按同一比例是几十秒，期间面板与工具调用全部停摆。
- * 改用 `fs/promises.stat` + 16 并发：总量不变，主线程等 I/O 时可以让出去。
+ * BoundedConcurrency map。Sync `statSync` loopin Windows（especiallyits WSL hang `/mnt/c`）willputEvent Loopcardhold：
+ * 400 FilesMeasured ~0.9s、12k Filesbysamecompareexampleisfewtensecond，phaseintervalpanelAndToolcallfullpartstopswing。
+ * changeuse `fs/promises.stat` + 16 Concurrency：totalamountunchanged，mainThreadwait I/O timecanwithletoutgo。
  */
 async function mapLimit(items, limit, fn) {
   const out = new Array(items.length)
@@ -61,30 +61,30 @@ export class WatchManager {
     this.config = config
     this.roots = new Map()
     /**
-     * `storeKey(root)` → `roots` 里实际使用的写法。Windows/macOS 上大小写不同的路径是同一
-     * 物理目录：没有这层索引，同一个项目会被登记两次（每轮扫两遍），而 `watch_repo({watch:false})`
-     * 只删得掉其中一条。
+     * `storeKey(root)` → `roots` InrealboundarymakeuseOfwritemethod。Windows/macOS uplargesmallwriteDifferentOfpathissame
+     * objectreasondirectory：nonethislayerIndex，sameoneitemitemwillbylogrecordtwotimes（eachroundscantwotimes），and `watch_repo({watch:false})`
+     * onlydeletegetdropitsmidoneItems。
      */
     this._rootsByKey = new Map()
     this.timer = null
     this._polling = false
     this._truncationWarned = new Set()
-    /** 已就「读不到的目录」告警过的根，只提示一次。 */
+    /** alreadythen「readnot reachOfdirectory」alertpassOfroot，onlyhintOnce。 */
     this._unreadableWarned = new Set()
-    /** 已就「跳过了嵌套项目根」告警过的根，只提示一次。 */
+    /** alreadythen「skippassdoneembedsetproject root」alertpassOfroot，onlyhintOnce。 */
     this._nestedStoreWarned = new Set()
     /**
-     * 已就「根在运行期消失」告警过的根，只提示一次。根回来时从这里删掉，
-     * 这样它**下一次**再消失还会再告警一次（长期挂着的根不该每轮刷屏）。
+     * alreadythen「rootinRunphaseinfolose」alertpassOfroot，onlyhintOnce。rootreturncometimefromthisIndeletedrop，
+     * thissampleit**downOnce**againinfolosestillwillagainalertOnce（longphasehangwearingOfrootnot thateachroundspam）。
      */
     this._missingWarned = new Set()
-    /** 正在跑回合的会话 id 集合：**多会话**下任一在跑就算活跃（见 setSessionActive）。 */
+    /** positiveinrunreturncombineOfSession id collectcombine：**multipleSession**downtaskoneinrunthencalculateactive（See setSessionActive）。 */
     this._activeSessions = new Set()
     this._active = false
     this._activeInterval = undefined
   }
 
-  /** 包含该路径的已注册根（最长前缀）：懒索引据此把文件归到显式 watch 过的无标记项目里。 */
+  /** PackagecontainsthatpathOfalreadyRegisterroot（mostlongprefix）：lazyIndexevidencethisputFilesreturntoExplicit watch passOfNonemarkrecorditemitemIn。 */
   rootContaining(absPath) {
     let best = null
     for (const root of this.roots.keys()) {
@@ -95,30 +95,30 @@ export class WatchManager {
     return best
   }
 
-  /** 危险根是否被显式放行（兼容旧调用点；判定统一走 rootRejection，deny/exclude 仍优先）。 */
+  /** dangerrootisnobyExplicitputRow（compatiblecontainoldcallpoint；judgestatisticsonego rootRejection，deny/exclude stillpriority）。 */
   unsafeAllowed() {
     return this.config?.allowUnsafeRoots === true
   }
 
   restorePersisted() {
     const cwd = process.cwd()
-    // cwd 是家目录/系统目录时直接跳过：必须「先判断再 load」，否则遗留的超大 store 光读盘就能 OOM。
+    // cwd ishomedirectory/systemdirectorytimedirectlyskippass：must「firstjudgeagain load」，OtherwiselegacykeepOfhuge store lightreaddiskthen can OOM。
     if (rootRejection(cwd, this.config)) return
-    // 用 load() 的返回值：storeCache 命中时返回的是缓存实例，忽略它会拿到空 store。
+    // use load() OfReturnValue：storeCache hittimeReturnOfisCacherealexample，ignoreitwillgetEmpty store。
     const store = new ProjectMemoryStore(memoryRootFor(cwd, this.config.memoryDir)).load()
     if (existsSync(store.dir)) {
       let dropped = 0
       for (const root of [...store.watchlist]) {
         if (typeof root !== 'string' || !root) continue
-        // 自愈剔除两类条目：已不存在的根（每轮白跑，还会把目录重新 mkdir 出来），
-        // 以及按当前配置不能整体监听的根。下一次启动自动摘掉，不需要用户手删 watch.json。
+        // selfhealremovetwoclassItemsitem：alreadyNot existOfroot（eachroundwhiterun，stillwillputdirectoryre mkdir outcome），
+        // AndbycurrentConfigcannotwholebodyListenOfroot。downOncestartselfmoveremove，not needneedUsermanualdelete watch.json。
         if (!existsSync(root) || rootRejection(root, this.config)) {
           store.removeWatch(root)
           dropped++
           continue
         }
-        // 文件路径（历史遗留 / 手改 watch.json）也摘掉：addRoot 现在只接受目录。
-        // hasRoot 按大小写归一判定：磁盘上可能是另一种写法的同一条。
+        // Filespath（historylegacykeep / manualchange watch.json）alsoremove：addRoot presentinonlyacceptdirectory。
+        // hasRoot bylargesmallwritereturnonejudge：DiskupmaybeotheronekindwritemethodOfsameItems。
         if (!this.addRoot(root) && !this.hasRoot(root)) {
           store.removeWatch(root)
           dropped++
@@ -129,26 +129,26 @@ export class WatchManager {
   }
 
   addRoot(root) {
-    // 根目录不存在就拒绝：否则每轮 poll 的 commit → save → mkdirSync 会把它重新「创建」出来。
+    // rootdirectoryNot existthenreject：Otherwiseeachround poll Of commit → save → mkdirSync willputitre「Create」outcome。
     if (!existsSync(root)) return false
-    // 文件不是可轮询的根：readdir/listProjectFiles 会每轮失败，持久化后还会在启动时反复自愈。
+    // FilesnotcanpollOfroot：readdir/listProjectFiles willeachroundFail，persistafterstillwillinstarttimereverserepeatselfheal。
     try {
       if (!statSync(root).isDirectory()) return false
     } catch {
       return false
     }
-    // 文件系统根 / 家目录 / 系统前缀 / roots.deny / roots.exclude 不整体监听（子目录允许），
-    // 除非配置显式放行（仅内置名单可放行）。
+    // Filessystemroot / homedirectory / systemprefix / roots.deny / roots.exclude not wholebodyListen（itemdirectoryallow），
+    // exceptnonConfigExplicitputRow（onlyinnersetnameSinglecanputRow）。
     if (rootRejection(root, this.config)) return false
-    // 同一物理目录（大小写不敏感平台）不重复登记。
+    // sameobjectreasondirectory（largesmallwritenot sensitiveplatform）not repeatrepeatlogrecord。
     const key = storeKey(root)
     if (this._rootsByKey.has(key)) return false
     if (!this.roots.has(root)) {
-      // **不在这里 load()**：`restorePersisted()` 会对整条 watchlist 逐个 addRoot，急切读盘等于
-      // 「watch 过多少个根，启动就同步读多少个 store 的全部 shard」。store 到 pollRoot 需要时才取。
+      // **not inthisIn load()**：`restorePersisted()` willpairwholeItems watchlist peritems addRoot，urgentcutreaddiskwaitat
+      // 「watch passmultiplefewitemsroot，startthenSyncreadmultiplefewitems store Offullpart shard」。store to pollRoot needneedtimeonlytake。
       this.roots.set(root, {
         snapshot: {},
-        // rel → 上次已上报的错误。坏文件每轮都会重试，逐轮打印会刷屏。
+        // rel → uptimesalreadyupreportOfError。badFileseachroundallwillRetry，perroundhitprintwillspam。
         failures: new Map(),
       })
       this._rootsByKey.set(key, root)
@@ -157,15 +157,15 @@ export class WatchManager {
     return false
   }
 
-  /** 这个目录是否已在监视（大小写不敏感平台按归一后的路径判）。 */
+  /** thisdirectoryisnoalreadyinmonitorview（largesmallwritenot sensitiveplatformbyreturnoneafterOfpathjudge）。 */
   hasRoot(root) {
     return this._rootsByKey.has(storeKey(root))
   }
 
   /**
-   * 每个根**按需**取 store（命中 `storeCache` 即 O(1)）。本类不长期持有实例：否则逐出对 watch
-   * 根不省内存，真被逐出后 `load()` 还会再建一份，同一 root 出现两份互不可见的状态。内存上界
-   * 因此回到 `STORE_CACHE_MAX_BYTES`，不由「watch 了多少个根」决定。
+   * eachroot**on demand**take store（hit `storeCache` immediately O(1)）。thisclassnot longphaseholdhaverealexample：Otherwiseperoutpair watch
+   * rootnot saveMemory，truebyperoutafter `load()` stillwillagainbuildonecopy，same root outpresenttwocopymutualnot canSeeOfState。Memoryupper bound
+   * thereforereturnto `STORE_CACHE_MAX_BYTES`，not by「watch donemultiplefewitemsroot」decide。
    */
   storeFor(root) {
     return new ProjectMemoryStore(memoryRootFor(root, this.config.memoryDir)).load()
@@ -178,36 +178,36 @@ export class WatchManager {
       this._rootsByKey.delete(key)
       return this.roots.delete(actual)
     }
-    // 兜底：roots 可能被外部直接写过（诊断/测试），按原写法再试一次。
+    // fallback：roots cancanbyexternalpartdirect writepass（diagnose/Test），byoriginalwritemethodagaintryOnce。
     return this.roots.delete(root)
   }
 
   start(intervalMs = 30000) {
-    // 非法值（NaN/undefined）会让定时器退化成 1ms 轮询打满事件循环，故回退默认 30s。
+    // illegalValue（NaN/undefined）willletfixtimedevicereturntransformbecome 1ms pollhitfullEvent Loop，thereforereturnreturnDefault 30s。
     this._baseInterval = normalizeWatchIntervalMs(intervalMs)
-    // 空闲退避：连续没有变化的轮次把间隔翻倍，最长 2 分钟一轮；任何变化立刻回到 base。
-    // 轮询是 O(树) 的 walkDir + 逐文件 stat（本仓库一轮实测 58–87ms），常驻 15s 一轮都在磨 I/O。
+    // emptyidlereturnavoid：connectcontinuenonechangetransformOfroundtimesputintervalseparatefliptimes，mostlong 2 divideclockoneround；anychangetransformimmediatelyreturnto base。
+    // pollis O(tree) Of walkDir + perFiles stat（thisrepoLibraryoneroundMeasured 58–87ms），constantresident 15s oneroundallingrind I/O。
     this._maxInterval = Math.max(this._baseInterval, Math.min(this._baseInterval * 8, 120000))
-    // 活跃兜底：**有人正在跑回合**时把节拍压到最低（默认 5 分钟、且不小于 base 的 10 倍）。
-    // 不是"永不扫描"——外部编辑器改文件、或回合一直不结束（崩溃/长任务）时索引仍会自愈。
+    // activefallback：**havepersonpositiveinrunreturncombine**timeputsectionbeatpress tomostlow（Default 5 divideclock、andnot smallat base Of 10 times）。
+    // not"forevernot Scan"——externalparteditdevicechangeFiles、Orreturncombineonestraightnot End（crashcollapse/longTask）timeIndexstillwillselfheal。
     this._activeInterval = Math.max(this._baseInterval * 10, 300000)
     this._interval = this._baseInterval
-    // 复位必须在 guard 之前：设置页保存走 stop() → start()，而 stop() 会把 _stopped 置 true。
-    // 如果轮询正在进行（_polling=true），这里的提前返回会留下 _stopped=true，那一轮 _tick() 收尾时
-    // 看到"已停止"就不再排下一轮——watch 永久停摆，且 applyWatchSettings() 还返回 true。
-    // 在飞的一轮结束时 _tick() 会按新的 _baseInterval/_activeInterval 续上。
+    // repeatposmustin guard ofbefore：settings pagesavego stop() → start()，and stop() willput _stopped set true。
+    // such asresultpollpositiveinintoRow（_polling=true），thisInOfmentionbeforeReturnwillkeepdown _stopped=true，thatoneround _tick() receivetailtime
+    // see"alreadyStop"thennot againqueuedownoneround——watch permanentstopswing，and applyWatchSettings() stillReturn true。
+    // inflyOfoneroundEndtime _tick() willbynewOf _baseInterval/_activeInterval continueup。
     this._stopped = false
-    // 轮询进行中 `timer` 会短暂为 null；此时再 start 会排第二个定时器。等这一轮结束由 `_tick()` 自己续。
+    // pollIn Progress `timer` willshorttempfor null；thistimeagain start willqueuenthtwoitemsfixtimedevice。waitthisroundEndby `_tick()` selfcontinue。
     if (this.timer || this._polling) return
     this._schedule()
   }
 
   /**
-   * 会话活跃信号：有会话在跑就把轮询压到最低，**回合结束立刻合并扫一次**。
-   * 轮询是唯一"用户没在等、却仍在花机器"的地方，扫描时机恰好最不该抢 CPU；活跃期间的
-   * 真实改动由下一轮兜底（≤ activeInterval 覆盖），回合结束一次性并入。
-   * @param key - 会话标识（`session.id`）；多会话下任一活跃即活跃。
-   * @param active - 该会话是否正在跑回合。
+   * Sessionactivetrustnumber：haveSessioninrunthenputpollpress tomostlow，**returncombineEndimmediatelyMergescanOnce**。
+   * pollisunique"Userno inwait、butstillinflowermachinedevice"Ofgroundside，Scantimemachinejustgoodmostnot thatgrab CPU；activephaseintervalOf
+   * realchangemovebydownoneroundfallback（≤ activeInterval cover），returncombineEndOncepropertyandenter。
+   * @param key - Sessionmarkrecognize（`session.id`）；multipleSessiondowntaskoneactiveimmediatelyactive。
+   * @param active - thatSessionisnopositiveinrunreturncombine。
    */
   setSessionActive(key, active) {
     const id = String(key)
@@ -216,7 +216,7 @@ export class WatchManager {
     const next = this._activeSessions.size > 0
     if (next === this._active) return
     this._active = next
-    // 没 start()（watch: false）或已 stop()：只记状态，不碰定时器。
+    // no  start()（watch: false）Oralready stop()：onlyrecordState，dont touchfixtimedevice。
     if (this._stopped || this._activeInterval === undefined) return
     if (this.timer) {
       clearTimeout(this.timer)
@@ -226,10 +226,10 @@ export class WatchManager {
       this._interval = this._activeInterval
       this._schedule(this._activeInterval)
     } else if (!this._polling) {
-      // 回合结束：立刻补扫，然后回到常规节拍。
-      // 如果已经有一轮 poll 在跑，不要在这里再起一轮：`poll()` 的 reentry guard 会把它当成
-      // "本轮无变化"（返回 false），`_tick()` 于是按无变化把间隔翻倍；在飞那轮真正结束时
-      // 又因为定时器已存在而降不回 base——回合结束的补扫被推迟到退避间隔之后。
+      // returncombineEnd：immediatelypatchscan，thenafterreturntoconstantrulesectionbeat。
+      // such asresultalreadyviahaveoneround poll inrun，not needinthisInagainstartoneround：`poll()` Of reentry guard willputitwhenbecome
+      // "thisroundNonechangetransform"（Return false），`_tick()` thusbyNonechangetransformputintervalseparatefliptimes；inflythatroundtruepositiveEndtime
+      // alsocauseforfixtimedeviceAlready existsandlowernot return base——returncombineEndOfpatchscanbypushlatetoreturnavoidintervalseparateafter。
       void this._tick()
     }
   }
@@ -242,19 +242,19 @@ export class WatchManager {
 
   async _tick() {
     this.timer = null
-    // stop() 之后若还有定时器已经触发，不能再扫一轮。
+    // stop() afterifstillhavefixtimedevicealreadyviaTrigger，cannotagainscanoneround。
     if (this._stopped) return
     let changed = false
     try {
       changed = await this.poll()
     } catch {
-      // poll() 内部已逐根兜底；这里保证无论发生什么都一定排下一轮，不会静默停掉 watch。
+      // poll() innerpartalreadyperrootfallback；thisInguaranteeNonediscusssendgeneratewhatallonefixqueuedownoneround，not willsilentstopdrop watch。
     }
-    if (this._stopped) return // 轮询期间被 stop() 了，不要再排下一轮
+    if (this._stopped) return // during polling was stop() done，do not schedule next round
     this._interval = this._active
       ? this._activeInterval
       : changed ? this._baseInterval : Math.min(this._interval * 2, this._maxInterval)
-    // poll 期间可能已排过下一轮；有就不再覆盖，否则旧句柄泄漏、轮询频率翻倍。
+    // poll phaseintervalcancanalreadyqueuepassdownoneround；havethennot againcover，Otherwiseoldsentencehandleleakleak、pollfreqratefliptimes。
     if (!this.timer) this._schedule()
   }
 
@@ -265,7 +265,7 @@ export class WatchManager {
   }
 
   async poll() {
-    // 慢轮询期间再次进入直接跳过（递归 setTimeout 下正常不会叠加，保留作防御）。
+    // slowpollphaseintervalagaintimesintoenterdirectlyskippass（recursivereturn setTimeout downnormalnot willstackadd，keepkeepworkdefense）。
     if (this._polling) return false
     this._polling = true
     let changed = false
@@ -284,11 +284,11 @@ export class WatchManager {
   }
 
   async pollRoot(root, state) {
-    // 根可能被删除/rename：不能走到 storeFor()→save()，否则会把删掉的根重建出来。
-    // 保留索引等待恢复；首次消失告警一次。
+    // rootcancanbyDelete/rename：cannotgoto storeFor()→save()，OtherwisewillputdeletedropOfrootrebuildoutcome。
+    // keepkeepIndexwaitwaitRestore；firsttimesinfolosealertOnce。
     if (!existsSync(root)) {
-      // 只告警、不清理：snapshot / store entries / watch.json 全部保留（根回来即恢复）。
-      // 同一根只提示一次，避免长期挂着的根每轮刷屏；它回来时（见下方）会从集合里移除。
+      // onlyalert、not Cleanup：snapshot / store entries / watch.json fullpartkeepkeep（rootreturncomeimmediatelyRestore）。
+      // samerootonlyhintOnce，avoidlongphasehangwearingOfrooteachroundspam；itreturncometime（Seedownside）willfromcollectcombineInremove。
       if (!this._missingWarned.has(root)) {
         this._missingWarned.add(root)
         console.warn(
@@ -298,13 +298,13 @@ export class WatchManager {
       }
       return false
     }
-    // 根回来了：清掉「已告警」标记，下一次再消失会重新提示一次。
+    // rootreturncomedone：cleardrop「alreadyalert」markrecord，downOnceagaininfolosewillrehintOnce。
     this._missingWarned.delete(root)
     const seen = new Set()
     const updates = []
-    // rel → 本轮采集的 mtime:size。提交成功后才落进快照；CAS 失败的条目下轮重试。
+    // rel → thisroundcollectcollectOf mtime:size。CommitSuccessafteronlyfallintosnapshot；CAS FailOfItemsitemdownroundRetry。
     const signatures = new Map()
-    // 本轮用的 store：命中缓存即 O(1)，被逐出则重新读盘。整个 pollRoot 期间共用这一个实例。
+    // thisrounduseOf store：hitCacheimmediately O(1)，byperoutrulerereaddisk。wholeitems pollRoot phaseintervalsharedthisonerealexample。
     const store = this.storeFor(root)
 
     const { files, truncated, capped, skipped: nestedRoots, unreadable } = listProjectFiles(root, {
@@ -313,7 +313,7 @@ export class WatchManager {
       config: this.config,
     })
     if (nestedRoots.length && !this._nestedStoreWarned.has(root)) {
-      // 只提示一次：说明它们的旧副本会被本轮清掉。
+      // onlyhintOnce：descriptionitpluralOfolddeputythiswillbythisroundcleardrop。
       this._nestedStoreWarned.add(root)
       const rels = nestedRoots.map((p) => storeKey(relativePath(root, p)))
       console.error(
@@ -322,7 +322,7 @@ export class WatchManager {
       )
     }
     if (unreadable.length && !this._unreadableWarned.has(root)) {
-      // 读不到 ≠ 已删除：本轮跳过快照清理（见下方 unseen），既有条目原样保留。只提示一次。
+      // readnot reach ≠ alreadyDelete：thisroundskippasssnapshotCleanup（Seedownside unseen），alreadyhaveItemsitemoriginalsamplekeepkeep。onlyhintOnce。
       this._unreadableWarned.add(root)
       const rels = unreadable.map((p) => storeKey(relativePath(root, p)))
       console.error(
@@ -331,7 +331,7 @@ export class WatchManager {
       )
     }
     if (capped && !this._truncationWarned.has(root)) {
-      // 只提示一次：这是一条**永久**的降级说明，不是每轮都要刷屏的故障。
+      // onlyhintOnce：This isoneItems**permanent**OfDowngradedescription，noteachroundall mustspamOfthereforeobstacle。
       this._truncationWarned.add(root)
       const { maxFiles, maxDepth } = scanLimits(this.config)
       console.error(
@@ -340,7 +340,7 @@ export class WatchManager {
       )
     }
 
-    // 先把元数据并发取回来；解析仍按顺序，解析量只与"变了的文件"有关。
+    // firstputelementDataConcurrencytakereturncome；Parsestillbyorder，ParseamountonlyAnd"changedoneOfFiles"haveclose。
     const statsByIndex = await mapLimit(files, 16, async (filePath) => {
       try {
         return await stat(filePath)
@@ -374,28 +374,28 @@ export class WatchManager {
           mtimeMs: stats.mtimeMs,
         })
       } catch (err) {
-        // 坏文件每轮都会重试：同一个文件的同一个错误只上报一次，否则逐轮刷屏。
+        // badFileseachroundallwillRetry：sameoneFilesOfsameoneErroronlyupreportOnce，Otherwiseperroundspam。
         if (state.failures.get(rel) !== err.message) {
           state.failures.set(rel, err.message)
           console.error(`[dsh-project-memory] re-index failed for ${rel}: ${err.message}`)
         }
-        // 日志只打一次是防刷屏；账本每轮都刷新时间，index_repo / pm_stats 才看得见
-        // "这个文件现在仍然没进语料"，而不是一条陈年记录。
+        // logonlyhitOnceispreventspam；accountthiseachroundallRefreshtime，index_repo / pm_stats onlylookgetSee
+        // "thisFilespresentinstillthenno intocorpus"，andnotoneItemsagedrecord。
         recordIndexFailure(root, rel, err.message)
         continue
       }
       state.failures.delete(rel)
       clearIndexFailure(root, rel)
-      // 内容未变也要落快照：否则 mtime:size 快路径永远命中不了，每次 poll 都要重读全仓。
+      // innercontainnotchangealsoneedfallsnapshot：Otherwise mtime:size fastpathforeverhitnot done，eachtimes poll all mustrepeatreadfullrepo。
       if (plan.key === UNCHANGED) {
-        // 内容没变、只有 mtime 变了：把新 mtime 写回条目，让下一轮（及其它入口）的快路径能命中。
+        // innercontainno change、only mtime changedone：putnew mtime writereturnItemsitem，letdownoneround（anditsitentry）Offastpathcanhit。
         if (typeof plan.mtimeMs === 'number') store.refreshMtime(rel, plan.mtimeMs)
         state.snapshot[rel] = sig
         continue
       }
       if (plan.key === OVERSIZE) {
-        // 体积超限必须把旧条目摘掉（与 index_repo 同一语义）：只跳过快照会让
-        // 查询继续命中一个按配置已经不该索引的文件。
+        // bodyaccumulateexceedlimitmustputoldItemsitemremove（And index_repo samesemantic）：onlyskippasssnapshotwilllet
+        // QuerycontinuehitonebyConfigalreadyvianot thatIndexOfFiles。
         signatures.set(rel, sig)
         updates.push({ rel, drop: true })
         continue
@@ -405,16 +405,16 @@ export class WatchManager {
       updates.push(toFileUpdate(rel, plan, record))
     }
 
-    // 单事务写盘；CAS 失败的条目本轮不落快照，下一轮重试。
-    // 截断时**不传 unseen**：没扫到的文件不等于被删了，否则被上限截掉的树每轮都会删掉自己
-    // 一半记忆（先删再重新索引，纯粹的抖动）。`truncated` 同样覆盖"有目录读不到"（EACCES）。
+    // SingleTransactionwritedisk；CAS FailOfItemsitemthisroundnot fallsnapshot，downoneroundRetry。
+    // truncatetime**not pass unseen**：no scantoOfFilesnot waitatbydeletedone，OtherwisebyuplimitscreenshotdropOftreeeachroundallwilldeletedropself
+    // onehalfmemory（firstdeleteagainreIndex，purepureOfshakemove）。`truncated` samecover"havedirectoryreadnot reach"（EACCES）。
     const { stale, removed } = commitFileUpdates(store, {
       updates,
       unseen: truncated ? null : seen,
       root,
       isExcludedRel: (rel) => Boolean(excludedEntryForPath(path.join(root, rel), this.config)),
     })
-    // 扫全了才剪快照：删掉的文件不能留着，否则它以同样的 mtime:size 回来会被当成未变。
+    // scanfulldoneonlycutsnapshot：deletedropOfFilescannotkeepwearing，OtherwiseitwithsameOf mtime:size returncomewillbywhenbecomenotchange。
     if (!truncated) {
       for (const rel of Object.keys(state.snapshot)) if (!seen.has(rel)) delete state.snapshot[rel]
       for (const rel of [...state.failures.keys()]) {
@@ -435,7 +435,7 @@ export class WatchManager {
         onFileChanged(store, update.rel, filePath, this.config, root)
       }
     }
-    // 有变化 → 下一轮回到 base 间隔；纯空转 → 退避。
+    // havechangetransform → downoneroundreturnto base intervalseparate；pureemptyturn → returnavoid。
     return applied > 0 || removed > 0
   }
 }

@@ -1,0 +1,273 @@
+#!/usr/bin/env node
+/**
+ * Aggressive final pass for remaining Chinese - comprehensive dictionary
+ */
+
+import { readFileSync, writeFileSync, readdirSync, existsSync } from 'fs';
+import { join, extname } from 'path';
+
+const TRANSLATIONS = {
+  // Long phrases first
+  '旧判据路径不产出影子候选': 'old criteria path does not produce shadow candidates',
+  '向量层任何异常都不得影响注入': 'vector layer any exception must not affect injection',
+  '浮层顺序': 'float layer order',
+  '低于': 'below',
+  '弹窗即可': 'popup is enough',
+  '越高越靠后渲染': 'higher renders later',
+  '缓存删除失败不影响删除承诺': 'cache delete failure does not affect delete promise',
+  '已知可见但': 'known visible but',
+  '未知': 'unknown',
+  '旧': 'old',
+  '的整块文本指纹': 'whole text fingerprint',
+  '正文没有': 'body has no',
+  '非': 'non',
+  '时按原样取': 'take as-is when',
+  '会解归档': 'will resolve archive',
+  '这条也要落进': 'this also falls into',
+  '不只是': 'not only',
+  '已有预览': 'already has preview',
+  '拖拽会话': 'drag session',
+  '彻底隐藏': 'completely hidden',
+  '迷你': 'mini',
+  '视图循环图标': 'view cycle icon',
+  '项目侧': 'project side',
+  '落盘': 'persist',
+  '侧若有变更落盘': 'side if changed persist',
+  '是缓存': 'is cache',
+  '不是真相源': 'not source of truth',
+  '命中既有知识': 'hit existing knowledge',
+  '噪声': 'noise',
+  '廉价': 'cheap',
+  '路径可能链到': 'path may link to',
+  '高热点': 'hotspot',
+  '血缘': 'lineage',
+  '洞察': 'insight',
+  '僵尸': 'zombie',
+  '正文': 'body',
+  '步骤': 'step',
+  '失败必须给出口': 'failure must provide exit',
+  '增量加载里': 'in incremental load',
+  '和': 'and',
+  '外观一样': 'looks the same',
+  '没有重试按钮': 'no retry button',
+  '用户只能靠开关面板碰运气': 'user can only rely on toggle panel luck',
+  '团队任务卡不渲染空的': 'team task card does not render empty',
+  '段': 'segment',
+  '步骤由宿主团队任务板维护': 'steps maintained by host team task board',
+  '其余卡片保持原样': 'other cards remain unchanged',
+  '共': 'total',
+  '个': 'pieces',
+  '会话服务本身缺失时': 'when session service itself missing',
+  '是误导': 'is misleading',
+  '上面那行的降级说明才是原因': 'the fallback note above is the reason',
+  '老浏览器': 'old browser',
+  '测试替身没有': 'test stub has no',
+  '给个按钮': 'give a button',
+  '绝不静默停住': 'never stop silently',
+  '同入队路径': 'same enqueue path',
+  '文件没了不是故障': 'file gone is not failure',
+  '安静跳过': 'silently skip',
+  '兜': 'allow',
+  '孤儿': 'orphan',
+  '重新被使用': 'reused',
+  '复活': 'revive',
+  '曝': 'expose',
+  '采纳': 'adopt',
+  '标脏': 'mark dirty',
+  '落盘由调用方决定': 'persist decided by caller',
+  '除': 'except',
+  '命中次数': 'hit count',
+  '在': 'in',
+  '中的出现次数': 'occurrence count in',
+  '没有对应动作': 'no corresponding action',
+  '恢复是意图': 'recovery is intent',
+  '不是工具动作': 'not tool action',
+  '吞': 'swallow',
+  '弄': 'mess',
+  '提交': 'commit',
+  '推送': 'push',
+  '发包': 'publish package',
+  '发布': 'release',
+  '到': 'to',
+  '发版': 'release version',
+  '发布版本': 'release version',
+  '公开': 'public',
+  '必须': 'must',
+  '禁止': 'forbid',
+  '不得': 'must not',
+  '不要': 'do not',
+  '铁律': 'iron law',
+  '规约': 'convention',
+  '规范': 'spec',
+  '规则': 'rule',
+  '编辑': 'edit',
+  '写入': 'write',
+  '高热点': 'hotspot',
+  '兼容旧字段': 'compatible with old fields',
+  '读': 'read',
+  '写总数': 'write total',
+  '保留': 'retain',
+  '避免老任务语义漂移': 'avoid old task semantic drift',
+  '校': 'check',
+  '逻辑': 'logic',
+  '宜': 'suitable',
+  '挪': 'move',
+  '迁': 'migrate',
+  '垮': 'collapse',
+  '望': 'hope',
+  '尤': 'especially',
+  '多行声明会推进': 'multi-line declarations advance',
+  '符号行号要记声明的': 'symbol line numbers record declarations',
+  '首行': 'first line',
+  '侧若被删过才落盘': 'side only persists if deleted',
+  '幂等确保': 'idempotent ensure',
+  '文件结构就绪': 'file structure ready',
+  '记账是旁路': 'accounting is side channel',
+  '埋': 'bury',
+  '门': 'door',
+  '幂等': 'idempotent',
+  '写入可能被自动提升到': 'write may be auto promoted to',
+  '厉害': 'awesome',
+  '尚': 'still',
+  '改名': 'rename',
+  '自动标题可能带指令前缀': 'auto title may have instruction prefix',
+  '续接时可顺手改干净': 'can clean up when continuing',
+  '任务级': 'task level',
+  '旦': 'dawn',
+  '遗': 'legacy',
+  '吗': 'question',
+  '范围': 'range',
+  '特': 'special',
+  '险': 'risk',
+  '十': 'ten',
+  '弃': 'discard',
+  '滤': 'filter',
+  '歪': 'crooked',
+  '受': 'receive',
+  '搬': 'move',
+  '纲': 'outline',
+  '扣': 'button',
+  '滑': 'slide',
+  '轴': 'axis',
+  '恰': 'just',
+  '瀑': 'waterfall',
+  '搞': 'mess',
+  '旁': 'side',
+  '须': 'must',
+  '校': 'check',
+  '抖': 'shake',
+  '抢': 'grab',
+  '墙': 'wall',
+  '儿': 'child',
+  '材料': 'material',
+  '电': 'electric',
+  '撤': 'revoke',
+  '抹': 'wipe',
+  '拷': 'copy',
+  '利': 'profit',
+  '语': 'language',
+  '担': 'bear',
+  '依': 'rely',
+  '望': 'hope',
+  '克隆': 'clone',
+  '症': 'symptom',
+  '针': 'needle',
+  '纲': 'outline',
+  '扣': 'button',
+  '滑': 'slide',
+  '轴': 'axis',
+  '恰': 'just',
+  '瀑': 'waterfall',
+};
+
+function translateText(text) {
+  let result = text;
+  const sorted = Object.entries(TRANSLATIONS).sort((a, b) => b[0].length - a[0].length);
+  for (const [cn, en] of sorted) {
+    if (!en) continue;
+    const escaped = cn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    result = result.replace(new RegExp(escaped, 'g'), en);
+  }
+  return result;
+}
+
+function processFile(filePath) {
+  const content = readFileSync(filePath, 'utf-8');
+  if (!/[\u4e00-\u9fff]/.test(content)) return false;
+  
+  const ext = extname(filePath).toLowerCase();
+  let newContent;
+  
+  if (['.js', '.ts', '.tsx'].includes(ext)) {
+    const lines = content.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const trimmed = line.trim();
+      
+      if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/**')) {
+        lines[i] = translateText(line);
+      } else {
+        lines[i] = line.replace(/(["'`])([^"'`]*[\u4e00-\u9fff][^"'`]*)(["'`])/g, (match, q1, inner, q2) => {
+          return q1 + translateText(inner) + q2;
+        });
+        lines[i] = lines[i].replace(/`([^`]*[\u4e00-\u9fff][^`]*)`/g, (match, inner) => {
+          return '`' + translateText(inner) + '`';
+        });
+      }
+    }
+    newContent = lines.join('\n');
+  } else {
+    newContent = translateText(content);
+  }
+  
+  if (newContent !== content) {
+    writeFileSync(filePath, newContent, 'utf-8');
+    console.log(`Processed: ${filePath}`);
+    return true;
+  }
+  return false;
+}
+
+function walkDir(dir) {
+  let results = [];
+  if (!existsSync(dir)) return results;
+  
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (!['node_modules', '.git', 'test', 'dsh-project-memory-cn-report', 'dsh-project-memory-locale-report'].includes(entry.name)) {
+        results.push(...walkDir(fullPath));
+      }
+    } else {
+      const ext = extname(entry.name).toLowerCase();
+      if (['.js', '.ts', '.tsx', '.json', '.md', '.yml', '.yaml'].includes(ext)) {
+        results.push(fullPath);
+      }
+    }
+  }
+  return results;
+}
+
+const rootDir = 'Q:\\DEVIN\\verified-plugins\\dsh-project-memory';
+const targetDirs = ['src', 'skills', 'client', 'scripts'];
+const rootFiles = ['cordis.patch.yml', 'tsdown.config.ts', 'CHANGELOG.md', 'README.md'];
+
+let allFiles = [];
+for (const dir of targetDirs) {
+  allFiles.push(...walkDir(join(rootDir, dir)));
+}
+for (const f of rootFiles) {
+  const fp = join(rootDir, f);
+  if (existsSync(fp)) allFiles.push(fp);
+}
+const localeDir = join(rootDir, 'locale');
+if (existsSync(localeDir)) {
+  allFiles.push(...walkDir(localeDir));
+}
+
+console.log(`Processing ${allFiles.length} files...`);
+let processed = 0;
+for (const file of allFiles) {
+  if (processFile(file)) processed++;
+}
+console.log(`Processed ${processed} files`);

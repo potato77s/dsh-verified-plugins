@@ -1,10 +1,10 @@
-// PR 1b 反思管线（v0.5，默认关）
-// - 触发：select_task 切走旧任务 / archive_task 与 /task archive /（预留空闲与 compaction 前）
-// - 输入不依赖对话原文：task 快照（title + steps + files）相对上次反思的摘要变更（digest 门控）
-// - 冷却：同任务 cooldownMs 内、内容摘要未变 → 跳过（LLM 零调用）
-// - 产出只写 task 级草稿（source: reflect, draft: true），不直接写 project/global；
-//   由 insight-store 的跨任务去重/自动提升语义处理（2 个独立任务命中同一坑 → 升 project）
-// - 任何失败只记日志，绝不抛出、不阻塞调用方
+// PR 1b reflection pipeline（v0.5，Defaultclose）
+// - Trigger：select_task switch away oldTask / archive_task And /task archive /（reserve idleAnd compaction before）
+// - input notDependencypairoriginal text：task snapshot（title + steps + files）mutualpairupreflection roundOfsummary changed（digest gate）
+// - coldbut：sameTask cooldownMs inner、innercontainsummarynotchange → skippass（LLM zerocall）
+// - produceoutonlywrite task leveldraft（source: reflect, draft: true），not direct write project/global；
+//   by insight-store OfcrossTaskdedup/selfmovepromotesemanticHandle（2 itemsindependentTaskhitsamepit → upgrade project）
+// - anyFailonlyrecordlog，absolutenot Throw、not Blockcallside
 import { createHash } from 'node:crypto'
 import { ProjectMemoryStore } from './store.js'
 import { memoryRootFor } from './util/fs.js'
@@ -17,8 +17,8 @@ export const REFLECT_SYSTEM =
   'You distill task work into durable lessons and decisions for project memory. ' +
   'Only record things worth remembering: a real pitfall hit and fixed, a correction received, or a deliberate tradeoff decision. ' +
   'Normal development does not produce entries. ' +
-  'Return a STRICT JSON object: {"lessons":[{"pattern":"具体错误模式","fix":"修正做法","files":["rel/path.ts"],"symbols":["fnName"],"confidence":0.8}], ' +
-  '"decisions":[{"topic":"主题","choice":"选了什么","reason":"为什么","confidence":0.9}]}. ' +
+  'Return a STRICT JSON object: {"lessons":[{"pattern":"toolbodyErrormodelstyle","fix":"fixpositivedomethod","files":["rel/path.ts"],"symbols":["fnName"],"confidence":0.8}], ' +
+  '"decisions":[{"topic":"mainproblem","choice":"chooseWhat happened","reason":"why","confidence":0.9}]}. ' +
   'No markdown fences, no commentary, only the JSON object.'
 
 export function taskReflectionSnapshot(task) {
@@ -37,7 +37,7 @@ export function taskDigest(task) {
     .slice(0, 16)
 }
 
-/** 反思是否到期（enabled / 未反思过 / 摘要已变 / 冷却已过）。 */
+/** reflectionisnotophase（enabled / notreflectionpass / summaryalreadychange / coldbutalreadypass）。 */
 export function isReflectDue(config, task, nowMs = Date.now()) {
   const rc = (config && config.reflection) || {}
   if (rc.enabled === false || rc.enabled == null) return { due: false, reason: 'disabled' }
@@ -56,8 +56,8 @@ function normalizeList(arr, max) {
 }
 
 /**
- * 对某任务做一次反思（可归档任务照做——归档正是收割时机）。
- * 全程 try/catch：调用方 fire-and-forget 即可。
+ * paircertainTaskdoOncereflection（canarchiveTaskaccording todo——archivepositiveisreceivecuttimemachine）。
+ * fullprocess try/catch：callside fire-and-forget immediatelycan。
  */
 export async function reflectTaskAfter({ config, llm, root, taskId, reason = 'transition', route = null }) {
   const rc = (config && config.reflection) || {}
@@ -69,7 +69,7 @@ export async function reflectTaskAfter({ config, llm, root, taskId, reason = 'tr
     const task = store.getTask(taskId)
     const gate = isReflectDue(config, task)
     if (!gate.due) return { ok: false, skipped: gate.reason }
-    // 路由检查放在门控之后：未到期/内容未变时不应留下 no-route 降级噪声
+    // routeCheckplace ingateafter：nottophase/innercontainnotchangetimenot shouldkeepdown no-route Downgradenoise
     if (!route) {
       noteDegraded('llm.reflect.no-route', 'no provider/model route for reflection; skipping this reflection')
       return { ok: false, skipped: 'no-route' }
@@ -131,10 +131,10 @@ export async function reflectTaskAfter({ config, llm, root, taskId, reason = 'tr
       )
       if (res && res.ok) written.push({ kind: 'decision', id: res.id, action: res.action })
     }
-    // 标记反思进度（冷却/摘要以磁盘为准）
+    // markrecordreflectionprogress（coldbut/summarywithDiskforstandard）
     const now = new Date().toISOString()
     store.commit((s) => s.updateTask(taskId, { reflection: { lastAt: now, digest: taskDigest(task) } }))
-    globalStore.commit() // task 路径可能链到 global（命中既有知识）
+    globalStore.commit() // task path may link to global（hit existing knowledge）
     return { ok: true, reason, written }
   } catch (err) {
     console.error(`[dsh-project-memory] reflection failed for ${taskId}: ${err?.message || err}`)
@@ -142,7 +142,7 @@ export async function reflectTaskAfter({ config, llm, root, taskId, reason = 'tr
   }
 }
 
-/** 工具/命令层 fire-and-forget：默认关时立刻廉价返回，绝不让错误上抛。 */
+/** Tool/Commandlayer fire-and-forget：DefaultclosetimeimmediatelycheapReturn，absolutenot letErrorupthrow。 */
 export function fireReflect(config, host, root, taskId, reason, route = null) {
   const rc = (config && config.reflection) || {}
   if (!rc.enabled) return Promise.resolve({ ok: false, skipped: 'disabled' })

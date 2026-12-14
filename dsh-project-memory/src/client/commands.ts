@@ -1,10 +1,10 @@
 /**
- * 客户端命令调用层：所有 `remote.commands.execute` 只走这里。
+ * clientCommandcall layer：all `remote.commands.execute` only go thisIn。
  *
- * 三件事必须集中在一处，否则每个调用点都会各漏一项：
- *  - 超时/取消（宿主 RPC 不返回时不能把面板永久锁死）；
- *  - 信封解析（宿主 `{ok:false,error}` 与 `{ok:true,value}` 是两种形状）；
- *  - 错误归一（调用点只关心 ok/text/error，不重复猜）。
+ * three things must be centralized in one place，Otherwiseeachcallpoints all leak separatelyoneitem：
+ *  - Timeout/Cancel（Host RPC not Returntimecannotput panelpermanentLockdead）；
+ *  - envelopeParse（Host `{ok:false,error}` And `{ok:true,value}` istwokindshape）；
+ *  - Errorreturnone（callpointonlycloseheart ok/text/error，not repeat guess）。
  */
 import { service } from './services.ts'
 
@@ -25,11 +25,11 @@ function errorText(value: unknown): string {
 }
 
 /**
- * 执行一条 `/tasks` 命令。
- * @param ctx client 上下文（服务一律软探测）
- * @param sessionId 当前会话；为空表示没有可用数据通道
- * @param line 完整命令行（以 `/tasks` 开头）
- * @param timeoutMs 超时；到点 abort，调用方拿到可重试的错误态
+ * ExecuteoneItems `/tasks` Command。
+ * @param ctx client upcontext（Serviceonerulesoft probe）
+ * @param sessionId currentSession；foremptyTableshownonecanuseDatachannel
+ * @param line completewholeCommandRow（with `/tasks` openhead）
+ * @param timeoutMs Timeout；topoint abort，callsidegetcanRetryOfErrorstate
  */
 export async function invokeCommand(
   ctx: any,
