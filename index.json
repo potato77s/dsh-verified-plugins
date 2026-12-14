@@ -138,7 +138,7 @@
           "source": {
             "type": "git",
             "url": "https://github.com/potato77s/dsh-verified-plugins",
-            "commit": "fc6e4b79d08aa65a383555063b5d9c1c694e025a",
+            "commit": "e26a12d4147b587466f9f10fce79da8a0b03bffa",
             "path": "dsh-project-memory"
           },
           "engines": {}
